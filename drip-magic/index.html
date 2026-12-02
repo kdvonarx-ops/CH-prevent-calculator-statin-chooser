@@ -28,19 +28,25 @@ a{color:var(--remedy-mid)}
 /* ── Nav ── */
 nav{position:sticky;top:0;z-index:100;background:var(--remedy);height:var(--nav-h);display:flex;align-items:center;border-bottom:3px solid var(--harmony)}
 .nav-inner{max-width:1100px;margin:0 auto;padding:0 1.25rem;width:100%;display:flex;align-items:center;gap:8px}
+.k-home{display:flex;align-items:center;gap:8px;text-decoration:none;flex:none;padding-right:10px;margin-right:2px;border-right:1px solid rgba(255,255,255,.18);min-width:0}
+.k-home svg{display:block;flex:none}
+.k-home-text{font-size:12px;font-weight:700;color:rgba(255,255,255,.8);letter-spacing:.01em;white-space:nowrap;line-height:1.15}
+.k-home:hover .k-home-text{color:#fff}
 .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;min-width:0}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--harmony);display:flex;align-items:center;justify-content:center;flex:none}
 .nav-brand-text h1{font-size:14px;font-weight:700;color:#fff;letter-spacing:.01em;white-space:nowrap}
 .nav-brand-text p{font-size:10.5px;color:rgba(255,255,255,.55);white-space:nowrap}
 .nav-links{display:flex;gap:2px}
-.nav-link{padding:8px 14px;border-radius:var(--r);background:none;border:none;color:rgba(255,255,255,.7);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap;text-decoration:none}
+.nav-link{padding:8px 14px;border-radius:var(--r);background:none;border:none;color:rgba(255,255,255,.7);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap}
 .nav-link:hover{background:rgba(255,255,255,.1);color:#fff}
 .nav-link.active{background:rgba(95,205,188,.2);color:var(--harmony)}
 
 /* ── Disclaimer ── */
-.disclaimer{background:var(--high-bg);border-bottom:1px solid var(--high-border);color:var(--high-text);font-size:12px;line-height:1.45;padding:7px 1.25rem}
-.disclaimer-in{max-width:1100px;margin:0 auto;display:flex;gap:8px;align-items:flex-start}
+.disclaimer{background:var(--high-bg);border-bottom:1px solid var(--high-border);color:var(--high-text);font-size:12px;line-height:1.45;padding:7px 1.25rem 7px 1.25rem;position:relative}
+.disclaimer-in{max-width:1600px;margin:0 auto;display:flex;gap:8px;align-items:flex-start;padding-right:2.2rem}
 .disclaimer b{font-weight:700}
+.disc-x{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:32px;height:32px;border:none;background:transparent;color:var(--high-text);font-size:16px;line-height:1;cursor:pointer;border-radius:6px;font-family:inherit;font-weight:700;flex:none}
+.disc-x:hover,.disc-x:focus-visible{background:rgba(122,26,26,.12);outline:none}
 .mob-only{display:none}
 @media(max-width:600px){.mob-only{display:inline}}
 
@@ -203,6 +209,8 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
   .desk-only{display:none}
   .nav-inner{padding:0 .5rem;gap:2px}
   .nav-brand-text p{display:none}
+  .k-home-text{display:none}
+  .k-home{padding-right:6px;margin-right:0;gap:0}
   .nav-link{padding:7px 8px;font-size:12px}
   .page{padding:.8rem .7rem 2.5rem}
   .card{padding:.9rem .9rem}
@@ -215,10 +223,10 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
 /* ══════════ v2: bedside layout ══════════ */
 :root{--m-bg:#05090b;--m-hr:#39ff6a;--m-art:#ff4d4d;--m-spo2:#3fd0ff;--m-cvp:#ffe14d;--m-co:#f6f6f6;--m-ppv:#ff9de2;--m-tmp:#d9d9d9}
 .lbl-sub{font-weight:500;text-transform:none;letter-spacing:0;color:var(--text3)}
-#page-assess{max-width:1480px}
+#page-assess{max-width:1600px}
 .bedside{display:grid;gap:.75rem;align-items:start;
-  grid-template-columns:300px minmax(0,1fr) 350px;
-  grid-template-areas:"inputs presets presets" "inputs monitor heart" "inputs drips shock" "inputs results results"}
+  grid-template-columns:280px minmax(0,1.2fr) minmax(360px,.95fr);
+  grid-template-areas:"inputs presets presets" "inputs monitor heart" "inputs shock drips" "inputs results results"}
 .bedside>.card{margin-bottom:0}
 .bedside>*{scroll-margin-top:72px}
 @media(max-width:860px){.bedside>*{scroll-margin-top:150px}}
@@ -228,18 +236,18 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
 .b-inputs .card{margin-bottom:.6rem}
 .b-results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem}
 .b-results .card{margin-bottom:0}
-.b-presets .presets{grid-template-columns:repeat(7,1fr)}
+.b-presets .presets{grid-template-columns:repeat(5,minmax(0,1fr))}
 .b-presets{padding:.7rem .9rem}
 .b-presets .section-label{margin-bottom:.5rem}
 @media(max-width:1240px){
-  .bedside{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"presets presets" "monitor monitor" "heart shock" "drips drips" "inputs results"}
+  .bedside{grid-template-columns:minmax(0,1.15fr) minmax(280px,.95fr);grid-template-areas:"presets presets" "monitor heart" "shock drips" "inputs results"}
   .b-inputs{position:static;max-height:none;overflow:visible}
   .b-results{grid-template-columns:1fr}
-  .b-presets .presets{grid-template-columns:repeat(4,1fr)}
+  .b-presets .presets{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(max-width:860px){
   .bedside{grid-template-columns:minmax(0,1fr);grid-template-areas:"presets" "monitor" "heart" "inputs" "shock" "drips" "results"}
-  .b-presets .presets{grid-template-columns:repeat(3,1fr)}
+  .b-presets .presets{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:420px){.b-presets .presets{grid-template-columns:repeat(2,1fr)}}
 
@@ -253,9 +261,9 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
 .mon-alarm.med{background:#ffd400;color:#111}
 .mon-alarm.ok{color:#5f8;background:transparent}
 @keyframes blink{to{visibility:hidden}}
-.mon-body{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:8px}
-.mon-waves{position:relative;height:250px;border:1px solid #13221d;border-radius:6px;overflow:hidden;background:#000}
-.mon-waves canvas{width:100%;height:100%;display:block}
+.mon-body{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:8px;align-items:stretch}
+.mon-waves{position:relative;min-height:140px;height:auto;align-self:stretch;border:1px solid #13221d;border-radius:6px;overflow:hidden;background:#000}
+.mon-waves canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wl{position:absolute;left:6px;font-size:10.5px;font-weight:700;letter-spacing:.05em;pointer-events:none;text-shadow:0 0 4px #000}
 .wl i{font-style:normal;font-weight:500;opacity:.6;font-size:9px}
 .mon-nums{display:grid;grid-template-rows:repeat(4,1fr);gap:5px}
@@ -279,7 +287,7 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
 @media(max-width:600px){
   .mon-top{flex-wrap:wrap;row-gap:3px}.mon-bed{white-space:nowrap}.mon-alarm{order:3;max-width:100%;flex-basis:100%;white-space:normal}
   .mon-body{grid-template-columns:minmax(0,1fr) 112px}
-  .mon-waves{height:200px}
+  .mon-waves{min-height:160px}
   .mbox .mv{font-size:22px}.mbox.art .mv{font-size:17px}.mbox .ms{font-size:12px}
   .mon-bottom{grid-template-columns:repeat(4,1fr)}
   .monitor{border-width:4px;padding:6px}
@@ -300,6 +308,9 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
 /* ── Shock panel ── */
 .dd{width:100%;padding:9px 30px 9px 10px;border:1.5px solid var(--harmony-dark);border-radius:var(--r);background:var(--harmony-light);color:var(--remedy);font-size:15px;font-weight:700;font-family:inherit;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23214C52' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;margin-bottom:.6rem;cursor:pointer}
 .dd.sm{font-size:13px;padding:7px 28px 7px 9px;margin:0;width:auto;flex:1;min-width:0}
+.shock-actions{display:flex;gap:6px;margin:-.15rem 0 .65rem}
+.shock-actions .tb{flex:1;padding:8px 10px}
+.shock-actions .tb.add{background:var(--remedy);color:#fff;border-color:var(--remedy);font-weight:700}
 .b-shock .agent{padding:6px 8px}
 .b-shock .agent .ad{font-size:11.5px}
 details.fold{border:1px solid var(--gray200);border-radius:var(--r);background:var(--gray50);margin-top:.5rem}
@@ -344,25 +355,28 @@ details.fold .fold-body>:last-child{margin-bottom:0}
 .drip select{width:100%;margin-top:5px;padding:5px 6px;border:1.5px solid var(--gray200);border-radius:var(--r);font-size:11px;font-family:inherit;background:#fff;color:var(--text2)}
 .dflag{font-size:10.5px;margin-top:4px;line-height:1.35;padding:3px 6px;border-radius:4px}
 .dflag.ok{background:var(--low-bg);color:var(--low-text)}.dflag.info{background:var(--info-bg);color:var(--info-text)}.dflag.int{background:var(--int-bg);color:var(--int-text)}.dflag.high{background:var(--high-bg);color:var(--high-text)}.dflag.none{background:var(--gray100);color:var(--text3)}
-.drips-empty{border:2px dashed var(--gray200);border-radius:var(--rl);padding:1.2rem;text-align:center;color:var(--text3);font-size:12.5px;grid-column:1/-1}
+.drips-empty{border:2px dashed var(--gray200);border-radius:var(--rl);padding:.85rem .8rem;text-align:center;color:var(--text3);font-size:12.5px;grid-column:1/-1}
 .dsum{display:flex;gap:6px;flex-wrap:wrap;margin-top:.6rem}
 .dsum span{font-size:11.5px;padding:4px 9px;border-radius:14px;background:var(--gray100);color:var(--remedy);font-weight:600}
 #dripChecks{margin-top:.5rem}
 @media(max-width:420px){.drips{grid-template-columns:repeat(2,minmax(0,1fr))}.bag{height:150px}}
 
 @media(min-width:1241px){
-  .mon-waves{height:205px}
-  .mbox .mv{font-size:26px}.mbox.art .mv{font-size:22px}
-  .bag{height:128px}
-  .b-presets{padding:.55rem .8rem}
+  .mon-waves{min-height:158px}
+  .mbox .mv{font-size:24px}.mbox.art .mv{font-size:20px}.mbox .ms{font-size:14px}
+  .mon-body{grid-template-columns:minmax(0,1fr) 150px;gap:6px}
+  .monitor{padding:6px 8px 8px;border-width:5px}
+  .bag{height:148px}
+  .b-presets{padding:.5rem .75rem}
   .b-presets .section-label{margin-bottom:.35rem}
-  .preset{padding:5px 4px}
+  .preset{padding:6px 4px;font-size:12px}
+  .preset small{font-size:10px}
   .b-drips{padding:.8rem 1rem}
   .drip{padding:2px 7px 6px}
-  .heart-wrap svg{max-height:178px}
-  .heart-cap p{font-size:11px;line-height:1.38}
-  .heart-cap h4{font-size:13px}
-  .b-heart{padding:.7rem .9rem}
+  .heart-wrap svg{max-height:270px}
+  .heart-cap p{font-size:12px;line-height:1.42}
+  .heart-cap h4{font-size:14px}
+  .b-heart{padding:.75rem 1rem}
   .b-heart .section-label{margin-bottom:.3rem}
   .hchips{margin:2px 0}
 }
@@ -374,18 +388,21 @@ details.fold .fold-body>:last-child{margin-bottom:0}
 
 <nav>
   <div class="nav-inner">
+    <a class="k-home" href="../" title="Kat's Clinical Tools" aria-label="Kat's Clinical Tools">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="6" fill="rgba(95,205,188,0.25)"/><text x="14" y="19.5" text-anchor="middle" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-weight="800" font-size="15" fill="white">K</text></svg>
+      <span class="k-home-text">Kat's Clinical Tools</span>
+    </a>
     <a class="nav-brand" href="#" onclick="showPage('assess');return false">
       <span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214C52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5C12 2.5 5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.5-7-12.5z"/><path d="M8.5 15h2l1.5-3 2 6 1.5-3h1.5" stroke-width="1.8"/></svg></span>
       <span class="nav-brand-text"><h1>Drip Magic</h1><p>Pressor &amp; inotrope decision support</p></span>
     </a>
     <div class="nav-links">
-      <a class="nav-link" href="../">← VIBES board</a>
       <button class="nav-link active" data-page="assess" onclick="showPage('assess')">Bedside</button>
       <button class="nav-link" data-page="sources" onclick="showPage('sources')">Sources</button>
     </div>
   </div>
 </nav>
-<div class="disclaimer"><div class="disclaimer-in"><span>⚠️</span><div><b>For clinical decision support by licensed clinicians only.</b><span class="mob-only"> Not a diagnosis. Verify against institutional protocols.</span><span class="desk-only"> Not a diagnosis and not a substitute for clinical judgment. Verify every dose, concentration and recommendation against your institutional protocols, pharmacy and the patient's full clinical picture. Nothing entered here is stored or transmitted.</span></div></div></div>
+<div class="disclaimer" id="discBanner"><div class="disclaimer-in"><span>⚠️</span><div><b>For clinical decision support by licensed clinicians only.</b><span class="mob-only"> Not a diagnosis. Verify against institutional protocols.</span><span class="desk-only"> Not a diagnosis and not a substitute for clinical judgment. Verify every dose, concentration and recommendation against your institutional protocols, pharmacy and the patient's full clinical picture. Nothing entered here is stored or transmitted.</span></div></div><button type="button" class="disc-x" id="discDismiss" aria-label="Dismiss disclaimer">✕</button></div>
 
 <div class="live" id="live"><div class="live-grid" id="liveGrid"></div><div class="live-pat" id="livePat"></div></div>
 
@@ -473,6 +490,9 @@ details.fold .fold-body>:last-child{margin-bottom:0}
   <div class="b-shock card">
     <div class="section-label">Shock type</div>
     <select id="shockSel" class="dd" aria-label="Shock type"></select>
+    <div class="shock-actions">
+      <button class="tb add" id="loadBtn" type="button">Load suggested</button>
+    </div>
     <div id="suggest"></div>
     <details class="fold" id="scaiFold">
       <summary>SCAI cardiogenic shock stages</summary>
@@ -496,7 +516,6 @@ details.fold .fold-body>:last-child{margin-bottom:0}
     <div class="drip-bar">
       <select id="addSel" class="dd sm" aria-label="Drug to add"></select>
       <button class="tb add" id="addBtn">+ Add drip</button>
-      <button class="tb" id="loadBtn">Load suggested</button>
       <button class="tb" id="clearBtn" title="Remove all drips">Clear</button>
     </div>
     <div class="pole"><div class="pole-bar"></div><div class="drips" id="drips"></div></div>
@@ -640,12 +659,15 @@ window.setCoMode=function(m){
 
 /* ═══════════ PRESETS ═══════════ */
 const PRESETS=[
- {k:'septic',e:'🦠',n:'Septic',s:'high CO / low SVR',v:{wt:78,ht:170,hr:118,sbp:86,dbp:44,cvp:8,spo2:94,temp:38.9,lact:4.8,uo:15,co:8.0,ppv:14}},
- {k:'cardio',e:'💔',n:'Cardiogenic',s:'low CI / high SVR',v:{wt:82,ht:175,hr:104,sbp:82,dbp:54,cvp:17,spo2:91,temp:36.6,lact:3.8,uo:20,co:2.8,ppv:6}},
- {k:'hypo',e:'🩸',n:'Hypovolemic',s:'low CVP / high PPV',v:{wt:70,ht:168,hr:128,sbp:78,dbp:52,cvp:1,spo2:96,temp:35.8,lact:5.2,uo:10,co:3.4,ppv:21}},
- {k:'obs',e:'🫁',n:'Obstructive',s:'massive PE pattern',v:{wt:90,ht:180,hr:122,sbp:84,dbp:54,cvp:18,spo2:88,temp:37.2,lact:4.1,uo:25,co:2.8,ppv:null}},
- {k:'anaph',e:'🐝',n:'Anaphylaxis',s:'low SVR, no fever',v:{wt:65,ht:165,hr:128,sbp:70,dbp:35,cvp:2,spo2:90,temp:37.0,lact:3.0,uo:30,co:6.5,ppv:16}},
- {k:'neuro',e:'🦴',n:'Neurogenic',s:'low SVR + bradycardia',v:{wt:85,ht:180,hr:48,sbp:72,dbp:39,cvp:3,spo2:97,temp:35.9,lact:1.5,uo:45,co:5.0,ppv:null}},
+ {k:'normal',type:'auto',e:'🙂',n:'Normal',s:'CI and SVR in range',v:{wt:80,ht:170,hr:72,sbp:120,dbp:75,cvp:6,spo2:98,temp:36.8,lact:0.8,uo:70,co:5.8,ppv:8}},
+ {k:'septic',type:'septic',e:'🦠',n:'Septic',s:'high CO / low SVR',v:{wt:78,ht:170,hr:118,sbp:86,dbp:44,cvp:8,spo2:94,temp:38.9,lact:4.8,uo:15,co:8.0,ppv:14}},
+ {k:'cardio',type:'cardio',e:'💔',n:'Cardiogenic LV',s:'low CI / high SVR',v:{wt:82,ht:175,hr:104,sbp:82,dbp:54,cvp:17,spo2:91,temp:36.6,lact:3.8,uo:20,co:2.8,ppv:6}},
+ {k:'rv',type:'rv',e:'💙',n:'RV failure',s:'high CVP / low CI',v:{wt:80,ht:172,hr:110,sbp:86,dbp:56,cvp:20,spo2:95,temp:36.4,lact:2.7,uo:18,co:2.7,ppv:null}},
+ {k:'hypovol',type:'hypovol',e:'🩸',n:'Hypovolemic',s:'low CVP / high PPV',v:{wt:70,ht:168,hr:128,sbp:78,dbp:52,cvp:1,spo2:96,temp:35.8,lact:5.2,uo:10,co:3.4,ppv:21}},
+ {k:'obstr',type:'obstr',e:'🫁',n:'Massive PE',s:'low SpO₂ / high CVP',v:{wt:90,ht:180,hr:122,sbp:84,dbp:54,cvp:18,spo2:88,temp:37.2,lact:4.1,uo:25,co:2.8,ppv:null}},
+ {k:'tamp',type:'tamp',e:'💧',n:'Tamponade',s:'high CVP / narrow PP',v:{wt:76,ht:168,hr:126,sbp:84,dbp:70,cvp:22,spo2:95,temp:36.7,lact:2.9,uo:15,co:2.4,ppv:null}},
+ {k:'anaph',type:'anaph',e:'🐝',n:'Anaphylaxis',s:'low SVR, no fever',v:{wt:65,ht:165,hr:128,sbp:70,dbp:35,cvp:2,spo2:90,temp:37.0,lact:3.0,uo:30,co:6.5,ppv:16}},
+ {k:'neuro',type:'neuro',e:'🦴',n:'Neurogenic',s:'low SVR + bradycardia',v:{wt:85,ht:180,hr:48,sbp:72,dbp:39,cvp:3,spo2:97,temp:35.9,lact:1.5,uo:45,co:5.0,ppv:null}},
 ];
 function buildPresets(){
   const box=$('presets');
@@ -658,9 +680,9 @@ function buildPresets(){
   r.onclick=()=>loadPreset('reset');box.appendChild(r);
 }
 function loadPreset(k){
-  if(k==='reset'){Object.assign(S,{wt:80,ht:170,hr:80,sbp:120,dbp:75,mapD:90,cvp:6,spo2:98,temp:37.0,lact:1.0,uo:60,co:null,sv:null,ppv:null})}
-  else{const p=PRESETS.find(x=>x.k===k);Object.assign(S,{co:null,sv:null,ppv:null,cvp:null},p.v)}
-  mapMode='bp';coMode='co';selType='auto';lastPreset=k;syncAll();update();
+  if(k==='reset'){Object.assign(S,{wt:80,ht:170,hr:80,sbp:120,dbp:75,mapD:90,cvp:6,spo2:98,temp:37.0,lact:1.0,uo:60,co:null,sv:null,ppv:null});selType='auto'}
+  else{const p=PRESETS.find(x=>x.k===k);Object.assign(S,{co:null,sv:null,ppv:null,cvp:null},p.v);selType=p.type||'auto'}
+  mapMode='bp';coMode='co';lastPreset=k;syncAll();update();
 }
 
 /* ═══════════ CALCULATIONS ═══════════ */
@@ -1476,11 +1498,15 @@ function artShape(t,D){let ta=t-0.22;if(ta<0)ta+=D;const sd=Math.min(0.33*Math.s
 function plethShape(t,D){let tp=t-0.32;if(tp<0)tp+=D;const r=Math.min(0.16,D*0.35);if(tp<r)return(1-Math.cos(Math.PI*tp/r))/2;const d=(tp-r)/(D-r);return Math.pow(1-d,1.5)*(1+0.06*gs(tp,r+0.18*Math.sqrt(D),0.03))}
 function cvpShape(t,D){const sq=Math.sqrt(Math.min(D,1.6));return 1.0*gs(t,0.1,0.03)+0.45*gs(t,0.21,0.02)-0.3*gs(t,0.3,0.04)+0.75*gs(t,0.2+0.27*sq,0.05)}
 function monResize(){
-  const cv=$('monCanvas');if(!cv)return;const r=cv.getBoundingClientRect();if(r.width<10)return;
-  const dpr=Math.min(2,window.devicePixelRatio||1);MON.dpr=dpr;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
-  MON.ctx=cv.getContext('2d');MON.w=cv.width;MON.h=cv.height;MON.x=0;MON.prev=null;
-  MON.ctx.fillStyle='#000';MON.ctx.fillRect(0,0,MON.w,MON.h);
-  for(let x=0;x<MON.w;x+=4)monGrid(x,4);
+  const cv=$('monCanvas'),box=cv&&cv.parentElement;if(!cv||!box)return;
+  const r=box.getBoundingClientRect();if(r.width<10||r.height<10)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+  if(MON.ctx&&MON.w===w&&MON.h===h&&MON.dpr===dpr)return;
+  MON.dpr=dpr;cv.width=w;cv.height=h;
+  MON.ctx=cv.getContext('2d');MON.w=w;MON.h=h;MON.x=0;MON.prev=null;
+  MON.ctx.fillStyle='#000';MON.ctx.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=4)monGrid(x,4);
 }
 const BANDS={ecg:[0.02,0.27],art:[0.29,0.57],pl:[0.59,0.79],cvp:[0.81,0.99]};
 function monGrid(x,w){const c=MON.ctx,H=MON.h;
@@ -1565,12 +1591,23 @@ function renderMonitor(c){
 function startMonitor(){
   monResize();MON.running=true;requestAnimationFrame(monFrame);
   window.addEventListener('resize',()=>{clearTimeout(MON.rt);MON.rt=setTimeout(monResize,150)});
+  const box=$('monCanvas')&&$('monCanvas').parentElement;
+  if(box&&typeof ResizeObserver!=='undefined'){
+    if(MON.ro)MON.ro.disconnect();
+    MON.ro=new ResizeObserver(()=>{clearTimeout(MON.rt);MON.rt=setTimeout(monResize,50)});
+    MON.ro.observe(box);
+  }
   const ck=()=>{const d=new Date();$('monClock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})};ck();setInterval(ck,1000);
 }
 
 /* ═══════════ INIT ═══════════ */
+function initBanner(){
+  const b=$('discBanner'),x=$('discDismiss');if(!b||!x)return;
+  try{if(sessionStorage.getItem('dmHideBanner')==='1')b.hidden=true}catch(e){}
+  x.addEventListener('click',()=>{b.hidden=true;try{sessionStorage.setItem('dmHideBanner','1')}catch(e){}});
+}
 buildRows();buildPresets();buildSources();buildHeart();
-syncAll();$('live').classList.add('show');buildDripUI();update();startMonitor();
+syncAll();$('live').classList.add('show');buildDripUI();update();startMonitor();initBanner();
 window.DM={monSample,MON,HCUR,get heartState(){return heartState},get DRIPS(){return DRIPS},addDrip,removeDrip,loadSuggested,nee,setSel:v=>{selType=v;update()},S,calc,interpret,flagFor,doseToRate,rateToDose,concPerMl,CONC,DRUGS,loadPreset,hints,setState:(o)=>{Object.assign(S,o);syncAll();update()},get mapMode(){return mapMode}};
 })();
 </script>
