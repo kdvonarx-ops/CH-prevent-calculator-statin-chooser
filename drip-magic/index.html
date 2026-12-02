@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#214C52">
+<title>Drip Magic v2 — Pressor &amp; Inotrope Decision Support</title>
+<!-- Drip Magic prototype. Single self-contained file: no network requests, no storage, no patient data leaves this page. -->
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --remedy:#214C52;--remedy-mid:#2d6168;--remedy-dark:#162f33;
+  --harmony:#5FCDBC;--harmony-dark:#3db5a2;--harmony-light:#dff5f2;
+  --gray50:#f5f7f7;--gray100:#edf0f0;--gray200:#d2dcdd;--gray300:#a8bcbf;
+  --text:#1a2830;--text2:#3d5260;--text3:#6b8593;
+  --low-bg:#e8f5f3;--low-text:#144740;--low-border:#3db5a2;
+  --bline-bg:#fef9ec;--bline-text:#7a5400;--bline-border:#f0b429;
+  --int-bg:#fff3e0;--int-text:#7a3d00;--int-border:#e07e00;
+  --high-bg:#fce8e8;--high-text:#7a1a1a;--high-border:#d43030;
+  --info-bg:#e8f0fb;--info-text:#1d3f72;--info-border:#4a7bc8;
+  --nav-h:56px;--r:6px;--rl:10px;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:var(--gray50);color:var(--text);font-size:14px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom)}
+a{color:var(--remedy-mid)}
+
+/* ── Nav ── */
+nav{position:sticky;top:0;z-index:100;background:var(--remedy);height:var(--nav-h);display:flex;align-items:center;border-bottom:3px solid var(--harmony)}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 1.25rem;width:100%;display:flex;align-items:center;gap:8px}
+.nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;min-width:0}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--harmony);display:flex;align-items:center;justify-content:center;flex:none}
+.nav-brand-text h1{font-size:14px;font-weight:700;color:#fff;letter-spacing:.01em;white-space:nowrap}
+.nav-brand-text p{font-size:10.5px;color:rgba(255,255,255,.55);white-space:nowrap}
+.nav-links{display:flex;gap:2px}
+.nav-link{padding:8px 14px;border-radius:var(--r);background:none;border:none;color:rgba(255,255,255,.7);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap;text-decoration:none}
+.nav-link:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-link.active{background:rgba(95,205,188,.2);color:var(--harmony)}
+
+/* ── Disclaimer ── */
+.disclaimer{background:var(--high-bg);border-bottom:1px solid var(--high-border);color:var(--high-text);font-size:12px;line-height:1.45;padding:7px 1.25rem}
+.disclaimer-in{max-width:1100px;margin:0 auto;display:flex;gap:8px;align-items:flex-start}
+.disclaimer b{font-weight:700}
+.mob-only{display:none}
+@media(max-width:600px){.mob-only{display:inline}}
+
+/* ── Pages ── */
+.page{display:none;max-width:1100px;margin:0 auto;padding:1.25rem 1.25rem 3rem}
+.page.active{display:block}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:1.25rem;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid var(--gray200);border-radius:var(--rl);padding:1.1rem 1.25rem;margin-bottom:.75rem}
+.section-label{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--remedy);margin-bottom:.8rem;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--gray100)}
+.sub{font-size:12px;color:var(--text3);margin:-.3rem 0 .7rem}
+h2.pg{font-size:17px;color:var(--remedy);margin-bottom:.25rem}
+.pgsub{font-size:12.5px;color:var(--text2);margin-bottom:1rem}
+
+/* ── Presets ── */
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(max-width:520px){.presets{grid-template-columns:repeat(2,1fr)}}
+.preset{padding:8px 6px;border:1.5px solid var(--gray200);border-radius:var(--r);background:var(--gray50);color:var(--text2);font-size:12.5px;cursor:pointer;font-family:inherit;font-weight:600;text-align:center;line-height:1.25;transition:all .12s}
+.preset small{display:block;font-weight:500;font-size:10.5px;color:var(--text3)}
+.preset:hover{background:var(--harmony-light);border-color:var(--harmony)}
+.preset.on{background:var(--remedy);border-color:var(--remedy);color:#fff}
+.preset.on small{color:rgba(255,255,255,.7)}
+.preset.reset{border-style:dashed}
+
+/* ── Slider rows ── */
+.row{padding:.5rem 0 .55rem;border-bottom:1px solid var(--gray100)}
+.row:last-child{border-bottom:none}
+.row.hidden{display:none}
+.row-top{display:flex;align-items:center;gap:8px}
+.row-top label{font-size:12px;font-weight:600;color:var(--text2);flex:1;min-width:0}
+.row-top label span.u{font-weight:500;color:var(--text3)}
+.numwrap{display:flex;align-items:center;gap:4px}
+.num{width:74px;padding:6px 8px;border:1.5px solid var(--gray200);border-radius:var(--r);background:var(--gray50);color:var(--text);font-size:15px;font-weight:600;text-align:right;font-family:inherit;outline:none;-moz-appearance:textfield}
+.num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.num:focus{border-color:var(--harmony);box-shadow:0 0 0 3px rgba(95,205,188,.18)}
+.num::placeholder{color:var(--gray300);font-weight:500}
+.clr{width:24px;height:24px;border-radius:50%;border:none;background:var(--gray100);color:var(--text3);font-size:12px;cursor:pointer;line-height:1;flex:none;font-family:inherit}
+.clr:hover{background:var(--gray200)}
+.clr.invisible{visibility:hidden}
+.chip{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;border:1px solid transparent;display:inline-block}
+.chip.ok{background:var(--low-bg);color:var(--low-text);border-color:var(--low-border)}
+.chip.bline{background:var(--bline-bg);color:var(--bline-text);border-color:var(--bline-border)}
+.chip.int{background:var(--int-bg);color:var(--int-text);border-color:var(--int-border)}
+.chip.high{background:var(--high-bg);color:var(--high-text);border-color:var(--high-border)}
+.chip.none{background:var(--gray100);color:var(--text3);border-color:var(--gray200)}
+.chip.info{background:var(--info-bg);color:var(--info-text);border-color:var(--info-border)}
+.row-chip{min-width:62px;text-align:center}
+.hintline{font-size:10.5px;color:var(--text3);margin-top:2px;display:flex;justify-content:space-between;gap:6px}
+.row.off .num{background:#fff}
+.row.off input[type=range]{opacity:.45}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:2px 0 0;cursor:pointer;touch-action:pan-y;outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:5px;background:var(--track,var(--gray200))}
+input[type=range]::-moz-range-track{height:8px;border-radius:5px;background:var(--track,var(--gray200))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--remedy);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--remedy);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+input[type=range]:focus::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(95,205,188,.45)}
+.toggle-group{display:flex;gap:5px;margin-bottom:.4rem}
+.tb{flex:1;padding:7px 8px;border:1.5px solid var(--gray200);border-radius:var(--r);background:var(--gray50);color:var(--text2);font-size:12.5px;cursor:pointer;transition:all .12s;font-family:inherit;font-weight:500;text-align:center}
+.tb:hover{background:var(--gray100)}
+.tb.on{background:var(--remedy);color:#fff;border-color:var(--remedy);font-weight:600}
+.note{display:block;background:var(--harmony-light);border:1px solid var(--harmony);border-radius:var(--r);padding:.55rem .8rem;margin:.2rem 0 .6rem;font-size:11.5px;color:var(--remedy);line-height:1.5}
+.note.warn{background:var(--bline-bg);border-color:var(--bline-border);color:var(--bline-text)}
+.note.red{background:var(--high-bg);border-color:var(--high-border);color:var(--high-text)}
+.note.info{background:var(--info-bg);border-color:var(--info-border);color:var(--info-text)}
+
+/* ── Results ── */
+.results-panel{position:sticky;top:calc(var(--nav-h) + 12px)}
+@media(max-width:860px){.results-panel{position:static}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+@media(max-width:420px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{border:1px solid var(--gray200);border-radius:var(--r);padding:7px 9px;background:var(--gray50);border-left-width:4px;min-width:0}
+.tile .tl{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3)}
+.tile .tv{font-size:20px;font-weight:700;color:var(--text);line-height:1.2}
+.tile .tv small{font-size:10.5px;font-weight:500;color:var(--text3)}
+.tile .tr{font-size:10px;color:var(--text3);margin-top:1px}
+.tile .tf{font-size:10.5px;font-weight:700;margin-top:2px}
+.tile.ok{border-left-color:var(--low-border);background:var(--low-bg)}.tile.ok .tf{color:var(--low-text)}
+.tile.bline{border-left-color:var(--bline-border);background:var(--bline-bg)}.tile.bline .tf{color:var(--bline-text)}
+.tile.int{border-left-color:var(--int-border);background:var(--int-bg)}.tile.int .tf{color:var(--int-text)}
+.tile.high{border-left-color:var(--high-border);background:var(--high-bg)}.tile.high .tf{color:var(--high-text)}
+.tile.none{opacity:.6}
+.pattern{border:1px solid var(--gray200);border-radius:var(--r);padding:.65rem .8rem;margin-bottom:6px;background:#fff}
+.pattern.top{border-color:var(--harmony-dark);background:var(--harmony-light)}
+.pattern h4{font-size:13.5px;color:var(--remedy);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pattern .meter{height:5px;border-radius:3px;background:var(--gray100);margin:5px 0;overflow:hidden}
+.pattern .meter i{display:block;height:100%;background:var(--harmony-dark)}
+.pattern ul{list-style:none;font-size:12px;color:var(--text2)}
+.pattern li{padding-left:18px;position:relative;margin:1px 0}
+.pattern li::before{content:'✓';position:absolute;left:2px;color:var(--low-text);font-weight:700}
+.pattern li.no::before{content:'✗';color:var(--text3)}
+.pattern li.no{color:var(--text3)}
+.pattern .why{font-size:11.5px;color:var(--text2);margin-top:4px}
+.hint{display:block;padding:7px 10px;border-radius:var(--r);margin-bottom:5px;font-size:12px;line-height:1.45;border-left:3px solid}
+.hint.ok{background:var(--low-bg);border-color:var(--low-border);color:var(--low-text)}
+.hint.bline{background:var(--bline-bg);border-color:var(--bline-border);color:var(--bline-text)}
+.hint.int{background:var(--int-bg);border-color:var(--int-border);color:var(--int-text)}
+.hint.high{background:var(--high-bg);border-color:var(--high-border);color:var(--high-text)}
+.hint.info{background:var(--info-bg);border-color:var(--info-border);color:var(--info-text)}
+.typechips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.7rem}
+.tchip{padding:6px 11px;border:1.5px solid var(--gray200);border-radius:20px;background:var(--gray50);color:var(--text2);font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;transition:all .12s}
+.tchip:hover{background:var(--gray100)}
+.tchip.on{background:var(--remedy);color:#fff;border-color:var(--remedy)}
+.tchip.auto.on{background:var(--harmony);color:var(--remedy);border-color:var(--harmony-dark)}
+.agent{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border:1px solid var(--gray200);border-radius:var(--r);margin-bottom:5px;background:#fff}
+.agent .an{font-weight:700;color:var(--remedy);font-size:13px}
+.agent .ad{font-size:12px;color:var(--text2)}
+.agent .badge{font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:4px;flex:none;margin-top:2px}
+.badge.b1{background:var(--remedy);color:#fff}
+.badge.b2{background:var(--harmony);color:var(--remedy)}
+.badge.b3{background:var(--int-bg);color:var(--int-text);border:1px solid var(--int-border)}
+.badge.bx{background:var(--high-bg);color:var(--high-text);border:1px solid var(--high-border)}
+.agent button.go{margin-left:auto;flex:none;border:1px solid var(--harmony-dark);background:var(--harmony-light);color:var(--remedy);border-radius:var(--r);font-size:11px;font-weight:700;padding:4px 8px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.agent button.go:hover{background:var(--harmony)}
+.cause{background:var(--info-bg);border:1px solid var(--info-border);border-radius:var(--r);padding:.6rem .85rem;margin-bottom:.7rem;color:var(--info-text);font-size:12.5px}
+.cause h5{font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.cause ul,.pearls ul{margin-left:1.1rem}
+.cause li,.pearls li{margin:2px 0}
+.pearls h5{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--remedy);margin:.7rem 0 3px}
+.pearls{font-size:12.5px;color:var(--text2)}
+.srcs{font-size:11.5px;color:var(--text3);margin-top:.7rem;padding-top:.6rem;border-top:1px solid var(--gray100)}
+.srcs a{display:inline-block;margin:0 8px 2px 0}
+table.t{width:100%;border-collapse:collapse;font-size:12px}
+table.t th{background:var(--gray100);color:var(--remedy);text-align:left;padding:6px 8px;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align:top}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ── Live strip (mobile) ── */
+.live{display:none;position:sticky;top:calc(var(--nav-h) + 3px);z-index:90;background:var(--remedy-dark);color:#fff;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:860px){.live.show{display:block}}
+.live-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lv{background:rgba(255,255,255,.08);border-radius:6px;padding:3px 6px;border-bottom:3px solid var(--gray300);min-width:0}
+.lv b{display:block;font-size:15px;line-height:1.15}
+.lv span{font-size:9.5px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.04em}
+.lv.ok{border-color:var(--harmony)}.lv.bline{border-color:var(--bline-border)}.lv.int{border-color:var(--int-border)}.lv.high{border-color:#ff6b6b}
+.live-pat{font-size:11.5px;margin-top:4px;color:var(--harmony);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── Drip calc ── */
+.calc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem;align-items:start}
+@media(max-width:860px){.calc-layout{grid-template-columns:minmax(0,1fr)}}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:.6rem}
+.field label{font-size:11.5px;color:var(--text2);font-weight:600}
+.field input[type=number],.field select{width:100%;padding:8px 9px;border:1.5px solid var(--gray200);border-radius:var(--r);background:var(--gray50);color:var(--text);font-size:16px;outline:none;font-family:inherit}
+.field input:focus,.field select:focus{border-color:var(--harmony);box-shadow:0 0 0 3px rgba(95,205,188,.18)}
+.field select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b8593' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bigout{text-align:center;padding:.9rem .5rem;border-radius:var(--rl);background:var(--remedy);color:#fff;margin-bottom:.7rem}
+.bigout .bv{font-size:38px;font-weight:800;line-height:1.1}
+.bigout .bu{font-size:12px;opacity:.75}
+.bigout .bs{font-size:12px;margin-top:4px;color:var(--harmony)}
+.rangebar{position:relative;height:14px;border-radius:7px;margin:.6rem 0 .2rem;background:linear-gradient(90deg,var(--gray200) 0,var(--gray200) var(--a,10%),var(--harmony) var(--a,10%),var(--harmony) var(--b,60%),var(--bline-border) var(--b,60%),var(--bline-border) var(--c,85%),var(--high-border) var(--c,85%))}
+.rangebar i{position:absolute;top:-4px;width:6px;height:22px;background:var(--remedy-dark);border-radius:3px;border:1.5px solid #fff;transform:translateX(-3px)}
+.rangelab{display:flex;justify-content:space-between;font-size:10px;color:var(--text3)}
+.footer{max-width:1100px;margin:0 auto;padding:1rem 1.25rem 2.5rem;font-size:11px;color:var(--text3)}
+.footer .disc{background:var(--high-bg);border:1px solid var(--high-border);color:var(--high-text);border-radius:var(--r);padding:.6rem .85rem;font-size:12px;margin-bottom:.6rem}
+
+@media(max-width:600px){
+  .desk-only{display:none}
+  .nav-inner{padding:0 .5rem;gap:2px}
+  .nav-brand-text p{display:none}
+  .nav-link{padding:7px 8px;font-size:12px}
+  .page{padding:.8rem .7rem 2.5rem}
+  .card{padding:.9rem .9rem}
+  .disclaimer{font-size:11px;padding:6px .7rem}
+  .logo{width:26px;height:26px}
+  .nav-brand-text h1{font-size:13px}
+  .nav-brand{gap:6px}
+}
+@media print{nav,.live{display:none!important}}
+/* ══════════ v2: bedside layout ══════════ */
+:root{--m-bg:#05090b;--m-hr:#39ff6a;--m-art:#ff4d4d;--m-spo2:#3fd0ff;--m-cvp:#ffe14d;--m-co:#f6f6f6;--m-ppv:#ff9de2;--m-tmp:#d9d9d9}
+.lbl-sub{font-weight:500;text-transform:none;letter-spacing:0;color:var(--text3)}
+#page-assess{max-width:1480px}
+.bedside{display:grid;gap:.75rem;align-items:start;
+  grid-template-columns:300px minmax(0,1fr) 350px;
+  grid-template-areas:"inputs presets presets" "inputs monitor heart" "inputs drips shock" "inputs results results"}
+.bedside>.card{margin-bottom:0}
+.bedside>*{scroll-margin-top:72px}
+@media(max-width:860px){.bedside>*{scroll-margin-top:150px}}
+.b-presets{grid-area:presets}.b-monitor{grid-area:monitor}.b-heart{grid-area:heart}.b-inputs{grid-area:inputs}
+.b-shock{grid-area:shock}.b-drips{grid-area:drips}.b-results{grid-area:results}
+.b-inputs{position:sticky;top:calc(var(--nav-h) + 10px);max-height:calc(100vh - var(--nav-h) - 20px);overflow-y:auto;overscroll-behavior:contain;border-radius:var(--rl);scrollbar-width:thin}
+.b-inputs .card{margin-bottom:.6rem}
+.b-results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem}
+.b-results .card{margin-bottom:0}
+.b-presets .presets{grid-template-columns:repeat(7,1fr)}
+.b-presets{padding:.7rem .9rem}
+.b-presets .section-label{margin-bottom:.5rem}
+@media(max-width:1240px){
+  .bedside{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"presets presets" "monitor monitor" "heart shock" "drips drips" "inputs results"}
+  .b-inputs{position:static;max-height:none;overflow:visible}
+  .b-results{grid-template-columns:1fr}
+  .b-presets .presets{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:860px){
+  .bedside{grid-template-columns:minmax(0,1fr);grid-template-areas:"presets" "monitor" "heart" "inputs" "shock" "drips" "results"}
+  .b-presets .presets{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:420px){.b-presets .presets{grid-template-columns:repeat(2,1fr)}}
+
+/* ── Monitor ── */
+.monitor{background:var(--m-bg);border-radius:14px;padding:8px 10px 10px;border:6px solid #2a3236;box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 0 30px rgba(0,255,120,.04);color:#fff;font-family:'Helvetica Neue',Arial,sans-serif;position:relative}
+.mon-top{display:flex;align-items:center;gap:10px;font-size:11px;color:#8aa;letter-spacing:.06em;margin-bottom:5px;min-height:20px}
+.mon-bed{font-weight:700;color:#9fb}
+.mon-clock{margin-left:auto;font-variant-numeric:tabular-nums;color:#9ab}
+.mon-alarm{font-weight:800;padding:1px 8px;border-radius:4px;font-size:11px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.mon-alarm.high{background:#d40000;color:#fff;animation:blink 1s steps(2,start) infinite}
+.mon-alarm.med{background:#ffd400;color:#111}
+.mon-alarm.ok{color:#5f8;background:transparent}
+@keyframes blink{to{visibility:hidden}}
+.mon-body{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:8px}
+.mon-waves{position:relative;height:250px;border:1px solid #13221d;border-radius:6px;overflow:hidden;background:#000}
+.mon-waves canvas{width:100%;height:100%;display:block}
+.wl{position:absolute;left:6px;font-size:10.5px;font-weight:700;letter-spacing:.05em;pointer-events:none;text-shadow:0 0 4px #000}
+.wl i{font-style:normal;font-weight:500;opacity:.6;font-size:9px}
+.mon-nums{display:grid;grid-template-rows:repeat(4,1fr);gap:5px}
+.mbox{border:1px solid #1d2a2f;border-radius:6px;padding:3px 8px;display:flex;flex-direction:column;justify-content:center;position:relative;min-width:0;transition:background .2s}
+.mbox .ml{font-size:10px;font-weight:700;letter-spacing:.05em;opacity:.9}
+.mbox .ml i{font-style:normal;font-weight:500;opacity:.6;font-size:9px}
+.mbox .mv{font-size:30px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mbox .ms{font-size:16px;font-weight:700;text-align:right;line-height:1}
+.mbox.hr{color:var(--m-hr)}.mbox.art{color:var(--m-art)}.mbox.spo2{color:var(--m-spo2)}.mbox.cvp{color:var(--m-cvp)}
+.mbox.art .mv{font-size:25px}
+.mon-bottom{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:6px}
+.mbox.sm{padding:3px 6px}
+.mbox.sm .mv{font-size:18px}
+.mbox.sm .ml{font-size:9px}
+.mbox.co{color:var(--m-co)}.mbox.ppv{color:var(--m-ppv)}.mbox.tmp{color:var(--m-tmp)}.mbox.lac{color:#ffb86b}
+.mbox.a-high{background:#c40000;color:#fff!important;border-color:#ff5c5c;animation:pulseA 1s ease-in-out infinite}
+.mbox.a-med{background:rgba(255,212,0,.16);border-color:#ffd400}
+.mbox.a-med .ml::after{content:' ⚠';color:#ffd400}
+.mbox.off{opacity:.45}
+@keyframes pulseA{50%{background:#5a0000}}
+@media(max-width:600px){
+  .mon-top{flex-wrap:wrap;row-gap:3px}.mon-bed{white-space:nowrap}.mon-alarm{order:3;max-width:100%;flex-basis:100%;white-space:normal}
+  .mon-body{grid-template-columns:minmax(0,1fr) 112px}
+  .mon-waves{height:200px}
+  .mbox .mv{font-size:22px}.mbox.art .mv{font-size:17px}.mbox .ms{font-size:12px}
+  .mon-bottom{grid-template-columns:repeat(4,1fr)}
+  .monitor{border-width:4px;padding:6px}
+}
+
+/* ── Heart ── */
+.heart-wrap svg{width:100%;height:auto;display:block;max-height:300px}
+.heart-cap{margin-top:.3rem}
+.heart-cap h4{font-size:14px;color:var(--remedy);margin-bottom:3px}
+.heart-cap p{font-size:12px;color:var(--text2);line-height:1.45}
+.hchips{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+.hchips span{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:12px;background:var(--gray100);color:var(--remedy);border:1px solid var(--gray200)}
+.hchips span.up{background:#ffe9ec;color:#9b1c35;border-color:#f3a6b5}
+.hchips span.dn{background:#e6f0ff;color:#1d4f9b;border-color:#a9c4f0}
+.leak{animation:leak 2.4s ease-in-out infinite}
+@keyframes leak{0%{transform:translateY(0);opacity:.2}50%{opacity:1}100%{transform:translateY(6px);opacity:0}}
+
+/* ── Shock panel ── */
+.dd{width:100%;padding:9px 30px 9px 10px;border:1.5px solid var(--harmony-dark);border-radius:var(--r);background:var(--harmony-light);color:var(--remedy);font-size:15px;font-weight:700;font-family:inherit;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23214C52' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;margin-bottom:.6rem;cursor:pointer}
+.dd.sm{font-size:13px;padding:7px 28px 7px 9px;margin:0;width:auto;flex:1;min-width:0}
+.b-shock .agent{padding:6px 8px}
+.b-shock .agent .ad{font-size:11.5px}
+details.fold{border:1px solid var(--gray200);border-radius:var(--r);background:var(--gray50);margin-top:.5rem}
+details.fold>summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--remedy);padding:.55rem .7rem;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px;user-select:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:'▸';font-size:11px;opacity:.7}
+details.fold[open]>summary::before{content:'▾'}
+details.fold .fold-body{padding:0 .7rem .7rem}
+details.fold .fold-body>:last-child{margin-bottom:0}
+.b-shock details.fold{background:#fff}
+.custom-conc{margin-top:5px}
+.agent button.go.add{border-color:var(--remedy);background:#fff}
+.pearl-mini{font-size:12px;color:var(--text2);margin:.5rem 0 0 1rem}
+.pearl-mini li{margin:2px 0}
+
+/* ── Drips ── */
+.drip-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.5rem}
+.drip-bar .tb{flex:none;padding:7px 10px}
+.drip-bar .tb.add{background:var(--remedy);color:#fff;border-color:var(--remedy);font-weight:700}
+.pole{position:relative;padding-top:10px}
+.pole-bar{position:absolute;top:0;left:4px;right:4px;height:6px;border-radius:3px;background:linear-gradient(#c9d3d6,#8d9ca1);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.drips{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+.drip{position:relative;border:1px solid var(--gray200);border-radius:var(--rl);background:linear-gradient(#fbfdfd,#f2f6f6);padding:4px 8px 8px;min-width:0}
+.drip.f-int{border-color:var(--int-border)}.drip.f-high{border-color:var(--high-border);box-shadow:0 0 0 2px rgba(212,48,48,.18)}
+.drip-x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:none;background:var(--gray100);color:var(--text3);cursor:pointer;font-size:12px;z-index:2}
+.drip-x:hover{background:var(--high-bg);color:var(--high-text)}
+.bag{width:100%;height:170px;display:block}
+.drop{animation:fall var(--dur,2s) linear infinite;transform-box:fill-box}
+@keyframes fall{0%{transform:translateY(0);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translateY(17px);opacity:0}}
+.pump{background:#0f2226;border-radius:6px;padding:5px 8px;color:#bff8ec;font-variant-numeric:tabular-nums;margin-top:2px;border:2px solid #22393e}
+.pump .pn{font-size:9.5px;letter-spacing:.08em;color:#7fd8c8;font-weight:700;display:flex;justify-content:space-between}
+.pump .pd{font-size:15px;font-weight:700;line-height:1.2}
+.pump .pd small,.pump .pr small{font-size:10px;font-weight:500;color:#8fc}
+.pump .pr{font-size:19px;font-weight:800;color:#fff;line-height:1.15}
+.pump.f-int{border-color:#e07e00}.pump.f-int .pn{color:#ffcf6b}
+.pump.f-high{border-color:#ff4d4d;animation:pulseP 1s ease-in-out infinite}.pump.f-high .pn{color:#ff9a9a}
+@keyframes pulseP{50%{background:#3a0f12}}
+.drip input[type=range]{height:26px}
+.drip-ins{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.drip-ins label{font-size:10px;color:var(--text3);font-weight:600;display:flex;flex-direction:column;gap:2px}
+.drip-ins input{width:100%;padding:5px 6px;border:1.5px solid var(--gray200);border-radius:var(--r);font-size:14px;font-weight:600;font-family:inherit;background:#fff;color:var(--text)}
+.drip select{width:100%;margin-top:5px;padding:5px 6px;border:1.5px solid var(--gray200);border-radius:var(--r);font-size:11px;font-family:inherit;background:#fff;color:var(--text2)}
+.dflag{font-size:10.5px;margin-top:4px;line-height:1.35;padding:3px 6px;border-radius:4px}
+.dflag.ok{background:var(--low-bg);color:var(--low-text)}.dflag.info{background:var(--info-bg);color:var(--info-text)}.dflag.int{background:var(--int-bg);color:var(--int-text)}.dflag.high{background:var(--high-bg);color:var(--high-text)}.dflag.none{background:var(--gray100);color:var(--text3)}
+.drips-empty{border:2px dashed var(--gray200);border-radius:var(--rl);padding:1.2rem;text-align:center;color:var(--text3);font-size:12.5px;grid-column:1/-1}
+.dsum{display:flex;gap:6px;flex-wrap:wrap;margin-top:.6rem}
+.dsum span{font-size:11.5px;padding:4px 9px;border-radius:14px;background:var(--gray100);color:var(--remedy);font-weight:600}
+#dripChecks{margin-top:.5rem}
+@media(max-width:420px){.drips{grid-template-columns:repeat(2,minmax(0,1fr))}.bag{height:150px}}
+
+@media(min-width:1241px){
+  .mon-waves{height:205px}
+  .mbox .mv{font-size:26px}.mbox.art .mv{font-size:22px}
+  .bag{height:128px}
+  .b-presets{padding:.55rem .8rem}
+  .b-presets .section-label{margin-bottom:.35rem}
+  .preset{padding:5px 4px}
+  .b-drips{padding:.8rem 1rem}
+  .drip{padding:2px 7px 6px}
+  .heart-wrap svg{max-height:178px}
+  .heart-cap p{font-size:11px;line-height:1.38}
+  .heart-cap h4{font-size:13px}
+  .b-heart{padding:.7rem .9rem}
+  .b-heart .section-label{margin-bottom:.3rem}
+  .hchips{margin:2px 0}
+}
+@media (prefers-reduced-motion:reduce){.drop,.leak,.mon-alarm.high,.mbox.a-high,.pump.f-high{animation:none}}
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-brand" href="#" onclick="showPage('assess');return false">
+      <span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214C52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5C12 2.5 5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.5-7-12.5z"/><path d="M8.5 15h2l1.5-3 2 6 1.5-3h1.5" stroke-width="1.8"/></svg></span>
+      <span class="nav-brand-text"><h1>Drip Magic</h1><p>Pressor &amp; inotrope decision support</p></span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="../">← VIBES board</a>
+      <button class="nav-link active" data-page="assess" onclick="showPage('assess')">Bedside</button>
+      <button class="nav-link" data-page="sources" onclick="showPage('sources')">Sources</button>
+    </div>
+  </div>
+</nav>
+<div class="disclaimer"><div class="disclaimer-in"><span>⚠️</span><div><b>For clinical decision support by licensed clinicians only.</b><span class="mob-only"> Not a diagnosis. Verify against institutional protocols.</span><span class="desk-only"> Not a diagnosis and not a substitute for clinical judgment. Verify every dose, concentration and recommendation against your institutional protocols, pharmacy and the patient's full clinical picture. Nothing entered here is stored or transmitted.</span></div></div></div>
+
+<div class="live" id="live"><div class="live-grid" id="liveGrid"></div><div class="live-pat" id="livePat"></div></div>
+
+<!-- ═════════ BEDSIDE (main screen) ═════════ -->
+<div class="page active" id="page-assess">
+ <div class="bedside">
+  <div class="b-presets card">
+    <div class="section-label">Sample patients — tap to load ✨</div>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <!-- MONITOR -->
+  <div class="b-monitor">
+   <div class="monitor" id="monitor">
+    <div class="mon-top">
+      <span class="mon-bed">BED 7 · CVICU</span>
+      <span class="mon-alarm" id="monAlarm"></span>
+      <span class="mon-clock" id="monClock"></span>
+    </div>
+    <div class="mon-body">
+      <div class="mon-waves">
+        <canvas id="monCanvas" aria-label="Animated ECG, arterial, pleth and CVP waveforms"></canvas>
+        <span class="wl" style="top:2%;color:var(--m-hr)">II</span>
+        <span class="wl" style="top:28%;color:var(--m-art)">ART <i>0–180</i></span>
+        <span class="wl" style="top:58%;color:var(--m-spo2)">PLETH</span>
+        <span class="wl" style="top:80%;color:var(--m-cvp)">CVP <i>0–30</i></span>
+      </div>
+      <div class="mon-nums">
+        <div class="mbox hr" id="mb-hr"><span class="ml">HR <i>bpm</i></span><span class="mv" id="mv-hr">--</span></div>
+        <div class="mbox art" id="mb-art"><span class="ml">ART <i>mmHg</i></span><span class="mv" id="mv-art">--/--</span><span class="ms" id="mv-map">(--)</span></div>
+        <div class="mbox spo2" id="mb-spo2"><span class="ml">SpO₂ <i>%</i></span><span class="mv" id="mv-spo2">--</span></div>
+        <div class="mbox cvp" id="mb-cvp"><span class="ml">CVP <i>mmHg</i></span><span class="mv" id="mv-cvp">--</span></div>
+      </div>
+    </div>
+    <div class="mon-bottom">
+      <div class="mbox sm co" id="mb-co"><span class="ml">CO</span><span class="mv" id="mv-co">--</span></div>
+      <div class="mbox sm co" id="mb-ci"><span class="ml">CI</span><span class="mv" id="mv-ci">--</span></div>
+      <div class="mbox sm co" id="mb-svr"><span class="ml">SVR</span><span class="mv" id="mv-svr">--</span></div>
+      <div class="mbox sm co" id="mb-cpo"><span class="ml">CPO W</span><span class="mv" id="mv-cpo">--</span></div>
+      <div class="mbox sm ppv" id="mb-ppv"><span class="ml">PPV %</span><span class="mv" id="mv-ppv">--</span></div>
+      <div class="mbox sm tmp" id="mb-temp"><span class="ml">TEMP °C</span><span class="mv" id="mv-temp">--</span></div>
+      <div class="mbox sm lac" id="mb-lact"><span class="ml">LACT</span><span class="mv" id="mv-lact">--</span></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- HEART -->
+  <div class="b-heart card">
+    <div class="section-label">Heart cam 💓 <span class="lbl-sub" id="heartSrc"></span></div>
+    <div class="heart-wrap" id="heartWrap"></div>
+    <div class="heart-cap" id="heartCap"></div>
+  </div>
+
+  <!-- INPUTS (sliders) -->
+  <div class="b-inputs" id="inputsCol">
+      <div class="card">
+        <div class="section-label">Patient</div>
+        <div id="g-patient"></div>
+      </div>
+      <div class="card">
+        <div class="section-label">Blood pressure</div>
+        <div class="toggle-group">
+          <button class="tb on" id="mm-bp" onclick="setMapMode('bp')">SBP / DBP → MAP</button>
+          <button class="tb" id="mm-map" onclick="setMapMode('map')">Enter MAP (art line)</button>
+        </div>
+        <div id="g-bp"></div>
+      </div>
+      <div class="card">
+        <div class="section-label">Perfusion &amp; other vitals</div>
+        <div id="g-other"></div>
+        <div class="sub" style="margin:.4rem 0 0">Optional values: tap ✕ to mark a value “not measured”; dragging brings it back.</div>
+      </div>
+      <div class="card">
+        <div class="section-label">Art-line / pulse-contour <span style="font-weight:500;text-transform:none;letter-spacing:0;color:var(--text3)">(optional)</span></div>
+        <div class="toggle-group">
+          <button class="tb on" id="cm-co" onclick="setCoMode('co')">Enter CO (L/min)</button>
+          <button class="tb" id="cm-sv" onclick="setCoMode('sv')">Enter SV (mL)</button>
+        </div>
+        <div id="g-hemo"></div>
+        <div class="note info" style="margin-top:.5rem">PPV/SVV predict fluid responsiveness only with sinus rhythm, controlled ventilation (tidal volume ≳8 mL/kg, no spontaneous breaths), closed chest, and not with high RV afterload. Pulse-contour CO is an estimate — recalibrate/validate against clinical picture.</div>
+      </div>
+  </div>
+
+  <!-- SHOCK TYPE -->
+  <div class="b-shock card">
+    <div class="section-label">Shock type</div>
+    <select id="shockSel" class="dd" aria-label="Shock type"></select>
+    <div id="suggest"></div>
+    <details class="fold" id="scaiFold">
+      <summary>SCAI cardiogenic shock stages</summary>
+      <div class="fold-body">
+        <div class="tscroll"><table class="t">
+          <tr><th>Stage</th><th>Description</th><th>Typical features</th></tr>
+          <tr><td><b>A</b> At risk</td><td>Not in shock; risk factors (large MI, HF)</td><td>Normotensive, normal perfusion</td></tr>
+          <tr><td><b>B</b> Beginning</td><td>Hypotension or tachycardia <i>without</i> hypoperfusion</td><td>SBP &lt;90 or MAP &lt;60 (or &gt;30 mmHg drop), HR ↑, normal lactate</td></tr>
+          <tr><td><b>C</b> Classic</td><td>Hypoperfusion requiring intervention beyond volume (pressor/inotrope/MCS)</td><td>Lactate ≥2, cool/wet, CI usually &lt;2.2, ↓UOP</td></tr>
+          <tr><td><b>D</b> Deteriorating</td><td>Failing to respond to initial support; escalation needed</td><td>Worsening lactate/perfusion, ≥1 added agent or device</td></tr>
+          <tr><td><b>E</b> Extremis</td><td>Circulatory collapse, refractory arrest, multiple agents + MCS</td><td>Cardiac arrest or CPR, pH ↓, lactate ≥8–10</td></tr>
+        </table></div>
+        <div class="sub" style="margin:.5rem 0 0">Staging is a clinical judgment (SCAI 2019, updated 2022) — Drip Magic does not auto-stage.</div>
+      </div>
+    </details>
+  </div>
+
+  <!-- DRIPS -->
+  <div class="b-drips card">
+    <div class="section-label">Drips 💧 <span class="lbl-sub">IV pole · pumps</span></div>
+    <div class="drip-bar">
+      <select id="addSel" class="dd sm" aria-label="Drug to add"></select>
+      <button class="tb add" id="addBtn">+ Add drip</button>
+      <button class="tb" id="loadBtn">Load suggested</button>
+      <button class="tb" id="clearBtn" title="Remove all drips">Clear</button>
+    </div>
+    <div class="pole"><div class="pole-bar"></div><div class="drips" id="drips"></div></div>
+    <div id="dripSummary"></div>
+    <div id="dripChecks"></div>
+    <details class="fold" id="quickFold">
+      <summary>Quick drip table</summary>
+      <div class="fold-body">
+        <p class="sub">mL/hr at the current weight and each drug’s concentration. Edit a concentration on a running bag (presets or custom amount/volume) — the table follows. Defaults are ASHP Standardize 4 Safety adult standards where one exists. <b>Always match the actual bag and your pump library.</b></p>
+        <div class="tscroll"><table class="t" id="refTable"></table></div>
+        <div class="sub" style="margin:.5rem 0 0">Usual ranges are typical adult infusion ranges from product labeling / guidelines; individual protocols differ.</div>
+      </div>
+    </details>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="b-results" id="results">
+      <div class="card">
+        <div class="section-label">Calculated hemodynamics</div>
+        <div class="tiles" id="tiles"></div>
+        <div id="calcNotes"></div>
+      </div>
+      <div class="card">
+        <div class="section-label">Hemodynamic pattern <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--text3)">· support, not a diagnosis</span></div>
+        <div id="shockGate"></div>
+        <div id="patterns"></div>
+      </div>
+      <div class="card">
+        <div class="section-label">Live prompts from these numbers</div>
+        <div id="hints"></div>
+      </div>
+  </div>
+ </div>
+</div>
+
+<!-- ═════════ SOURCES ═════════ -->
+<div class="page" id="page-sources">
+  <h2 class="pg">Sources, formulas &amp; limits</h2>
+  <p class="pgsub">Everything here is a prototype for clinician review. Please spot-check against the cited documents.</p>
+  <div class="card"><div class="section-label">Formulas used</div><div class="tscroll"><table class="t">
+    <tr><th>Value</th><th>Formula</th><th>Reference range used</th></tr>
+    <tr><td>BSA</td><td>√(height cm × weight kg ÷ 3600) (Mosteller)</td><td>—</td></tr>
+    <tr><td>MAP</td><td>(SBP + 2 × DBP) ÷ 3, or entered directly</td><td>Goal ≥65 mmHg</td></tr>
+    <tr><td>CO ⇄ SV</td><td>CO = SV × HR ÷ 1000</td><td>CO 4–8 L/min; SV 60–100 mL</td></tr>
+    <tr><td>CI / SVI</td><td>CO ÷ BSA ; SV ÷ BSA</td><td>CI 2.5–4.0 L/min/m² (shock threshold &lt;2.2); SVI 33–47 mL/m²</td></tr>
+    <tr><td>SVR</td><td>80 × (MAP − CVP) ÷ CO</td><td>800–1200 dyn·s/cm⁵</td></tr>
+    <tr><td>SVRI</td><td>80 × (MAP − CVP) ÷ CI</td><td>1970–2390 dyn·s·m²/cm⁵</td></tr>
+    <tr><td>Cardiac power output</td><td>MAP × CO ÷ 451 (W)</td><td>Normal ≈0.5–0.7 W at rest; ≤0.53 W predicts mortality in cardiogenic shock</td></tr>
+    <tr><td>Shock index</td><td>HR ÷ SBP</td><td>0.5–0.7 (&gt;0.9 abnormal)</td></tr>
+    <tr><td>Proportional pulse pressure</td><td>(SBP − DBP) ÷ SBP</td><td>&lt;25% suggests CI &lt;2.2 (bedside heuristic)</td></tr>
+    <tr><td>PPV / SVV</td><td>entered from monitor</td><td>≥13% PPV (≈≥10–12% SVV) suggests fluid responsiveness if validity conditions are met</td></tr>
+    <tr><td>NE-equivalent (drips panel)</td><td>NE + epi + dopamine/100 + 0.06 × phenylephrine + 2.5 × vasopressin (U/min) + 0.0025 × angiotensin II (ng/kg/min) — Kotani 2023</td><td>Approximate; inotropes excluded</td></tr>
+    <tr><td>Drip-chamber drops</td><td>Drawn as a 60 gtt/mL microdrip equivalent, so drops/min = mL/hr (pumps don’t count drops; visual only)</td><td>—</td></tr>
+    <tr><td>Infusion rate</td><td>mL/hr = dose × weight × 60 ÷ concentration (unit-matched)</td><td>—</td></tr>
+  </table></div>
+  <div class="sub" style="margin:.5rem 0 0">If CVP is not entered, SVR/SVRI assume CVP = 0 and say so.</div></div>
+  <div class="card"><div class="section-label">References</div><div id="srcList"></div></div>
+  <div class="card"><div class="section-label">Known limitations</div><div class="pearls"><ul>
+    <li>The pattern engine is a simple rule-based scorer on the numbers you enter. It cannot see the exam, ECG, echo, imaging, labs or context — those decide the diagnosis.</li>
+    <li>Cardiogenic LV failure, RV failure and obstructive shock share low CI / high SVR / high CVP; hemodynamics alone cannot separate them (use echo).</li>
+    <li>Anaphylactic and septic shock look the same hemodynamically (low SVR, high-normal CI); neurogenic is flagged only when HR &lt;60 with low SVR/DBP. Context decides.</li>
+    <li>Doses use actual body weight as entered. Many protocols use adjusted weight in obesity — confirm locally. Dose ranges are typical adult ranges; renal/hepatic dosing is not modeled.</li>
+    <li>This is not an FDA-cleared device and has not been clinically validated.</li>
+  </ul></div></div>
+</div>
+
+<div class="footer">
+  <div class="disc"><b>Disclaimer:</b> Drip Magic is a prototype clinical decision-support aid for licensed clinicians. It does not diagnose, prescribe or replace clinical judgment, institutional protocols, pharmacist verification or manufacturer labeling. No patient data is stored, logged or transmitted; refreshing the page clears all entries.</div>
+  Drip Magic prototype · built to slot into Kat's Clinical Tools · <a href="#" onclick="showPage('sources');return false">Sources, formulas &amp; limits</a>.
+</div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const isNum=v=>typeof v==='number'&&isFinite(v);
+const fmt=(v,d)=>isNum(v)?(+v).toFixed(d):'—';
+
+/* ═══════════ STATE & FIELD CONFIG ═══════════ */
+const S={wt:80,ht:170,hr:80,sbp:120,dbp:75,mapD:90,cvp:6,spo2:98,temp:37.0,lact:1.0,uo:60,co:null,sv:null,ppv:null};
+let mapMode='bp',coMode='co',selType='auto',lastPreset=null;
+// opt = can be cleared ("not measured"); norm = normal band for slider shading
+const F=[
+ {id:'wt',  g:'patient',label:'Weight',unit:'kg',min:30,max:200,step:0.5,dec:1,norm:[50,100],hint:()=>isNum(S.wt)?'≈ '+(S.wt*2.2046).toFixed(0)+' lb':''},
+ {id:'ht',  g:'patient',label:'Height',unit:'cm',min:130,max:215,step:1,dec:0,norm:[150,190],hint:()=>isNum(S.ht)?'≈ '+Math.floor(S.ht/2.54/12)+' ft '+Math.round(S.ht/2.54%12)+' in':''},
+ {id:'hr',  g:'bp',label:'Heart rate',unit:'bpm',min:20,max:200,step:1,dec:0,norm:[60,100]},
+ {id:'sbp', g:'bp',label:'Systolic BP',unit:'mmHg',min:40,max:230,step:1,dec:0,norm:[100,140],mode:'bp'},
+ {id:'dbp', g:'bp',label:'Diastolic BP',unit:'mmHg',min:15,max:140,step:1,dec:0,norm:[55,90],mode:'bp'},
+ {id:'mapD',g:'bp',label:'MAP (art line)',unit:'mmHg',min:30,max:150,step:1,dec:0,norm:[65,105],mode:'map'},
+ {id:'cvp', g:'other',label:'CVP',unit:'mmHg',min:-2,max:30,step:1,dec:0,norm:[2,8],opt:1},
+ {id:'spo2',g:'other',label:'SpO₂',unit:'%',min:60,max:100,step:1,dec:0,norm:[94,100],opt:1},
+ {id:'temp',g:'other',label:'Temperature',unit:'°C',min:32,max:42,step:0.1,dec:1,norm:[36,38],opt:1,hint:()=>isNum(S.temp)?'= '+(S.temp*9/5+32).toFixed(1)+' °F':''},
+ {id:'lact',g:'other',label:'Lactate',unit:'mmol/L',min:0.3,max:15,step:0.1,dec:1,norm:[0.3,2],opt:1},
+ {id:'uo',  g:'other',label:'Urine output',unit:'mL/hr',min:0,max:300,step:1,dec:0,norm:[40,200],opt:1,hint:()=>(isNum(S.uo)&&isNum(S.wt))?'= '+(S.uo/S.wt).toFixed(2)+' mL/kg/hr (goal ≥0.5)':''},
+ {id:'co',  g:'hemo',label:'Cardiac output',unit:'L/min',min:1,max:14,step:0.1,dec:1,norm:[4,8],opt:1,mode:'co',def:5},
+ {id:'sv',  g:'hemo',label:'Stroke volume',unit:'mL',min:10,max:160,step:1,dec:0,norm:[60,100],opt:1,mode:'sv',def:70},
+ {id:'ppv', g:'hemo',label:'PPV / SVV',unit:'%',min:0,max:40,step:1,dec:0,norm:[0,12],opt:1,def:8,hint:()=>'≥13% suggests fluid-responsive (if valid)'},
+];
+const FM={};F.forEach(f=>FM[f.id]=f);
+
+function buildRows(){
+  F.forEach(f=>{
+    const el=document.createElement('div');el.className='row';el.id='row-'+f.id;
+    el.innerHTML=`<div class="row-top"><label for="n-${f.id}">${f.label} <span class="u">${f.unit}</span></label>
+      <span class="chip none row-chip" id="fl-${f.id}"></span>
+      <div class="numwrap"><input class="num" id="n-${f.id}" type="number" inputmode="decimal" step="any" placeholder="—" aria-label="${f.label} (${f.unit})"><button class="clr ${f.opt?'':'invisible'}" id="x-${f.id}" aria-label="Clear ${f.label}" title="Mark as not measured">✕</button></div></div>
+      <input type="range" id="r-${f.id}" min="${f.min}" max="${f.max}" step="${f.step}" aria-label="${f.label} slider">
+      <div class="hintline"><span>${f.min}</span><span id="h-${f.id}"></span><span>${f.max}</span></div>`;
+    $('g-'+f.g).appendChild(el);
+    const pct=v=>((v-f.min)/(f.max-f.min)*100).toFixed(1);
+    if(f.norm) $('r-'+f.id).style.setProperty('--track',`linear-gradient(90deg,var(--gray200) ${pct(f.norm[0])}%,#9fe0d5 ${pct(f.norm[0])}%,#9fe0d5 ${pct(f.norm[1])}%,var(--gray200) ${pct(f.norm[1])}%)`);
+    $('r-'+f.id).addEventListener('input',e=>{S[f.id]=parseFloat(e.target.value);lastPreset=null;sync(f.id,'r');update()});
+    $('n-'+f.id).addEventListener('input',e=>{const v=parseFloat(e.target.value);S[f.id]=isFinite(v)?v:null;lastPreset=null;sync(f.id,'n');update()});
+    $('x-'+f.id).addEventListener('click',()=>{S[f.id]=null;lastPreset=null;sync(f.id);update()});
+  });
+}
+function sync(id,from){
+  const f=FM[id],v=S[id];
+  if(from!=='n') $('n-'+id).value=isNum(v)?(+v).toFixed(f.dec):'';
+  if(from!=='r') $('r-'+id).value=isNum(v)?v:(f.def!=null?f.def:S[id]!=null?S[id]:(f.min+f.max)/2);
+  $('row-'+id).classList.toggle('off',!isNum(v));
+  const h=$('h-'+id);if(h)h.textContent=f.hint?f.hint():'';
+}
+function syncAll(){F.forEach(f=>sync(f.id));applyModes()}
+function applyModes(){
+  F.forEach(f=>{if(f.mode){const on=(f.mode==='bp'||f.mode==='map')?f.mode===mapMode:f.mode===coMode;$('row-'+f.id).classList.toggle('hidden',!on)}});
+  $('mm-bp').classList.toggle('on',mapMode==='bp');$('mm-map').classList.toggle('on',mapMode==='map');
+  $('cm-co').classList.toggle('on',coMode==='co');$('cm-sv').classList.toggle('on',coMode==='sv');
+}
+window.setMapMode=function(m){
+  if(m===mapMode)return;
+  if(m==='map'&&isNum(S.sbp)&&isNum(S.dbp)) S.mapD=Math.round((S.sbp+2*S.dbp)/3);
+  mapMode=m;syncAll();update();
+};
+window.setCoMode=function(m){
+  if(m===coMode)return;
+  const c=calc();
+  if(m==='sv'&&c.sv!=null){S.sv=Math.round(c.sv);S.co=null}
+  else if(m==='co'&&c.co!=null){S.co=Math.round(c.co*10)/10;S.sv=null}
+  coMode=m;syncAll();update();
+};
+
+/* ═══════════ PRESETS ═══════════ */
+const PRESETS=[
+ {k:'septic',e:'🦠',n:'Septic',s:'high CO / low SVR',v:{wt:78,ht:170,hr:118,sbp:86,dbp:44,cvp:8,spo2:94,temp:38.9,lact:4.8,uo:15,co:8.0,ppv:14}},
+ {k:'cardio',e:'💔',n:'Cardiogenic',s:'low CI / high SVR',v:{wt:82,ht:175,hr:104,sbp:82,dbp:54,cvp:17,spo2:91,temp:36.6,lact:3.8,uo:20,co:2.8,ppv:6}},
+ {k:'hypo',e:'🩸',n:'Hypovolemic',s:'low CVP / high PPV',v:{wt:70,ht:168,hr:128,sbp:78,dbp:52,cvp:1,spo2:96,temp:35.8,lact:5.2,uo:10,co:3.4,ppv:21}},
+ {k:'obs',e:'🫁',n:'Obstructive',s:'massive PE pattern',v:{wt:90,ht:180,hr:122,sbp:84,dbp:54,cvp:18,spo2:88,temp:37.2,lact:4.1,uo:25,co:2.8,ppv:null}},
+ {k:'anaph',e:'🐝',n:'Anaphylaxis',s:'low SVR, no fever',v:{wt:65,ht:165,hr:128,sbp:70,dbp:35,cvp:2,spo2:90,temp:37.0,lact:3.0,uo:30,co:6.5,ppv:16}},
+ {k:'neuro',e:'🦴',n:'Neurogenic',s:'low SVR + bradycardia',v:{wt:85,ht:180,hr:48,sbp:72,dbp:39,cvp:3,spo2:97,temp:35.9,lact:1.5,uo:45,co:5.0,ppv:null}},
+];
+function buildPresets(){
+  const box=$('presets');
+  PRESETS.forEach(p=>{
+    const b=document.createElement('button');b.className='preset';b.id='pre-'+p.k;
+    b.innerHTML=`${p.e} ${p.n}<small>${p.s}</small>`;
+    b.onclick=()=>loadPreset(p.k);box.appendChild(b);
+  });
+  const r=document.createElement('button');r.className='preset reset';r.id='pre-reset';r.innerHTML='↺ Reset<small>normal adult</small>';
+  r.onclick=()=>loadPreset('reset');box.appendChild(r);
+}
+function loadPreset(k){
+  if(k==='reset'){Object.assign(S,{wt:80,ht:170,hr:80,sbp:120,dbp:75,mapD:90,cvp:6,spo2:98,temp:37.0,lact:1.0,uo:60,co:null,sv:null,ppv:null})}
+  else{const p=PRESETS.find(x=>x.k===k);Object.assign(S,{co:null,sv:null,ppv:null,cvp:null},p.v)}
+  mapMode='bp';coMode='co';selType='auto';lastPreset=k;syncAll();update();
+}
+
+/* ═══════════ CALCULATIONS ═══════════ */
+function calc(){
+  const c={};
+  const wt=S.wt,ht=S.ht,hr=S.hr;
+  c.bsa=(isNum(wt)&&isNum(ht))?Math.sqrt(ht*wt/3600):null;
+  if(mapMode==='bp'){
+    c.sbp=S.sbp;c.dbp=S.dbp;
+    c.map=(isNum(S.sbp)&&isNum(S.dbp))?(S.sbp+2*S.dbp)/3:null;
+    c.pp=(isNum(S.sbp)&&isNum(S.dbp))?S.sbp-S.dbp:null;
+    c.ppr=c.pp!=null?c.pp/S.sbp:null;
+    c.si=(isNum(hr)&&isNum(S.sbp)&&S.sbp>0)?hr/S.sbp:null;
+  }else{c.map=isNum(S.mapD)?S.mapD:null;c.sbp=c.dbp=c.pp=c.ppr=c.si=null}
+  c.hr=hr;c.cvp=isNum(S.cvp)?S.cvp:null;
+  c.co=c.sv=null;
+  if(coMode==='co'&&isNum(S.co)){c.co=S.co;if(isNum(hr)&&hr>0)c.sv=S.co*1000/hr}
+  if(coMode==='sv'&&isNum(S.sv)&&isNum(hr)){c.sv=S.sv;c.co=S.sv*hr/1000}
+  c.ci=(c.co!=null&&c.bsa)?c.co/c.bsa:null;
+  c.svi=(c.sv!=null&&c.bsa)?c.sv/c.bsa:null;
+  c.cvpAssumed=c.cvp==null;
+  const cv=c.cvp==null?0:c.cvp;
+  c.svr=(c.co&&c.map!=null)?80*(c.map-cv)/c.co:null;
+  c.svri=(c.ci&&c.map!=null)?80*(c.map-cv)/c.ci:null;
+  c.cpo=(c.co!=null&&c.map!=null)?c.map*c.co/451:null;
+  c.uoKg=(isNum(S.uo)&&isNum(wt)&&wt>0)?S.uo/wt:null;
+  c.lact=isNum(S.lact)?S.lact:null;c.temp=isNum(S.temp)?S.temp:null;c.spo2=isNum(S.spo2)?S.spo2:null;
+  c.ppv=isNum(S.ppv)?S.ppv:null;
+  return c;
+}
+
+/* ═══════════ FLAGS ═══════════ */
+// returns [cls,text]; cls: ok|bline|int|high|none
+function flagFor(id,v,c){
+  if(!isNum(v))return['none','not entered'];
+  switch(id){
+    case 'hr':return v<40?['high','Marked brady']:v<50?['int','Bradycardia']:v<=100?['ok','Normal']:v<=120?['bline','Tachycardic']:v<=140?['int','Tachycardic']:['high','Severe tachy'];
+    case 'sbp':return v<80?['high','Severe hypotension']:v<90?['int','Hypotension']:v<100?['bline','Low-normal']:v<=160?['ok','Normal']:v<=180?['bline','Elevated']:['high','Severe HTN'];
+    case 'dbp':return v<35?['high','Very low (vasodilated)']:v<45?['int','Low (vasodilated?)']:v<50?['bline','Low-normal']:v<=90?['ok','Normal']:v<=110?['bline','Elevated']:['high','Elevated'];
+    case 'map':case 'mapD':return v<55?['high','Below goal ≥65']:v<65?['int','Below goal ≥65']:v<=110?['ok','At/above goal']:['bline','High'];
+    case 'cvp':return v<2?['bline','Low']:v<=8?['ok','Normal']:v<=12?['bline','High-normal']:['high','Elevated'];
+    case 'spo2':return v<88?['high','Severe hypoxemia']:v<92?['int','Hypoxemia']:v<94?['bline','Borderline']:['ok','Normal'];
+    case 'temp':return v<35?['high','Hypothermia']:v<36?['bline','Hypothermia']:v<=38?['ok','Normal']:v<=38.3?['bline','Low-grade fever']:v<=40?['int','Fever']:['high','Hyperpyrexia'];
+    case 'lact':return v<2?['ok','Normal']:v<4?['int','Elevated']:['high','Markedly elevated'];
+    case 'uo':{const k=c.uoKg;return k==null?['none','—']:k<0.3?['high','Oliguria']:k<0.5?['int','Low (<0.5/kg/hr)']:['ok','Adequate']}
+    case 'co':return v<4?['high','Low CO']:v<=8?['ok','Normal']:['bline','High CO'];
+    case 'sv':return v<40?['high','Low SV']:v<60?['int','Low SV']:v<=100?['ok','Normal']:['bline','High SV'];
+    case 'ppv':return v>=13?['int','Fluid-responsive?']:v>=9?['bline','Gray zone']:['ok','Low'];
+    case 'ci':return v<2.0?['high','Low (<2.2)']:v<2.2?['int','Low (<2.2)']:v<2.5?['bline','Low-normal']:v<=4.0?['ok','Normal']:['bline','Hyperdynamic'];
+    case 'svi':return v<25?['high','Low']:v<33?['int','Low']:v<=47?['ok','Normal']:['bline','High'];
+    case 'svr':return v<600?['high','Markedly low']:v<800?['int','Low']:v<=1200?['ok','Normal']:v<=1800?['bline','High']:['high','Very high'];
+    case 'svri':return v<1500?['high','Markedly low']:v<1970?['int','Low']:v<=2390?['ok','Normal']:v<=3000?['bline','High']:['high','Very high'];
+    case 'cpo':return v<=0.53?['high','Low (≤0.53 W)']:v<0.6?['int','Low']:v<=1.2?['ok','Preserved']:['bline','High'];
+    case 'si':return v<=0.7?['ok','Normal']:v<=0.9?['bline','Elevated']:['high','Elevated (>0.9)'];
+    case 'ppr':return v<0.25?['int','Narrow (<25%)']:v<=0.5?['ok','Normal']:['bline','Wide'];
+    case 'bsa':return['none',''];
+  }
+  return['none',''];
+}
+
+/* ═══════════ PATTERN ENGINE ═══════════ */
+const SHOCK={
+ dist:{name:'Distributive (septic-type)',type:'septic',why:'Vasodilation: low SVR/DBP with preserved or high CO. Septic is most common; anaphylaxis (acute trigger, urticaria, bronchospasm) and neurogenic (spinal injury, bradycardia) look similar — context decides.'},
+ neuro:{name:'Neurogenic-type (bradycardic distributive)',type:'neuro',why:'Low SVR/DBP with relative bradycardia (HR <60) — consider spinal cord injury above ~T6 or high-dose β-blocker/vagal state. Rule out hemorrhage first.'},
+ mixed:{name:'Mixed: low output + vasodilation',type:'septic',why:'Low CI with low SVR — e.g. septic cardiomyopathy, late/under-resuscitated sepsis, anaphylaxis with myocardial depression, or cardiogenic shock after vasodilators. Often needs both a vasopressor and an inotrope.'},
+ cardio:{name:'Cardiogenic (LV pump failure)',type:'cardio',why:'Low output with compensatory vasoconstriction and filling pressures that are not low. If CVP is high with clear lungs / dilated RV, think RV failure — see the RV failure guide.'},
+ hypo:{name:'Hypovolemic / hemorrhagic',type:'hypovol',why:'Low output from low preload: low CVP, high PPV/SVV, high SVR, tachycardia. Volume or blood is the treatment; pressors are a bridge.'},
+ obstr:{name:'Obstructive (PE / tamponade / tension PTX)',type:'obstr',why:'Low output with high CVP: massive PE, tamponade, tension pneumothorax. Hemodynamics overlap with cardiogenic shock — bedside echo/ultrasound separates them.'},
+};
+function interpret(c){
+  const out={gate:null,list:[]};
+  const hypoT=(c.map!=null&&c.map<65)||(c.sbp!=null&&c.sbp<90);
+  const hypoP=(c.lact!=null&&c.lact>=2)||(c.uoKg!=null&&c.uoKg<0.5);
+  out.hypoT=hypoT;out.hypoP=hypoP;
+  if(c.map==null||c.hr==null){out.gate={cls:'none',t:'Enter HR and blood pressure to interpret.'};return out}
+  if(hypoT&&hypoP)out.gate={cls:'high',t:'Hypotension with hypoperfusion markers — meets common shock criteria. Pattern below suggests where to look.'};
+  else if(hypoT)out.gate={cls:'int',t:'Hypotension without clear hypoperfusion markers entered (lactate / urine output). Reassess perfusion (mentation, cap refill, skin).'};
+  else if(hypoP)out.gate={cls:'int',t:'MAP/SBP not low, but hypoperfusion markers present — “normotensive shock” is possible. Pattern below suggests where to look.'};
+  else out.gate={cls:'ok',t:'MAP ≥65 and no hypoperfusion markers entered — these numbers alone do not meet shock criteria. The pattern below only describes the profile.'};
+  const hasCO=c.co!=null;
+  const crit={}; // pattern -> [{w,met,t}]
+  const add=(p,w,met,t)=>{if(met===null||met===undefined)return;(crit[p]=crit[p]||[]).push({w,met:!!met,t})};
+  const U=(cond,v)=>v==null?null:cond(v); // unknown-aware
+  const lowSVR=hasCO?c.svr<800:null, highSVR=hasCO?c.svr>1200:null;
+  const lowCI=hasCO?c.ci<2.2:null, okCI=hasCO?c.ci>=2.5:null;
+  const febrile=c.temp==null?null:(c.temp>38||c.temp<36);
+  const lactHi=c.lact==null?null:c.lact>=2;
+  const cvpLow=c.cvp==null?null:c.cvp<6, cvpHi=c.cvp==null?null:c.cvp>=10, cvpVHi=c.cvp==null?null:c.cvp>=12;
+  const narrow=c.ppr==null?null:c.ppr<0.25, wide=c.ppr==null?null:c.ppr>=0.45;
+  const dbpLow=c.dbp==null?null:c.dbp<50;
+  const tachy=c.hr>100, brady=c.hr<60;
+  const ppvHi=c.ppv==null?null:c.ppv>=13;
+  const siHi=c.si==null?null:c.si>0.9;
+  const spoLow=c.spo2==null?null:c.spo2<94;
+  const cpoLow=c.cpo==null?null:c.cpo<0.6;
+  const f=(v,t,tn)=>v===null?null:v;
+  // distributive
+  if(hasCO){add('dist',3,lowSVR,`Low SVR (${fmt(c.svr,0)})`);add('dist',2,okCI,`CI ≥2.5 (${fmt(c.ci,1)})`)}
+  else{add('dist',2,dbpLow,`Low diastolic (${fmt(c.dbp,0)})`);add('dist',1.5,wide,`Wide pulse pressure (${c.ppr!=null?Math.round(c.ppr*100):'—'}% of SBP)`)}
+  add('dist',1,febrile,'Fever or hypothermia');add('dist',1,lactHi,'Lactate ≥2');add('dist',0.5,tachy,'HR >100');
+  // cardiogenic
+  if(hasCO){add('cardio',3,lowCI,`Low CI (${fmt(c.ci,1)})`);add('cardio',2,highSVR,`High SVR (${fmt(c.svr,0)})`);add('cardio',1,cpoLow,`CPO <0.6 W (${fmt(c.cpo,2)})`);if(c.ppv!=null)add('cardio',1,c.ppv<13,'PPV/SVV low (not preload-responsive)')}
+  else{add('cardio',2.5,narrow,'Narrow pulse pressure (low stroke volume)')}
+  add('cardio',1.5,cvpHi,'CVP ≥10 (not volume-depleted)');add('cardio',0.5,spoLow,'SpO₂ <94 (pulmonary edema?)');add('cardio',0.5,lactHi,'Lactate ≥2');
+  // hypovolemic
+  if(hasCO){add('hypo',3,lowCI,`Low CI (${fmt(c.ci,1)})`);add('hypo',2,highSVR,`High SVR (${fmt(c.svr,0)})`)}
+  else add('hypo',2,narrow,'Narrow pulse pressure');
+  add('hypo',2,cvpLow,'Low CVP (<6)');add('hypo',2,ppvHi,'PPV/SVV ≥13%');add('hypo',1.5,siHi,'Shock index >0.9');add('hypo',0.5,lactHi,'Lactate ≥2');
+  // obstructive
+  if(hasCO){add('obstr',3,lowCI,`Low CI (${fmt(c.ci,1)})`);add('obstr',1.5,highSVR,`High SVR (${fmt(c.svr,0)})`)}
+  else add('obstr',2,narrow,'Narrow pulse pressure');
+  add('obstr',2.5,cvpVHi,'CVP ≥12');add('obstr',0.5,spoLow,'SpO₂ <94');add('obstr',0.5,tachy,'HR >100');
+  // neurogenic
+  add('neuro',3,brady,`Bradycardia (HR ${c.hr})`);
+  if(hasCO)add('neuro',2,lowSVR,`Low SVR (${fmt(c.svr,0)})`);else add('neuro',1.5,dbpLow,'Low diastolic');
+  add('neuro',1,c.cvp==null?null:c.cvp<6,'Low/normal CVP');
+  // mixed
+  if(hasCO){add('mixed',3,lowCI,`Low CI (${fmt(c.ci,1)})`);add('mixed',3,lowSVR,`Low SVR (${fmt(c.svr,0)})`);add('mixed',1,lactHi,'Lactate ≥2')}
+  const res=[];
+  Object.keys(crit).forEach(p=>{
+    const L=crit[p],tot=L.reduce((a,x)=>a+x.w,0),met=L.reduce((a,x)=>a+(x.met?x.w:0),0);
+    if(!tot)return;
+    // neurogenic only if bradycardic
+    if(p==='neuro'&&!brady)return;
+    if(p==='mixed'&&!(hasCO&&lowCI&&lowSVR))return;
+    res.push({p,ratio:met/tot,met,tot,items:L});
+  });
+  res.forEach(r=>{r.score=r.ratio*Math.min(1,r.met/4)});
+  res.sort((a,b)=>b.score-a.score);
+  out.list=res.filter(r=>r.ratio>=0.6&&r.met>=3).map(r=>Object.assign(r,{strong:r.ratio>=0.8&&r.met>=5}));
+  // if mixed is present, demote pure cardio/dist so mixed leads
+  const mi=out.list.findIndex(r=>r.p==='mixed');if(mi>0){const m=out.list.splice(mi,1)[0];out.list.unshift(m)}
+  // if neuro present and dist present: keep order by score; neuro tends to lead with bradycardia
+  out.hasCO=hasCO;
+  // note when obstr and cardio tie
+  const tc=out.list.find(r=>r.p==='cardio'),to=out.list.find(r=>r.p==='obstr');
+  out.ambig=!!(tc&&to);
+  out.top=out.list[0]?out.list[0].p:null;
+  return out;
+}
+function autoType(I){return I&&I.top?SHOCK[I.top].type:null}
+
+/* ═══════════ LIVE HINTS ═══════════ */
+function hints(c,I){
+  const H=[];const h=(cls,t)=>H.push({cls,t});
+  if(c.map==null)return H;
+  const hasCO=c.co!=null;
+  if(c.map<65)h('high',`<b>MAP ${fmt(c.map,0)} mmHg is below the 65 goal.</b> Surviving Sepsis 2021 targets MAP ≥65 for septic shock; the same floor is used for most shock states (permissive hypotension in uncontrolled trauma hemorrhage and higher spinal-cord-injury targets are the exceptions).`);
+  else if(c.map>=65&&I.hypoP)h('bline',`MAP is at goal but perfusion markers are abnormal (lactate ${c.lact!=null?fmt(c.lact,1):'—'}, UOP ${c.uoKg!=null?fmt(c.uoKg,2)+' mL/kg/hr':'—'}). Pressure alone is not perfusion — look at flow (CI/CPO), volume status and microcirculation.`);
+  if(hasCO){
+    if(c.ci<2.2&&c.map>=65&&(I.hypoP))h('int',`<b>Low flow with preserved pressure</b> (CI ${fmt(c.ci,1)}, MAP ${fmt(c.map,0)}): raising MAP with more vasoconstrictor may not help. Consider an inotrope (dobutamine/milrinone) or mechanical support evaluation, especially if SVR is high.`);
+    if(c.ci<2.2&&c.map<65&&c.svr!=null&&c.svr>=800)h('int',`<b>Low output and hypotension:</b> restore perfusion pressure first (norepinephrine), then add inotrope for persistent low CI/hypoperfusion. Avoid escalating afterload far beyond what is needed.`);
+    if(c.ci<2.2&&c.svr!=null&&c.svr<800)h('int',`<b>Low CI with low SVR</b> — needs vasoconstriction <i>and</i> inotropy. In septic shock with cardiac dysfunction and persistent hypoperfusion, SSC 2021 suggests adding dobutamine to norepinephrine or using epinephrine alone.`);
+    if(c.svr!=null&&c.svr<800&&c.ci>=2.5)h('info',`<b>Vasodilated, hyperdynamic profile</b> (SVR ${fmt(c.svr,0)}, CI ${fmt(c.ci,1)}): vasopressor-responsive. If norepinephrine reaches ~0.25–0.5 mcg/kg/min, add vasopressin rather than escalating further (SSC 2021).`);
+    if(c.svr!=null&&c.svr>1800)h('int',`<b>Very high SVR (${fmt(c.svr,0)}).</b> High afterload can depress stroke volume — if on vasopressors, use the lowest dose that holds MAP; in cardiogenic shock consider inodilator/MCS discussion rather than more pressor.`);
+    if(c.cpo!=null&&c.cpo<=0.53)h('high',`<b>Cardiac power output ${fmt(c.cpo,2)} W (≤0.53).</b> In SHOCK-trial data this was the strongest hemodynamic predictor of in-hospital mortality — escalate evaluation (shock team, MCS).`);
+    else if(c.cpo!=null&&c.cpo<0.6)h('bline',`CPO ${fmt(c.cpo,2)} W is below the ~0.6 W preserved range.`);
+  }
+  if(c.ppv!=null){
+    if(c.ppv>=13)h('info',`<b>PPV/SVV ${c.ppv}%</b> suggests fluid responsiveness <i>if</i> sinus rhythm, controlled ventilation (VT ≳8 mL/kg), no spontaneous breaths, closed chest and no severe RV dysfunction. If valid, fluid/blood before escalating pressors.`);
+    else if(hasCO&&c.ci<2.2&&c.ppv<9)h('info',`Low PPV/SVV (${c.ppv}%) with low CI — unlikely to improve with fluid; favors pump failure, obstruction or an invalid PPV (spontaneous breathing, arrhythmia, low VT).`);
+  }
+  if(c.cvp!=null&&c.cvp>12&&hasCO&&c.ci<2.5)h('int',`CVP ${c.cvp} with low CI: congested. Avoid further fluid boluses; consider RV failure/obstruction (echo), diuresis or RV-directed therapy.`);
+  if(c.cvp!=null&&c.cvp<4&&c.map<65)h('info',`Low CVP (${c.cvp}) with hypotension supports a volume deficit or vasodilation — a cautious fluid challenge with reassessment is usually reasonable unless pulmonary edema.`);
+  if(c.hr>=130)h('int',`<b>HR ${c.hr}:</b> tachyarrhythmia risk is higher with epinephrine, dopamine and dobutamine; norepinephrine ± vasopressin are less chronotropic. Look for a treatable driver (hypovolemia, fever, pain, AF with RVR).`);
+  if(c.hr<50)h('int',`<b>Bradycardia (HR ${c.hr}):</b> atropine/pacing as indicated; norepinephrine, epinephrine or dopamine add chronotropy. Pure α agents (phenylephrine) or vasopressin can reflexly slow the heart further.`);
+  if(c.spo2!=null&&c.spo2<92)h('int',`SpO₂ ${c.spo2}%: correct hypoxemia/hypercapnia — hypoxic pulmonary vasoconstriction raises RV afterload, and oxygen delivery is part of perfusion.`);
+  if(c.lact!=null&&c.lact>=4)h('high',`Lactate ${fmt(c.lact,1)} mmol/L is markedly elevated. Repeat q2–4 h; SSC 2021 suggests guiding resuscitation to lactate decrease, alongside capillary refill time.`);
+  if(c.uoKg!=null&&c.uoKg<0.5)h('bline',`Urine output ${fmt(c.uoKg,2)} mL/kg/hr (<0.5): possible renal hypoperfusion — also check bladder catheter, nephrotoxins, and pre-/post-renal causes.`);
+  if(c.temp!=null&&c.temp>38.3)h('info',`Fever ${fmt(c.temp,1)} °C supports an infectious/inflammatory driver — cultures, source control, antimicrobials within the first hour of septic shock.`);
+  if(c.temp!=null&&c.temp<35.5)h('info',`Temperature ${fmt(c.temp,1)} °C: hypothermia worsens coagulopathy (hemorrhage) and may reflect sepsis or loss of sympathetic tone (neurogenic).`);
+  if(c.si!=null&&c.si>0.9)h('bline',`Shock index ${fmt(c.si,2)} (HR/SBP >0.9) — associated with higher risk of occult hemorrhage/shock.`);
+  if(!H.length)h('ok','No concerning flags from the numbers entered. Drag the sliders — prompts update live.');
+  return H;
+}
+
+/* ═══════════ SOURCES ═══════════ */
+const SRC={
+ ssc:['Evans L, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021. Intensive Care Med 2021;47:1181–1247.','https://doi.org/10.1007/s00134-021-06506-y'],
+ aha17:['van Diepen S, et al. Contemporary Management of Cardiogenic Shock: AHA Scientific Statement. Circulation 2017;136:e232–e268.','https://doi.org/10.1161/CIR.0000000000000525'],
+ acc25:['2025 Concise Clinical Guidance: ACC Expert Consensus Statement on the Evaluation and Management of Cardiogenic Shock. J Am Coll Cardiol 2025;85:1618–1641.','https://doi.org/10.1016/j.jacc.2025.02.018'],
+ scai19:['Baran DA, et al. SCAI clinical expert consensus statement on the classification of cardiogenic shock. Catheter Cardiovasc Interv 2019;94:29–37.','https://doi.org/10.1002/ccd.28329'],
+ scai22:['Naidu SS, et al. SCAI SHOCK Stage Classification Expert Consensus Update. J Am Coll Cardiol 2022;79:933–946.','https://doi.org/10.1016/j.jacc.2022.01.018'],
+ soap2:['De Backer D, et al. Comparison of Dopamine and Norepinephrine in the Treatment of Shock (SOAP II). N Engl J Med 2010;362:779–789.','https://doi.org/10.1056/NEJMoa0907118'],
+ doremi:['Mathew R, et al. Milrinone as Compared with Dobutamine in the Treatment of Cardiogenic Shock (CAPITAL DOREMI). N Engl J Med 2021;385:516–525.','https://doi.org/10.1056/NEJMoa2026845'],
+ optima:['Levy B, et al. Epinephrine Versus Norepinephrine for Cardiogenic Shock After Acute MI. J Am Coll Cardiol 2018;72:173–182.','https://doi.org/10.1016/j.jacc.2018.04.051'],
+ vasst:['Russell JA, et al. Vasopressin versus Norepinephrine Infusion in Patients with Septic Shock (VASST). N Engl J Med 2008;358:877–887.','https://doi.org/10.1056/NEJMoa067373'],
+ athos:['Khanna A, et al. Angiotensin II for the Treatment of Vasodilatory Shock (ATHOS-3). N Engl J Med 2017;377:419–430.','https://doi.org/10.1056/NEJMoa1704154'],
+ rv:['Konstam MA, et al. Evaluation and Management of Right-Sided Heart Failure: AHA Scientific Statement. Circulation 2018;137:e578–e622.','https://doi.org/10.1161/CIR.0000000000000560'],
+ pe:['Konstantinides SV, et al. 2019 ESC Guidelines for acute pulmonary embolism. Eur Heart J 2020;41:543–603.','https://doi.org/10.1093/eurheartj/ehz405'],
+ wao:['Cardona V, et al. World Allergy Organization Anaphylaxis Guidance 2020. World Allergy Organ J 2020;13:100472.','https://doi.org/10.1016/j.waojou.2020.100472'],
+ anaph:['Shaker MS, et al. Anaphylaxis—a 2020 practice parameter update, systematic review, and GRADE analysis. J Allergy Clin Immunol 2020;145:1082–1123.','https://doi.org/10.1016/j.jaci.2020.01.017'],
+ trauma:['Rossaint R, et al. The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition. Crit Care 2023;27:80.','https://doi.org/10.1186/s13054-023-04327-7'],
+ sci24:['AO Spine/Praxis guideline: Recommendations on Hemodynamic Management of acute spinal cord injury. Global Spine J 2024;14(3 Suppl):187S–211S.','https://pmc.ncbi.nlm.nih.gov/articles/PMC10964888/'],
+ sci13:['Ryken TC, et al. (AANS/CNS) The Acute Cardiopulmonary Management of Patients With Cervical Spinal Cord Injuries. Neurosurgery 2013;72(Suppl 2):84–92.','https://doi.org/10.1227/NEU.0b013e318276ee16'],
+ cecconi:['Cecconi M, et al. Consensus on circulatory shock and hemodynamic monitoring (ESICM). Intensive Care Med 2014;40:1795–1815.','https://doi.org/10.1007/s00134-014-3525-z'],
+ fincke:['Fincke R, et al. Cardiac power is the strongest hemodynamic correlate of mortality in cardiogenic shock (SHOCK trial registry). J Am Coll Cardiol 2004;44:340–348.','https://doi.org/10.1016/j.jacc.2004.03.060'],
+ mosteller:['Mosteller RD. Simplified calculation of body-surface area. N Engl J Med 1987;317:1098.','https://doi.org/10.1056/NEJM198710223171717'],
+ s4s:['ASHP Standardize 4 Safety — Adult Continuous Infusion Standards (concentrations & dosing units).','https://www.ashp.org/pharmacy-practice/standardize-4-safety'],
+ giapreza:['GIAPREZA (angiotensin II) prescribing information — DailyMed.','https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c265d69a-3efe-4107-9a9e-e6fd3d531c48'],
+ phenyl:['Phenylephrine HCl injection prescribing information (vasodilatory shock 0.5–6 mcg/kg/min) — DailyMed.','https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f2dce7f1-6538-4747-9792-665eee45c0a9'],
+ mil:['Milrinone lactate prescribing information — Pfizer (0.375–0.75 mcg/kg/min; renal dose table).','https://labeling.pfizer.com/ShowLabeling.aspx?format=PDF&id=7388'],
+ dopa:['Dopamine HCl in dextrose prescribing information — FDA label (2–5 start, titrate; max 50 mcg/kg/min).','https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/018826s051lbl.pdf'],
+ peric:['Adler Y, et al. 2015 ESC Guidelines for the diagnosis and management of pericardial diseases. Eur Heart J 2015;36:2921–2964.','https://doi.org/10.1093/eurheartj/ehv318'],
+ kotani:['Kotani Y, et al. An updated “norepinephrine equivalent” score in intensive care as a marker of shock severity. Crit Care 2023;27:29.','https://doi.org/10.1186/s13054-023-04322-y'],
+ bja:['Vasoactive therapy in shock. BJA Education 2021 (usual dose table).','https://www.bjaed.org/article/S2058-5349(21)00031-7/fulltext'],
+};
+function srcLinks(keys){return keys.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener noreferrer">${SRC[k][0].split('.')[0].replace(/^\d{4} /,'')} ↗</a>`).join('')}
+
+/* ═══════════ DRUGS ═══════════ */
+// u: dose unit; amtU: amount unit in bag; lo/hi usual range; crit: strong warning above
+const DRUGS={
+ norepi:{n:'Norepinephrine',u:'mcg/kg/min',amtU:'mg',lo:0.01,hi:0.5,crit:1,smax:1.5,sstep:0.01,dec:2,dflt:{a:4,v:250},
+  conc:[[4,250,'4 mg/250 mL (16 mcg/mL) — S4S std'],[8,250,'8 mg/250 mL (32 mcg/mL) — S4S std'],[16,250,'16 mg/250 mL (64 mcg/mL)'],[32,250,'32 mg/250 mL (128 mcg/mL) — S4S high-conc']],
+  note:'Usual 0.01–0.5 mcg/kg/min (refractory shock sometimes higher). Central line preferred; SSC 2021 suggests starting peripherally rather than delaying. At ~0.25–0.5 mcg/kg/min consider adding vasopressin. Titrate to MAP goal.'},
+ epi:{n:'Epinephrine',u:'mcg/kg/min',amtU:'mg',lo:0.01,hi:0.3,crit:0.5,smax:0.8,sstep:0.01,dec:2,dflt:{a:5,v:250},
+  conc:[[5,250,'5 mg/250 mL (20 mcg/mL) — S4S std'],[10,250,'10 mg/250 mL (40 mcg/mL) — S4S std'],[4,250,'4 mg/250 mL (16 mcg/mL)'],[8,250,'8 mg/250 mL (32 mcg/mL)'],[1,250,'1 mg/250 mL (4 mcg/mL)']],
+  note:'Usual 0.01–0.3 mcg/kg/min (up to ~0.5 in refractory shock). β-effects predominate <0.1; α-effects increase above. Expect ↑lactate/glucose and tachyarrhythmias. Not the same concentration as norepinephrine in many libraries — double-check the bag.'},
+ phenyl:{n:'Phenylephrine',u:'mcg/kg/min',amtU:'mg',lo:0.5,hi:6,crit:10,smax:12,sstep:0.1,dec:1,dflt:{a:20,v:250},
+  conc:[[20,250,'20 mg/250 mL (80 mcg/mL) — S4S std'],[100,250,'100 mg/250 mL (400 mcg/mL) — S4S std'],[50,250,'50 mg/250 mL (200 mcg/mL)']],
+  note:'Label: 0.5–6 mcg/kg/min for vasodilatory shock (0.5–1.4 perioperative); no gain above 6. Pure α₁ — can drop cardiac output and cause reflex bradycardia. Not recommended by SSC 2021 except for NE-related tachyarrhythmia, high CO with persistent hypotension, or salvage.'},
+ vaso:{n:'Vasopressin',u:'units/min',amtU:'units',lo:0.01,hi:0.04,crit:0.1,smax:0.12,sstep:0.005,dec:3,dflt:{a:20,v:100},
+  conc:[[20,100,'20 units/100 mL (0.2 units/mL) — S4S std'],[40,100,'40 units/100 mL (0.4 units/mL) — S4S std'],[100,100,'100 units/100 mL (1 unit/mL) — S4S std'],[20,250,'20 units/250 mL (0.08 units/mL)']],
+  note:'Fixed-dose, not weight-based: usual 0.01–0.04 units/min (SSC: 0.03 units/min; titrating above ~0.04 is associated with digital/mesenteric ischemia in septic shock; post-cardiotomy protocols sometimes go higher). Start low when adding to NE.'},
+ dopa:{n:'Dopamine',u:'mcg/kg/min',amtU:'mg',lo:2,hi:20,crit:50,smax:30,sstep:0.5,dec:1,dflt:{a:400,v:250},
+  conc:[[400,250,'400 mg/250 mL (1600 mcg/mL) — S4S std'],[800,250,'800 mg/250 mL (3200 mcg/mL) — S4S std'],[400,500,'400 mg/500 mL (800 mcg/mL)']],
+  note:'Label: start 2–5 mcg/kg/min, titrate (max 50). Dose-dependent receptors (dopaminergic <5, β 5–10, α >10). More arrhythmias than norepinephrine (SOAP II) — avoid in cardiogenic shock; “renal-dose” dopamine is not recommended.'},
+ dobut:{n:'Dobutamine',u:'mcg/kg/min',amtU:'mg',lo:2,hi:20,crit:40,smax:40,sstep:0.5,dec:1,dflt:{a:500,v:250},
+  conc:[[500,250,'500 mg/250 mL (2000 mcg/mL) — S4S std'],[1000,250,'1000 mg/250 mL (4000 mcg/mL) — S4S std'],[250,250,'250 mg/250 mL (1000 mcg/mL)']],
+  note:'Usual 2–20 mcg/kg/min (rarely up to 40). β₁ inotrope + β₂ vasodilation: can lower MAP and cause tachyarrhythmias; blunted by β-blockers. Typical start 2.5 mcg/kg/min.'},
+ mil:{n:'Milrinone',u:'mcg/kg/min',amtU:'mg',lo:0.125,hi:0.75,crit:1.0,smax:1.0,sstep:0.005,dec:3,dflt:{a:20,v:100},
+  conc:[[20,100,'20 mg/100 mL (200 mcg/mL) — S4S std / premix'],[40,200,'40 mg/200 mL (200 mcg/mL)']],
+  note:'Label maintenance 0.375–0.75 mcg/kg/min (0.5 standard); lower (0.125–0.375) is common in hypotension/renal impairment. Renally cleared — reduce for CrCl <50 (label: 0.43 at 50 → 0.20 at 5 mL/min). Long half-life, vasodilates; loading dose is usually avoided in shock.'},
+ angII:{n:'Angiotensin II (Giapreza)',u:'ng/kg/min',amtU:'mg',lo:1.25,hi:40,crit:80,smax:100,sstep:0.25,dec:2,dflt:{a:2.5,v:500},
+  conc:[[2.5,500,'2.5 mg/500 mL (5,000 ng/mL) — label'],[2.5,250,'2.5 mg/250 mL (10,000 ng/mL) — label, fluid-restricted']],
+  note:'Label: start 20 ng/kg/min; titrate by up to 15 ng/kg/min q5 min; max 80 ng/kg/min during the first 3 h, maintenance max 40; as low as 1.25. Central line recommended; give VTE prophylaxis. Note unit is ng, not mcg.'},
+};
+const DORDER=['norepi','epi','phenyl','vaso','dopa','dobut','mil','angII'];
+const CONC={};DORDER.forEach(k=>CONC[k]={a:DRUGS[k].dflt.a,v:DRUGS[k].dflt.v});
+function concPerMl(k){const d=DRUGS[k],c=CONC[k];if(!(c.a>0&&c.v>0))return null;
+  // mcg/mL for mg-based drugs; units/mL for vasopressin; ng/mL for angII
+  if(d.amtU==='units')return c.a/c.v;
+  if(d.u==='ng/kg/min')return c.a*1e6/c.v; // ng/mL
+  return c.a*1000/c.v; // mcg/mL
+}
+function doseToRate(k,dose,wt){const cm=concPerMl(k),d=DRUGS[k];if(cm==null||!isNum(dose))return null;
+  if(d.u==='units/min')return dose*60/cm;
+  if(!isNum(wt))return null;
+  return dose*wt*60/cm;} // mcg/kg/min with mcg/mL, or ng/kg/min with ng/mL
+function rateToDose(k,rate,wt){const cm=concPerMl(k),d=DRUGS[k];if(cm==null||!isNum(rate))return null;
+  if(d.u==='units/min')return rate*cm/60;
+  if(!isNum(wt)||wt<=0)return null;
+  return rate*cm/(wt*60);}
+function concLabel(k){const d=DRUGS[k],cm=concPerMl(k);if(cm==null)return'—';
+  if(d.amtU==='units')return fmt(cm,cm<1?3:2)+' units/mL';
+  if(d.u==='ng/kg/min')return Math.round(cm).toLocaleString()+' ng/mL';
+  return (cm>=100?Math.round(cm):cm.toFixed(1)).toLocaleString()+' mcg/mL';}
+function doseFlag(k,dose){const d=DRUGS[k];
+  if(!isNum(dose))return null;
+  if(dose<=0)return{cls:'none',t:'Dose is 0 — infusion off.'};
+  if(dose<d.lo)return{cls:'info',t:`Below usual starting range (${d.lo} ${d.u}). Fine for initiation/weaning; confirm intent.`};
+  if(dose>d.crit)return{cls:'high',t:`⚠️ ${dose} ${d.u} is well above the usual maximum (${d.hi}; warning ≥${d.crit}). Re-check concentration, weight, units and pump programming; consider a second agent / escalation.`+(k==='angII'?' Label maximum is 80 ng/kg/min (first 3 h only).':'')+(k==='vaso'?' Above 0.04 units/min raises ischemia risk in septic shock.':'')};
+  if(dose>d.hi)return{cls:'int',t:`Above usual range (${d.lo}–${d.hi} ${d.u}). `+(k==='norepi'?'Per SSC 2021 add vasopressin (and consider hydrocortisone) rather than escalating alone.':k==='angII'?'Above the 40 ng/kg/min maintenance limit — label allows up to 80 only in the first 3 hours.':k==='vaso'?'Titrating above ~0.04 units/min increases ischemic risk.':k==='phenyl'?'No added BP effect expected above 6 mcg/kg/min.':'Reassess response and consider alternatives.')};
+  return{cls:'ok',t:`Within usual range (${d.lo}–${d.hi} ${d.u}).`};
+}
+
+/* ═══════════ SHOCK GUIDES ═══════════ */
+const TYPES=[
+ {k:'septic',n:'Septic / distributive',short:'Septic'},
+ {k:'cardio',n:'Cardiogenic (LV)',short:'Cardiogenic'},
+ {k:'rv',n:'Cardiogenic — RV failure',short:'RV failure'},
+ {k:'hypovol',n:'Hypovolemic / hemorrhagic',short:'Hypovolemic'},
+ {k:'obstr',n:'Obstructive — massive PE',short:'Obstructive (PE)'},
+ {k:'tamp',n:'Obstructive — tamponade',short:'Tamponade'},
+ {k:'anaph',n:'Anaphylactic',short:'Anaphylactic'},
+ {k:'neuro',n:'Neurogenic',short:'Neurogenic'},
+];
+// agent roles: 1=first-line, 2=second-line/adjunct, 3=caution, x=avoid
+const GUIDE={
+ septic:{
+  title:'Septic / distributive shock',
+  cause:['Antimicrobials within 1 hour for septic shock; source control as soon as feasible (SSC 2021).','Fluids: SSC suggests ≥30 mL/kg crystalloid in the first 3 h for sepsis-induced hypoperfusion/shock (weak recommendation, low-quality evidence), guided by <b>dynamic measures</b> (PPV/SVV, passive leg raise, cap refill); balanced crystalloids suggested over saline.','Don’t wait for fluids to finish if hypotension is severe — start norepinephrine early (peripheral start acceptable); target MAP 65.'],
+  agents:[
+   {r:1,n:'Norepinephrine',d:'norepi',t:'First-line (strong recommendation). Target MAP 65 mmHg (strong).'},
+   {r:2,n:'Vasopressin',d:'vaso',t:'Add (≈0.03 units/min, fixed) when NE is ~0.25–0.5 mcg/kg/min, rather than escalating NE alone (weak; VASST).'},
+   {r:2,n:'Epinephrine',d:'epi',t:'Add if MAP inadequate despite NE + vasopressin.'},
+   {r:2,n:'Dobutamine',d:'dobut',t:'If cardiac dysfunction with persistent hypoperfusion despite adequate volume and MAP: add to NE, or use epinephrine alone (weak).'},
+   {r:2,n:'Angiotensin II',d:'angII',t:'Rescue for refractory vasodilatory shock on high-dose pressors (ATHOS-3; not an SSC 2021 recommendation). Central line; VTE prophylaxis.'},
+   {r:2,n:'Hydrocortisone',d:null,t:'200 mg/day (50 mg q6h) if NE ≥0.25 mcg/kg/min for ≥4 h (weak).'},
+   {r:3,n:'Phenylephrine',d:'phenyl',t:'Not recommended except NE-related tachyarrhythmia, high CO with persistent low BP, or salvage.'},
+   {r:'x',n:'Dopamine',d:'dopa',t:'Suggest NE over dopamine (more arrhythmias; SOAP II).'}],
+  pearls:['Use an arterial line for BP monitoring as soon as practical (SSC 2021 suggests invasive over cuff BP).','Typical hemodynamics: low SVR, normal-high CI, low DBP, warm extremities — but septic cardiomyopathy can produce low CI (see “mixed” pattern).','Reassess lactate and capillary refill to confirm perfusion, not just MAP.','Vasopressors are weaned in reverse order — vasopressin is usually stopped after the catecholamine in many protocols (follow local protocol).'],
+  src:['ssc','vasst','athos','soap2','cecconi']},
+ cardio:{
+  title:'Cardiogenic shock (LV pump failure)',
+  cause:['<b>Treat the cause:</b> emergent revascularization for acute MI–related shock; treat arrhythmia; evaluate mechanical complications (VSD, papillary rupture, tamponade) with echo.','Activate the shock team early; evaluate temporary mechanical circulatory support (IABP, Impella, VA-ECMO) if refractory — see AHA 2017 / ACC 2025.','Give fluid only if clearly hypovolemic (low CVP/PAOP); most patients are euvolemic-to-congested.'],
+  agents:[
+   {r:1,n:'Norepinephrine',d:'norepi',t:'Preferred vasopressor for hypotensive cardiogenic shock (AHA 2017; ACC 2025). MAP ≥65.'},
+   {r:1,n:'Dobutamine',d:'dobut',t:'Inotrope for low output / hypoperfusion once MAP is supported. Lowest dose, shortest duration; arrhythmogenic; blunted by β-blockers.'},
+   {r:1,n:'Milrinone',d:'mil',t:'Alternative inodilator (no outcome difference vs dobutamine in CAPITAL DOREMI). Renally cleared; vasodilates — watch MAP; often used with β-blockers or high SVR.'},
+   {r:2,n:'Vasopressin',d:'vaso',t:'Adjunct to raise MAP with less tachycardia/arrhythmia; does not raise PVR much.'},
+   {r:2,n:'Epinephrine',d:'epi',t:'Reasonable for refractory shock/peri-arrest, but OPTIMA-CC and observational data show more refractory shock vs NE in MI-shock.'},
+   {r:'x',n:'Dopamine',d:'dopa',t:'Avoid if possible — higher arrhythmia and mortality in the cardiogenic subgroup of SOAP II.'},
+   {r:3,n:'Phenylephrine',d:'phenyl',t:'Avoid as sole agent — raises afterload without inotropy.'}],
+  pearls:['<b>Cardiac power output</b> (MAP × CO ÷ 451): ≤0.53 W was the strongest hemodynamic predictor of mortality in SHOCK; ≥0.6 W is preserved.','Targets: MAP ≥65, CI >2.2, falling lactate, adequate urine output, CVP/PAOP not rising. PA-catheter-guided therapy is reasonable in complex or refractory shock.','High SVR with low CI on pressors: too much afterload can strangle the failing LV — consider inodilator or MCS rather than more vasoconstrictor.','Pulmonary edema + hypotension: avoid IV vasodilators until MAP is secured.'],
+  src:['aha17','acc25','scai19','scai22','fincke','soap2','doremi','optima']},
+ rv:{
+  title:'Cardiogenic shock — RV failure',
+  cause:['<b>Treat the cause:</b> reperfusion for RV infarct; PE therapy (anticoagulation, lysis/thrombectomy); treat pulmonary hypertension drivers; restore AV synchrony/sinus rhythm.','Optimize RV loading: <b>avoid hypoxia, hypercapnia, acidosis and excessive PEEP</b>; give small fluid boluses only if CVP is low — avoid when CVP is already high (RV overdistension, septal shift); diurese if overloaded.'],
+  agents:[
+   {r:1,n:'Norepinephrine',d:'norepi',t:'Restores RV coronary perfusion pressure (MAP > RV pressure) without much PVR change.'},
+   {r:1,n:'Vasopressin',d:'vaso',t:'Raises SVR with little PVR effect at low dose — useful when NE causes tachycardia.'},
+   {r:1,n:'Dobutamine',d:'dobut',t:'RV inotropy; may drop MAP — pair with a vasopressor.'},
+   {r:2,n:'Milrinone',d:'mil',t:'RV inotropy + ↓PVR but systemic vasodilation — only once MAP is secure; inhaled milrinone is an alternative in some centers.'},
+   {r:2,n:'Inhaled pulmonary vasodilator',d:null,t:'Inhaled nitric oxide or epoprostenol lowers PVR without systemic hypotension.'},
+   {r:2,n:'Epinephrine',d:'epi',t:'Refractory RV failure / peri-arrest.'},
+   {r:2,n:'Mechanical support',d:null,t:'RV assist device or VA-ECMO via the shock team.'},
+   {r:3,n:'Phenylephrine',d:'phenyl',t:'Raises PVR — avoid.'}],
+  pearls:['Echo: RV dilation, septal flattening/D-sign, TAPSE ↓, IVC plethoric. Hemodynamics: CVP > PAOP, high CVP/PAOP ratio, low PAPi.','Systemic hypotension drops RV perfusion → ischemia → worse RV failure (vicious cycle): protect MAP first.','Low CI with high CVP cannot be separated from tamponade/PE by numbers — image it.'],
+  src:['rv','pe','aha17','acc25']},
+ hypovol:{
+  title:'Hypovolemic / hemorrhagic shock',
+  cause:['<b>Treat the cause first — volume and hemostasis, not pressors.</b> Control bleeding (pressure, tourniquet, OR/IR, endoscopy); transfuse balanced blood products (whole blood or 1:1:1 where available); TXA within 3 h of trauma; keep calcium normal and the patient warm.','Non-hemorrhagic losses (GI, DKA, burns, sepsis-related third spacing): replace with isotonic balanced crystalloid, guided by dynamic measures.','Trauma without brain injury: permissive hypotension (SBP 80–90 / MAP 50–60) until bleeding is controlled; with severe TBI target MAP ≥80 (European guideline 2023).'],
+  agents:[
+   {r:1,n:'Blood / crystalloid',d:null,t:'The “first-line agent” — restore preload. Fluid-responsive profile: low CVP, high PPV/SVV, high SVR, low CI.'},
+   {r:2,n:'Norepinephrine',d:'norepi',t:'Bridge only: European 2023 guideline recommends adding NE to fluids/blood to maintain target pressure in life-threatening hypotension.'},
+   {r:2,n:'Vasopressin',d:'vaso',t:'Temporizing adjunct; evidence limited.'},
+   {r:3,n:'Early high-dose pressors',d:null,t:'Observational data link early/prolonged vasopressor use in uncontrolled hemorrhage with worse outcomes — don’t substitute for blood.'}],
+  pearls:['Shock index >0.9 and narrow pulse pressure flag significant blood loss before MAP falls.','The lethal triad — hypothermia, acidosis, coagulopathy — drives deterioration; warm fluids, give calcium, reverse anticoagulants.','Inotropes are not indicated unless there is concurrent cardiac dysfunction.'],
+  src:['trauma','cecconi','ssc']},
+ obstr:{
+  title:'Obstructive shock — massive PE (also tension PTX; tamponade has its own page)',
+  cause:['<b>Relieve the obstruction — pressors only bridge.</b>','<b>Tension pneumothorax:</b> immediate needle/finger decompression → chest tube.','<b>Tamponade:</b> pericardiocentesis or surgical drainage; temporize with a fluid bolus for preload; avoid intubation/positive pressure and bradycardia if possible.','<b>Massive PE (high-risk):</b> unfractionated heparin; systemic thrombolysis unless contraindicated, or catheter-directed/surgical embolectomy via the PE response team; ECMO if refractory. Limit fluid (≤500 mL).'],
+  agents:[
+   {r:1,n:'Norepinephrine',d:'norepi',t:'Preferred vasopressor in PE with RV failure — restores RV coronary perfusion (ESC 2019).'},
+   {r:1,n:'Dobutamine',d:'dobut',t:'For low CO with RV failure (ESC 2019: NE and/or dobutamine) — may lower MAP; add vasopressor.'},
+   {r:2,n:'Vasopressin',d:'vaso',t:'Alternative when tachycardia limits NE; little PVR effect.'},
+   {r:2,n:'Epinephrine',d:'epi',t:'Refractory/peri-arrest.'},
+   {r:3,n:'Phenylephrine',d:'phenyl',t:'Raises PVR — use with caution.'},
+   {r:3,n:'Large fluid boluses',d:null,t:'Can overdistend the RV in PE (tamponade is the exception: preload-dependent).'}],
+  pearls:['Echo/POCUS: RV:LV >1, McConnell, D-sign (PE); pericardial effusion with RA/RV collapse (tamponade); absent lung sliding (PTX).','Tamponade classically: ↓SV, narrow pulse pressure, ↑CVP (equalized pressures), pulsus paradoxus.','Avoid sedation/induction without preparation — loss of sympathetic tone can precipitate arrest.'],
+  src:['pe','rv','cecconi','aha17']},
+ tamp:{
+  title:'Obstructive shock — cardiac tamponade',
+  cause:['<b>Drain it:</b> urgent echo-guided pericardiocentesis, or surgical drainage when appropriate (e.g. post-cardiac surgery, hemopericardium, type A dissection).','Temporize with a fluid bolus — the heart is preload-dependent. Avoid diuretics and vasodilators.','Avoid intubation / positive-pressure ventilation and induction if at all possible (venous return falls → arrest); if unavoidable, be ready to drain immediately.'],
+  agents:[
+   {r:1,n:'Volume',d:null,t:'Small bolus to support filling while drainage is arranged.'},
+   {r:2,n:'Norepinephrine',d:'norepi',t:'Short bridge for perfusion pressure — does not fix the filling problem.'},
+   {r:2,n:'Epinephrine',d:'epi',t:'Peri-arrest bridge (inotropy + chronotropy).'},
+   {r:3,n:'Dobutamine / milrinone',d:'dobut',t:'Little benefit — the problem is filling, and vasodilation can worsen hypotension.'},
+   {r:'x',n:'Diuretics, vasodilators, β-blockers',d:null,t:'Drop preload or the compensatory tachycardia — can precipitate collapse.'}],
+  pearls:['Beck’s triad: hypotension, raised JVP/CVP, muffled heart sounds; pulsus paradoxus >10 mmHg.','Echo: effusion with RA systolic / RV diastolic collapse, plethoric IVC, exaggerated respiratory variation in inflow.','Hemodynamics: low SV/CI, narrow pulse pressure, high CVP with equalized diastolic pressures (CVP ≈ PAOP).'],
+  src:['peric','cecconi','aha17']},
+ anaph:{
+  title:'Anaphylactic shock',
+  cause:['<b>Epinephrine IM first, immediately — before any infusion, antihistamine or steroid.</b>',
+         'IM dose: <b>0.01 mg/kg</b> of the 1 mg/mL solution (max <b>0.5 mg</b> adult; usual adult 0.3–0.5 mg), anterolateral thigh, repeat every 5–15 min. <span id="ipEpi"></span>',
+         'Remove the trigger, lay the patient supine with legs elevated, oxygen, and rapid isotonic crystalloid (e.g. 1–2 L / 20 mL/kg). Delayed epinephrine is associated with fatal outcomes.'],
+  agents:[
+   {r:1,n:'Epinephrine IM',d:null,t:'0.01 mg/kg (max 0.5 mg) — repeat q5–15 min. Always first-line; no absolute contraindication.'},
+   {r:1,n:'Epinephrine IV infusion',d:'epi',t:'If refractory after 2–3 IM doses and fluids: commonly started ~0.05–0.1 mcg/kg/min and titrated to effect — confirm with your anaphylaxis protocol.'},
+   {r:2,n:'Norepinephrine',d:'norepi',t:'Add for refractory hypotension (WAO 2020 lists NE, vasopressin, dopamine, phenylephrine as second-line vasopressors).'},
+   {r:2,n:'Vasopressin',d:'vaso',t:'Refractory hypotension, especially with β-blocker/ACEi use.'},
+   {r:2,n:'Glucagon',d:null,t:'Patients on β-blockers with refractory shock: 1–5 mg IV over 5 min, then 5–15 mcg/min infusion; watch for vomiting.'},
+   {r:3,n:'Antihistamines / steroids / albuterol',d:null,t:'Adjuncts only — don’t delay epinephrine; steroids do not prevent biphasic reactions reliably.'}],
+  pearls:['Observe after resolution (biphasic reactions can occur hours later); prescribe auto-injectors and refer to allergy.','Hemodynamics mimic septic shock (low SVR, high-normal CI, low CVP from capillary leak) without fever — the history decides.','Consider tryptase within 1–2 h of onset to support the diagnosis.','Severe cases may also have myocardial depression (Kounis, epinephrine-related stress cardiomyopathy) — echo if shock persists.'],
+  src:['wao','anaph','ssc']},
+ neuro:{
+  title:'Neurogenic shock',
+  cause:['<b>Exclude hemorrhage first</b> — trauma patients with “neurogenic” hypotension are bleeding until proven otherwise (cord injury can coexist with other injuries).','Spinal motion restriction; volume only for a documented deficit — over-resuscitation causes pulmonary edema in cord injury.','Bradycardia (worst in the first days with cervical/high-thoracic injury): atropine 1 mg IV q3–5 min (max 3 mg, ACLS) or pacing; avoid vagal stimulation (suction, turning).'],
+  agents:[
+   {r:1,n:'Norepinephrine',d:'norepi',t:'Practical first-line: α-vasoconstriction plus β₁ support for bradycardia. AO Spine 2024 did not endorse a specific agent (low-quality evidence).'},
+   {r:1,n:'Dopamine',d:'dopa',t:'Alternative when bradycardia is prominent (β/α effects); watch arrhythmias.'},
+   {r:2,n:'Vasopressin',d:'vaso',t:'Second-line vasoconstrictor.'},
+   {r:2,n:'Epinephrine',d:'epi',t:'Refractory hypotension + bradycardia.'},
+   {r:3,n:'Phenylephrine',d:'phenyl',t:'Pure α — may worsen bradycardia (reflex) in high lesions; use if HR adequate.'}],
+  pearls:['<b>MAP targets in acute traumatic SCI:</b> AO Spine/Praxis 2024 suggests MAP ≥75–80 mmHg (lower limit), no active augmentation above ~90–95, for 3–7 days (weak, very low-quality evidence). Older AANS/CNS 2013: MAP 85–90 for up to 7 days.','Neurogenic shock: hypotension + bradycardia + warm, dry skin (loss of sympathetic tone, typically lesions above T6). Hemodynamics: low SVR, low-normal CO, low CVP.','Poikilothermia: low temperature is expected — keep the patient warm.','Central line + arterial line when vasopressors are needed.'],
+  src:['sci24','sci13','aha17','cecconi']},
+};
+const ROLE={1:['b1','First-line'],2:['b2','Second-line / adjunct'],3:['b3','Caution'],x:['bx','Avoid']};
+
+/* ═══════════ RENDER ═══════════ */
+function effType(I){return selType==='auto'?autoType(I):selType}
+function foldState(el){const st={};if(!el)return st;el.querySelectorAll('details[data-fold]').forEach(d=>st[d.dataset.fold]=d.open);return st}
+function applyFold(el,st){if(!el||!st)return;el.querySelectorAll('details[data-fold]').forEach(d=>{if(st[d.dataset.fold]!=null)d.open=!!st[d.dataset.fold]})}
+window.dmLoadSuggested=()=>{loadSuggested();const el=document.querySelector('.b-drips');if(el&&window.innerWidth<860)el.scrollIntoView({behavior:'smooth',block:'start'})};
+function agentHTML(a,mode){
+  const [cls,lab]=ROLE[a.r];
+  return `<div class="agent"><span class="badge ${cls}" title="${lab}">${lab.split(' ')[0]}</span><div style="min-width:0"><div class="an">${a.n}${a.d?' · <span style="font-weight:500;color:var(--text3);font-size:11.5px">'+DRUGS[a.d].lo+'–'+DRUGS[a.d].hi+' '+DRUGS[a.d].u+'</span>':''}</div><div class="ad">${a.t}</div></div>${a.d?`<button class="go add" onclick="dmAddDrip('${a.d}')" aria-label="Add ${a.n} drip">+ Drip</button>`:''}</div>`;
+}
+function causeText(x){
+  const epiIM=isNum(S.wt)?Math.min(S.wt*0.01,0.5):null;
+  return x.replace('<span id="ipEpi"></span>',epiIM!=null?`<b>At ${fmt(S.wt,0)} kg: ${epiIM.toFixed(2)} mg (= ${epiIM.toFixed(2)} mL of 1 mg/mL)${S.wt*0.01>0.5?' — capped at 0.5 mg':''}.</b>`:'');
+}
+let lastSuggestType=null;
+function foldBlock(key,title,inner,open){
+  return `<details class="fold" data-fold="${key}"${open?' open':''}><summary>${title}</summary><div class="fold-body">${inner}</div></details>`;
+}
+function renderSuggest(c,I){
+  const t=effType(I);const el=$('suggest');
+  const kept=(t&&t===lastSuggestType)?foldState(el):null;
+  lastSuggestType=t||null;
+  if(!t){el.innerHTML='<div class="note warn">No clear shock pattern from the numbers entered. Pick a shock type from the dropdown to see agents and load drips, or add CO/CVP/PPV for a better profile.</div>';return}
+  const g=GUIDE[t];
+  let extra='';
+  if(selType==='auto'&&I.top) extra=`<div class="note info">Following the top pattern: <b>${SHOCK[I.top].name}</b>.${I.top==='dist'?' If this is anaphylaxis or neurogenic shock, pick that type from the dropdown — the first steps differ.':''}${I.top==='mixed'?' Septic cardiomyopathy is the usual cause: see the dobutamine / epinephrine options below.':''}</div>`;
+  if(selType!=='auto'&&I.top&&SHOCK[I.top].type!==selType) extra=`<div class="note warn">You selected <b>${TYPES.find(x=>x.k===t).short}</b>; the numbers currently fit <b>${SHOCK[I.top].name}</b> better. Manual selection overrides.</div>`;
+  const first=g.agents.filter(a=>a.r===1),sec=g.agents.filter(a=>a.r===2),cau=g.agents.filter(a=>a.r===3),avoid=g.agents.filter(a=>a.r==='x');
+  const open=k=>kept?!!kept[k]:(k==='cause'||k==='first');
+  el.innerHTML=extra
+    +`<div class="section-label" style="margin-top:.15rem">${g.title}</div>`
+    +`<button class="tb add" style="width:100%;margin:.15rem 0 .35rem;background:var(--harmony);color:var(--remedy);border-color:var(--harmony-dark);font-weight:700" onclick="dmLoadSuggested()">💧 Load suggested drips for ${TYPES.find(x=>x.k===t).short}</button>`
+    +foldBlock('cause','Treat the cause first',`<ul>${g.cause.map(x=>`<li>${causeText(x)}</li>`).join('')}</ul>`,open('cause'))
+    +foldBlock('first','First-line',first.map(a=>agentHTML(a,'drip')).join('')||'<div class="sub">None listed.</div>',open('first'))
+    +(sec.length?foldBlock('second','Second-line / adjunct',sec.map(a=>agentHTML(a,'drip')).join(''),open('second')):'')
+    +(cau.length?foldBlock('caution','Caution',cau.map(a=>agentHTML(a,'drip')).join(''),open('caution')):'')
+    +(avoid.length?foldBlock('avoid','Avoid',avoid.map(a=>agentHTML(a,'drip')).join(''),open('avoid')):'')
+    +foldBlock('pearls','Key pearls',`<ul class="pearl-mini">${g.pearls.map(x=>`<li>${x}</li>`).join('')}</ul>`,open('pearls'))
+    +foldBlock('src','Sources for this type',`<div class="srcs" style="margin:0;padding:0;border:none">${srcLinks(g.src)}</div>`,open('src'));
+  if(kept)applyFold(el,kept);
+}
+function renderTiles(c){
+  const T=[
+   ['MAP',c.map,'mmHg',0,'map','≥65 goal'],
+   ['CI',c.ci,'L/min/m²',2,'ci','2.5–4.0'],
+   ['CO',c.co,'L/min',1,'co','4–8'],
+   ['SV',c.sv,'mL',0,'sv','60–100'],
+   ['SVR',c.svr,'dyn·s/cm⁵',0,'svr','800–1200'],
+   ['SVRI',c.svri,'dyn·s·m²/cm⁵',0,'svri','1970–2390'],
+   ['CPO',c.cpo,'W',2,'cpo','≥0.6 (≤0.53 ↓↓)'],
+   ['SVI',c.svi,'mL/m²',0,'svi','33–47'],
+   ['Shock index',c.si,'HR/SBP',2,'si','0.5–0.7'],
+   ['Pulse pressure',c.ppr!=null?c.ppr*100:null,'% of SBP',0,'ppr','25–50%'],
+   ['BSA',c.bsa,'m²',2,'bsa','Mosteller'],
+   ['Urine',c.uoKg,'mL/kg/hr',2,'uo','≥0.5'],
+  ];
+  let html='';
+  T.forEach(([l,v,u,d,id,r])=>{
+    let fl;
+    if(id==='ppr')fl=flagFor('ppr',c.ppr);
+    else if(id==='uo')fl=flagFor('uo',c.uoKg,c);
+    else fl=flagFor(id,v,c);
+    const dsp=isNum(v)?v.toFixed(d):'—';
+    const cls=id==='bsa'?'':(isNum(v)?fl[0]:'none');
+    html+=`<div class="tile ${cls}" id="tile-${id}"><div class="tl">${l}</div><div class="tv">${dsp} <small>${u}</small></div><div class="tr">${r}</div><div class="tf">${isNum(v)?fl[1]:(id==='ci'||id==='svr'||id==='cpo'||id==='co'||id==='sv'||id==='svri'||id==='svi'?'needs CO':'')}</div></div>`;
+  });
+  $('tiles').innerHTML=html;
+  let n='';
+  if(isNum(c.svr)&&c.cvpAssumed)n+='<div class="note warn">CVP not entered — SVR/SVRI calculated with CVP = 0 mmHg (overestimates SVR slightly).</div>';
+  if(c.co==null)n+='<div class="note info">Add cardiac output (or stroke volume) in the art-line section to unlock CI, SVR, SVRI and CPO. Until then the pattern uses BP/HR/CVP/pulse-pressure only.</div>';
+  if(mapMode==='map')n+='<div class="note info">MAP entered directly — SBP/DBP-based items (shock index, pulse pressure, diastolic) are unavailable.</div>';
+  $('calcNotes').innerHTML=n;
+}
+function renderPatterns(c,I){
+  const g=I.gate;
+  $('shockGate').innerHTML=g?`<div class="hint ${g.cls}">${g.t}</div>`:'';
+  if(!I.list.length){
+    $('patterns').innerHTML=`<div class="pattern"><h4>No clear single pattern</h4><div class="why">The entered values don’t line up with one classic profile (or key inputs are missing). Add CO/CI, CVP and PPV for a better read, or choose a shock type manually.</div></div>`;return;
+  }
+  $('patterns').innerHTML=I.list.slice(0,3).map((r,i)=>{
+    const s=SHOCK[r.p];
+    const tied=I.list.length>1&&Math.abs(I.list[0].score-I.list[1].score)<0.05&&(i<2);
+    return `<div class="pattern ${i===0?'top':''}" data-pattern="${r.p}"><h4>${tied?'Co-leading: ':(i===0?'Best fit: ':'')}${s.name} <span class="chip ${r.strong?'ok':'bline'}">${r.strong?'Strong fit':'Possible'}</span></h4>
+      <div class="meter"><i style="width:${Math.round(r.ratio*100)}%"></i></div>
+      <ul>${r.items.map(x=>`<li class="${x.met?'':'no'}">${x.t}${x.met?'':' — not met'}</li>`).join('')}</ul>
+      ${i===0?`<div class="why">${s.why}</div>`:''}</div>`}).join('')
+    +(I.ambig?'<div class="note info">Cardiogenic (LV/RV) and obstructive shock overlap hemodynamically — bedside echo/ultrasound is the discriminator.</div>':'')
+    +'<div class="sub" style="margin:.4rem 0 0">Support only — the pattern is built from a few numbers and cannot replace the exam, echo, ECG, labs and clinical context.</div>';
+}
+function renderHints(c,I){
+  const H=hints(c,I);
+  $('hints').innerHTML=H.map(h=>`<div class="hint ${h.cls}">${h.t}</div>`).join('');
+}
+function renderRowFlags(c){
+  const vals={hr:S.hr,sbp:S.sbp,dbp:S.dbp,mapD:S.mapD,cvp:S.cvp,spo2:S.spo2,temp:S.temp,lact:S.lact,uo:S.uo,co:S.co,sv:S.sv,ppv:S.ppv};
+  F.forEach(f=>{
+    const el=$('fl-'+f.id);
+    if(f.id==='wt'||f.id==='ht'){el.style.display='none';return}
+    let fl=flagFor(f.id,vals[f.id],c);
+    if(f.id==='co'&&coMode!=='co')fl=['none',''];
+    el.className='chip row-chip '+(isNum(vals[f.id])?fl[0]:'none');el.textContent=isNum(vals[f.id])?fl[1]:'—';
+  });
+}
+function renderLive(c,I){
+  const items=[['MAP',c.map,0,'map'],['CI',c.ci,1,'ci'],['SVR',c.svr,0,'svr'],['CPO',c.cpo,2,'cpo']];
+  $('liveGrid').innerHTML=items.map(([l,v,d,id])=>{const fl=isNum(v)?flagFor(id,v,c)[0]:'';return`<div class="lv ${fl}"><span>${l}</span><b>${isNum(v)?v.toFixed(d):'—'}</b></div>`}).join('');
+  $('livePat').textContent=I.top?(I.list[0].strong?'● ':'○ ')+SHOCK[I.top].name:'No clear pattern yet';
+}
+function renderPresetState(){
+  document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('on',b.id==='pre-'+lastPreset));
+}
+let lastC=null,lastI=null;
+function update(){
+  const c=calc(),I=interpret(c);lastC=c;lastI=I;
+  renderRowFlags(c);renderTiles(c);renderPatterns(c,I);renderShockSel(I);renderSuggest(c,I);renderHints(c,I);renderLive(c,I);renderPresetState();renderMonitor(c);renderHeartCap(I);refreshDrips();
+  F.forEach(f=>{const h=$('h-'+f.id);if(h&&f.hint)h.textContent=f.hint()});
+  renderRef();
+}
+
+/* ═══════════ QUICK DRIP TABLE ═══════════ */
+function renderRef(){
+  const box=$('refTable');if(!box)return;
+  const wt=S.wt,running=new Set(DRIPS.map(d=>d.k));
+  let h='<tr><th>Drug</th><th>Conc</th><th>Usual range</th><th>mL/hr at low</th><th>mL/hr at high</th></tr>';
+  DORDER.forEach(k=>{const d=DRUGS[k];const lo=doseToRate(k,d.lo,wt),hi=doseToRate(k,d.hi,wt);
+    h+=`<tr style="${running.has(k)?'background:var(--harmony-light)':''}"><td><b>${d.n}</b></td><td>${concLabel(k)}</td><td>${d.lo}–${d.hi} ${d.u}</td><td>${isNum(lo)?lo.toFixed(lo<10?2:1):'—'}</td><td>${isNum(hi)?hi.toFixed(hi<10?2:1):'—'}</td></tr>`});
+  box.innerHTML=h;
+}
+window.goCalc=function(k){if(k)dmAddDrip(k)};
+
+/* ═══════════ NAV ═══════════ */
+window.showPage=function(p){
+  if(p==='types'||p==='calc')p='assess';
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
+  document.querySelectorAll('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+  $('live').classList.toggle('show',p==='assess');
+  window.scrollTo(0,0);
+  if(p==='assess')setTimeout(monResize,30);
+};
+function buildSources(){
+  $('srcList').innerHTML='<ol style="margin-left:1.2rem;font-size:12.5px;color:var(--text2)">'+Object.keys(SRC).map(k=>`<li style="margin:5px 0">${SRC[k][0]}<br><a href="${SRC[k][1]}" target="_blank" rel="noopener noreferrer">${SRC[k][1]}</a></li>`).join('')+'</ol>';
+}
+
+/* ═══════════ v2: SHOCK DROPDOWN ═══════════ */
+const SEL_OPTS=[['auto','✨ Auto (follow the pattern)'],['septic','🦠 Septic / distributive'],['cardio','💔 Cardiogenic — LV'],['rv','🫀 Cardiogenic — RV failure'],['hypovol','🩸 Hypovolemic / hemorrhagic'],['obstr','🫁 Obstructive — massive PE'],['tamp','💧 Obstructive — tamponade'],['anaph','🐝 Anaphylactic'],['neuro','🦴 Neurogenic']];
+function renderShockSel(I){
+  const at=autoType(I);const sel=$('shockSel');
+  const autoLab='✨ Auto'+(at?' → '+TYPES.find(t=>t.k===at).short:' (no clear pattern)');
+  if(!sel.options.length){sel.innerHTML=SEL_OPTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');sel.onchange=e=>{selType=e.target.value;update()}}
+  sel.options[0].textContent=autoLab;
+  if(sel.value!==selType)sel.value=selType;
+}
+
+/* ═══════════ v2: DRIPS (IV bags) ═══════════ */
+const START={norepi:0.05,epi:0.05,phenyl:0.5,vaso:0.03,dopa:5,dobut:2.5,mil:0.25,angII:20};
+const DCOL={norepi:'#7b4bd6',epi:'#e2364f',phenyl:'#2f8fd8',vaso:'#16a085',dopa:'#e67e22',dobut:'#d4a017',mil:'#c0398f',angII:'#3d5a80'};
+const PSHORT={norepi:'NOREPI',epi:'EPI',phenyl:'PHENYL',vaso:'VASO',dopa:'DOPA',dobut:'DOBUT',mil:'MILRIN',angII:'ANG II'};
+const DSHORT={norepi:'NOREPI',epi:'EPI',phenyl:'PHENYL',vaso:'VASOPRESSIN',dopa:'DOPAMINE',dobut:'DOBUTAMINE',mil:'MILRINONE',angII:'ANGIOTENSIN II'};
+const SUGG={septic:['norepi'],cardio:['norepi','dobut'],rv:['norepi','dobut'],hypovol:[],obstr:['norepi'],tamp:[],anaph:['epi'],neuro:['norepi']};
+const SUGG_NOTE={hypovol:'Hypovolemic/hemorrhagic: volume and blood first — no drip is preloaded. Add norepinephrine only as a bridge for life-threatening hypotension.',tamp:'Tamponade: drain it (pericardiocentesis/surgery). No drip preloaded — norepinephrine only as a short bridge; preload-dependent, so a fluid bolus can temporize.'};
+let DRIPS=[],dripUid=0,dripMsg='';
+function addDrip(k,dose){
+  if(DRIPS.some(d=>d.k===k)){dripMsg=`${DRUGS[k].n} is already running — adjust its pump instead.`;renderDrips();return}
+  if(DRIPS.length>=6){dripMsg='Max 6 drips in this prototype.';renderDrips();return}
+  dripMsg='';DRIPS.push({uid:++dripUid,k,dose:dose!=null?dose:START[k]});renderDrips();
+}
+window.dmAddDrip=k=>{addDrip(k);const el=document.querySelector('.b-drips');if(el&&window.innerWidth<860)el.scrollIntoView({behavior:'smooth',block:'start'})};
+function removeDrip(uid){DRIPS=DRIPS.filter(d=>d.uid!==uid);dripMsg='';renderDrips()}
+function loadSuggested(){
+  const t=effType(lastI);
+  if(!t){dripMsg='No shock type selected or detected — pick one from the dropdown first.';renderDrips();return}
+  DRIPS=[];dripMsg=SUGG_NOTE[t]||`Loaded example <b>starting</b> doses for ${TYPES.find(x=>x.k===t).short} — titrate to MAP/perfusion goals.`;
+  SUGG[t].forEach(k=>DRIPS.push({uid:++dripUid,k,dose:START[k]}));renderDrips();
+}
+function bagSVG(d){
+  const k=d.k,D=DRUGS[k],c=CONC[k],col=DCOL[k];
+  const amt=(c.a>=1?c.a:c.a)+' '+D.amtU;
+  return `<svg class="bag" viewBox="0 0 120 200" aria-hidden="true">
+   <defs><clipPath id="bc${d.uid}"><path d="M24,18 h72 a10,10 0 0 1 10,10 v76 q0,18 -20,26 l-14,6 h-24 l-14,-6 q-20,-8 -20,-26 v-76 a10,10 0 0 1 10,-10 z"/></clipPath>
+   <linearGradient id="bg${d.uid}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#eef5f6" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient></defs>
+   <circle cx="60" cy="8" r="5.5" fill="none" stroke="#8d9ca1" stroke-width="2.5"/>
+   <rect x="52" y="12" width="16" height="7" rx="2" fill="#c9d3d6"/>
+   <path d="M24,18 h72 a10,10 0 0 1 10,10 v76 q0,18 -20,26 l-14,6 h-24 l-14,-6 q-20,-8 -20,-26 v-76 a10,10 0 0 1 10,-10 z" fill="url(#bg${d.uid})" stroke="#9fb3b8" stroke-width="2"/>
+   <g clip-path="url(#bc${d.uid})"><rect class="fluid" x="10" y="34" width="100" height="110" fill="${col}" opacity=".16"/><path class="fluidtop" d="M10,34 q12,-4 25,0 t25,0 t25,0 t25,0 v4 h-100z" fill="${col}" opacity=".22"/></g>
+   ${[40,55,70,85,100].map((y,i)=>`<line x1="98" x2="104" y1="${y}" y2="${y}" stroke="#a9b9bd" stroke-width="1"/>`).join('')}
+   <rect x="26" y="44" width="68" height="50" rx="4" fill="#fff" stroke="${col}" stroke-width="1.5"/>
+   <rect x="26" y="44" width="68" height="12" rx="4" fill="${col}"/><rect x="26" y="50" width="68" height="6" fill="${col}"/>
+   <text x="60" y="53.5" text-anchor="middle" font-size="${DSHORT[k].length>10?6.4:8}" font-weight="800" fill="#fff" font-family="Helvetica,Arial">${DSHORT[k]}</text>
+   <text x="60" y="68" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1a2830" font-family="Helvetica,Arial" class="bagAmt">${amt} / ${c.v} mL</text>
+   <text x="60" y="80" text-anchor="middle" font-size="8" fill="#3d5260" font-family="Helvetica,Arial" class="bagConc">${concLabel(k)}</text>
+   <text x="60" y="90" text-anchor="middle" font-size="6.5" fill="#6b8593" font-family="Helvetica,Arial">HIGH ALERT ⚠</text>
+   <rect x="54" y="135" width="12" height="12" rx="2" fill="#c9d3d6" stroke="#9fb3b8"/>
+   <rect x="49" y="147" width="22" height="32" rx="6" fill="rgba(235,244,245,.9)" stroke="#9fb3b8" stroke-width="1.5"/>
+   <rect x="51" y="168" width="18" height="9" rx="3" fill="${col}" opacity=".3"/>
+   <circle class="drop" cx="60" cy="152" r="2.8" fill="${col}" opacity=".85"/>
+   <path d="M60,179 v8 q0,8 -10,10 q-14,3 -20,3" fill="none" stroke="#b8c6ca" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+function dripCard(d){
+  const D=DRUGS[d.k];
+  return `<div class="drip" id="drip-${d.uid}" data-k="${d.k}">
+   <button class="drip-x" aria-label="Remove ${D.n}" onclick="dmRemoveDrip(${d.uid})">✕</button>
+   ${bagSVG(d)}
+   <div class="pump" id="pump-${d.uid}"><div class="pn"><span>${PSHORT[d.k]}</span><span class="gtt"></span></div>
+     <div class="pd"><span class="dv"></span> <small>${D.u}</small></div><div class="pr"><span class="rv"></span> <small>mL/hr</small></div></div>
+   <input type="range" class="dr" min="0" max="${D.smax}" step="${D.sstep}" aria-label="${D.n} dose slider">
+   <div class="drip-ins"><label>Dose (${D.u.replace('/kg/min','/kg/m')})<input type="number" class="dn" step="any" inputmode="decimal"></label><label>Rate mL/hr<input type="number" class="rn" step="any" inputmode="decimal"></label></div>
+   <select class="dc" aria-label="Concentration">${D.conc.map((x,i)=>`<option value="${i}">${x[2]}</option>`).join('')}<option value="-1">Custom…</option></select>
+   <div class="drip-ins custom-conc"><label>Amount (${D.amtU})<input type="number" class="ca" step="any" inputmode="decimal" aria-label="Drug amount"></label><label>In volume (mL)<input type="number" class="cv" step="any" inputmode="decimal" aria-label="Diluent volume"></label></div>
+   <details class="fold"><summary>Dosing note</summary><div class="fold-body"><div class="sub" style="margin:0">${D.note}</div></div></details>
+   <div class="dflag"></div>
+  </div>`;
+}
+function matchConc(k){const c=CONC[k];return DRUGS[k].conc.findIndex(x=>x[0]===c.a&&x[1]===c.v)}
+function renderDrips(){
+  const box=$('drips');
+  if(!DRIPS.length)box.innerHTML='<div class="drips-empty">No drips running. Pick a drug and tap <b>+ Add drip</b>, or <b>Load suggested</b> for the selected shock type. 💉</div>';
+  else box.innerHTML=DRIPS.map(dripCard).join('');
+  DRIPS.forEach(d=>{
+    const el=$('drip-'+d.uid);
+    el.querySelector('.dr').addEventListener('input',e=>{d.dose=parseFloat(e.target.value);updDrip(d,'r');dripTotals()});
+    el.querySelector('.dn').addEventListener('input',e=>{const v=parseFloat(e.target.value);d.dose=isFinite(v)?v:null;updDrip(d,'n');dripTotals()});
+    el.querySelector('.rn').addEventListener('input',e=>{const v=parseFloat(e.target.value);d.dose=isFinite(v)?rateToDose(d.k,v,S.wt):null;updDrip(d,'rate');dripTotals()});
+    const sc=el.querySelector('.dc'),ca=el.querySelector('.ca'),cv=el.querySelector('.cv');
+    const paintConc=()=>{const i=matchConc(d.k);if(document.activeElement!==sc)sc.value=i>=0?String(i):'-1';if(document.activeElement!==ca)ca.value=CONC[d.k].a;if(document.activeElement!==cv)cv.value=CONC[d.k].v;
+      el.querySelector('.bagAmt').textContent=CONC[d.k].a+' '+DRUGS[d.k].amtU+' / '+CONC[d.k].v+' mL';el.querySelector('.bagConc').textContent=concLabel(d.k)};
+    paintConc();
+    sc.addEventListener('change',()=>{const i=+sc.value;if(i>=0){const x=DRUGS[d.k].conc[i];CONC[d.k].a=x[0];CONC[d.k].v=x[1]}paintConc();updDrip(d);dripTotals();renderRef()});
+    const onCustom=()=>{const a=parseFloat(ca.value),v=parseFloat(cv.value);if(a>0&&v>0){CONC[d.k].a=a;CONC[d.k].v=v}paintConc();updDrip(d);dripTotals();renderRef()};
+    ca.addEventListener('input',onCustom);cv.addEventListener('input',onCustom);
+    updDrip(d);
+  });
+  dripTotals();
+}
+window.dmRemoveDrip=removeDrip;
+function updDrip(d,from){
+  const el=$('drip-'+d.uid);if(!el)return;const D=DRUGS[d.k];
+  const rate=doseToRate(d.k,d.dose,S.wt);
+  if(from!=='r')el.querySelector('.dr').value=isNum(d.dose)?d.dose:0;
+  if(from!=='n')el.querySelector('.dn').value=isNum(d.dose)?+(+d.dose).toFixed(D.dec+1):'';
+  if(from!=='rate')el.querySelector('.rn').value=isNum(rate)?(+rate).toFixed(1):'';
+  el.querySelector('.dv').textContent=isNum(d.dose)?(+d.dose).toFixed(D.dec+(D.dec<3?1:0)).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,''):'--';
+  el.querySelector('.rv').textContent=isNum(rate)?rate.toFixed(1):(D.u!=='units/min'&&!isNum(S.wt)?'need wt':'--');
+  // drops: microdrip-equivalent (60 gtt/mL) → gtt/min = mL/hr
+  const drop=el.querySelector('.drop');
+  if(isNum(rate)&&rate>0){const per=60/rate;drop.style.display='';drop.style.setProperty('--dur',Math.max(0.25,Math.min(8,per)).toFixed(3)+'s');drop.dataset.period=per.toFixed(3);el.querySelector('.gtt').textContent=Math.round(rate)+' gtt/min'}
+  else{drop.style.display='none';drop.dataset.period='0';el.querySelector('.gtt').textContent='PAUSED'}
+  // fluid level: bag hours remaining scale (full bag shown; level drops a little as rate climbs → visual only)
+  const hrs=isNum(rate)&&rate>0?CONC[d.k].v/rate:null;
+  const fl=doseFlag(d.k,d.dose);
+  const cls=fl?fl.cls:'none';
+  el.classList.toggle('f-int',cls==='int');el.classList.toggle('f-high',cls==='high');
+  const p=el.querySelector('.pump');p.classList.toggle('f-int',cls==='int');p.classList.toggle('f-high',cls==='high');
+  const f=el.querySelector('.dflag');f.className='dflag '+cls;
+  f.innerHTML=(fl?fl.t.replace(/^⚠️ /,'⚠️ '):'Enter a dose')+(hrs?` <span style="opacity:.75">· bag ≈ ${hrs<100?hrs.toFixed(1):'>100'} h</span>`:'');
+}
+function nee(){ // Kotani 2023 norepinephrine-equivalent (vasopressors only)
+  let t=0,any=false;
+  DRIPS.forEach(d=>{if(!isNum(d.dose))return;const v=d.dose;
+    const f={norepi:1,epi:1,dopa:0.01,phenyl:0.06,vaso:2.5,angII:0.0025}[d.k];if(f!=null){t+=v*f;any=true}});
+  return any?t:null;
+}
+function dripTotals(){
+  const tot=DRIPS.reduce((a,d)=>{const r=doseToRate(d.k,d.dose,S.wt);return a+(isNum(r)?r:0)},0);
+  const n=nee();
+  $('dripSummary').innerHTML=(dripMsg?`<div class="note info" style="margin:.5rem 0 0">${dripMsg}</div>`:'')+(DRIPS.length?`<div class="dsum"><span>💧 Total drip volume ${tot.toFixed(1)} mL/hr (${(tot*24).toFixed(0)} mL/day)</span>${n!=null?`<span title="Kotani 2023 NEE: NE + epi + dopamine/100 + 0.06×phenylephrine + 2.5×vasopressin (U/min) + 0.0025×angiotensin II (ng/kg/min)">NE-equivalent ≈ ${n.toFixed(2)} mcg/kg/min</span>`:''}</div>`:'');
+  const C=[];const has=k=>DRIPS.find(d=>d.k===k&&isNum(d.dose)&&d.dose>0);
+  const t=effType(lastI),c=lastC||calc();
+  const ne=has('norepi');
+  if(ne&&ne.dose>=0.25&&!has('vaso')&&(t==='septic'||t==='anaph'||t===null))C.push(['int','Norepinephrine ≥0.25 mcg/kg/min without vasopressin — SSC 2021 suggests adding vasopressin (~0.03 units/min) rather than escalating NE further.']);
+  if(ne&&ne.dose>=0.25&&t==='septic')C.push(['info','On NE ≥0.25 mcg/kg/min for ≥4 h? SSC 2021 suggests IV hydrocortisone 200 mg/day.']);
+  if(n!=null&&n>=0.5)C.push(['high',`NE-equivalent ≈ ${n.toFixed(2)} mcg/kg/min — high-dose / refractory range. Re-examine the cause, volume status, cardiac function (echo), and escalation options.`]);
+  if(has('dopa')&&(t==='cardio'||t==='rv'))C.push(['high','Dopamine in cardiogenic shock: more arrhythmias and higher mortality than NE in SOAP II — consider norepinephrine instead.']);
+  if(has('phenyl')&&['cardio','rv','obstr'].includes(t))C.push(['int','Phenylephrine raises afterload (and PVR) without inotropy — caution in cardiogenic, RV and PE shock.']);
+  if((has('mil')||has('dobut'))&&c.map!=null&&c.map<65&&!(ne||has('vaso')||has('epi')||has('phenyl')||has('angII')))C.push(['int',`Inotrope/inodilator running with MAP ${fmt(c.map,0)} and no vasopressor — dobutamine and milrinone can lower BP; secure MAP first.`]);
+  if((has('epi')||has('dopa')||has('dobut'))&&c.hr!=null&&c.hr>=130)C.push(['int',`HR ${c.hr}: epinephrine, dopamine and dobutamine are chronotropic — watch for tachyarrhythmias.`]);
+  if(has('mil'))C.push(['info','Milrinone is renally cleared (long half-life) — reduce the dose for CrCl <50 mL/min.']);
+  if(has('angII'))C.push(['info','Angiotensin II: central line recommended and VTE prophylaxis per label.']);
+  if(!isNum(S.wt)&&DRIPS.some(d=>DRUGS[d.k].u!=='units/min'))C.push(['high','Enter a weight — weight-based rates can’t be calculated.']);
+  $('dripChecks').innerHTML=C.map(([cl,tx])=>`<div class="hint ${cl}">${tx}</div>`).join('');
+}
+function buildDripUI(){
+  $('addSel').innerHTML=DORDER.map(k=>`<option value="${k}">${DRUGS[k].n}</option>`).join('');
+  $('addBtn').onclick=()=>addDrip($('addSel').value);
+  $('loadBtn').onclick=loadSuggested;
+  $('clearBtn').onclick=()=>{DRIPS=[];dripMsg='';renderDrips()};
+  renderDrips();
+}
+function refreshDrips(){DRIPS.forEach(d=>updDrip(d));dripTotals()}
+
+/* ═══════════ v2: CARTOON HEART ═══════════ */
+// params: ra,rv,la,lv sizes; lvAmp,rvAmp squeeze; bow septum; eff effusion; clot; lung fluid; ves vessel width; warm 0..1 (0 cool/pale,1 warm pink); leak; tank; hives; face
+const HS={
+ normal:{t:'Normal heart 😊',chips:[['CI 2.5–4',''],['SVR 800–1200',''],['CVP 2–8','']],p:'Full tank, good squeeze, normal vessel tone. Pressure = flow × resistance, and both are in range.',v:{ra:1,rv:1,la:1,lv:1,lvAmp:.2,rvAmp:.2,bow:0,eff:0,clot:0,lung:0,ves:10,warm:.55,leak:0,tank:.7,hives:0},face:'happy'},
+ septic:{t:'Septic / distributive 🦠',chips:[['CI ↑','up'],['SVR ↓','dn'],['CVP ↓/nl','dn'],['DBP ↓','dn']],p:'Hyperdynamic: the heart squeezes hard and fast, but the vessels are dilated and leaky (capillary leak drains the tank). Warm, flushed periphery — pressure is low because resistance is low.',v:{ra:.95,rv:.95,la:.95,lv:.95,lvAmp:.34,rvAmp:.32,bow:0,eff:0,clot:0,lung:0,ves:19,warm:1,leak:1,tank:.42,hives:0},face:'hot'},
+ mixed:{t:'Mixed: vasodilated + weak pump 🤒',chips:[['CI ↓','dn'],['SVR ↓','dn'],['lactate ↑','up']],p:'Septic cardiomyopathy pattern: leaky dilated vessels AND a tired, dilated LV. Usually needs a vasopressor plus inotropy (dobutamine or epinephrine).',v:{ra:1,rv:1.05,la:1.05,lv:1.2,lvAmp:.1,rvAmp:.14,bow:0,eff:0,clot:0,lung:.25,ves:17,warm:.85,leak:.8,tank:.45,hives:0},face:'tired'},
+ cardio:{t:'Cardiogenic — LV failure 💔',chips:[['CI ↓','dn'],['SVR ↑','up'],['CVP/PAOP ↑','up'],['CPO ↓','dn']],p:'The LV is dilated and weak, squeezing sluggishly. Blood backs up into the lungs (pulmonary edema), and the vessels clamp down to hold pressure — cold, pale periphery.',v:{ra:1.05,rv:1.05,la:1.18,lv:1.26,lvAmp:.06,rvAmp:.13,bow:-3,eff:0,clot:0,lung:.85,ves:5,warm:0,leak:0,tank:.92,hives:0},face:'tired'},
+ rv:{t:'Cardiogenic — RV failure 🫀',chips:[['CI ↓','dn'],['CVP ↑↑','up'],['CVP > PAOP','up']],p:'The RV is dilated and struggling; its pressure pushes the septum into the LV (“D-sign”), so the LV underfills. Fluid makes it worse — protect MAP and RV perfusion.',v:{ra:1.3,rv:1.5,la:.85,lv:.72,lvAmp:.15,rvAmp:.05,bow:13,eff:0,clot:0,lung:0,ves:6,warm:.2,leak:0,tank:.9,hives:0},face:'worried'},
+ hypovol:{t:'Hypovolemic / hemorrhagic 🩸',chips:[['CI ↓','dn'],['SVR ↑','up'],['CVP ↓','dn'],['PPV ↑','up']],p:'The tank is nearly empty: small, underfilled chambers beating fast to keep up, with clamped, pale vessels. Fill the tank (blood/volume) — pressors only bridge.',v:{ra:.6,rv:.62,la:.62,lv:.64,lvAmp:.26,rvAmp:.26,bow:0,eff:0,clot:0,lung:0,ves:4,warm:0,leak:0,tank:.1,hives:0},face:'dizzy'},
+ obstr:{t:'Obstructive — massive PE 🫁',chips:[['CI ↓','dn'],['CVP ↑','up'],['SVR ↑','up'],['SpO₂ ↓','dn']],p:'A clot plugs the pulmonary artery. The RV balloons against the blockage, bowing the septum, and the LV starves for preload. Relieve the clot; NE supports RV perfusion meanwhile.',v:{ra:1.25,rv:1.45,la:.8,lv:.74,lvAmp:.16,rvAmp:.06,bow:10,eff:0,clot:1,lung:0,ves:6,warm:.15,leak:0,tank:.85,hives:0},face:'worried'},
+ tamp:{t:'Obstructive — tamponade 💧',chips:[['CI ↓','dn'],['CVP ↑ (equalized)','up'],['narrow PP','dn'],['pulsus','']],p:'Fluid in the pericardial sac squeezes the heart from outside so it can’t fill — the thin-walled RA/RV collapse first. Drain it; a fluid bolus only buys time.',v:{ra:.5,rv:.52,la:.75,lv:.72,lvAmp:.1,rvAmp:.08,bow:0,eff:1,clot:0,lung:0,ves:6,warm:.15,leak:0,tank:.8,hives:0},face:'squished'},
+ anaph:{t:'Anaphylactic 🐝',chips:[['SVR ↓','dn'],['CI ↑/nl','up'],['CVP ↓ (leak)','dn']],p:'Like distributive shock — dilated, leaky vessels and a hyperdynamic heart — plus hives and angioedema. IM epinephrine first!',v:{ra:.9,rv:.9,la:.9,lv:.9,lvAmp:.32,rvAmp:.3,bow:0,eff:0,clot:0,lung:0,ves:19,warm:1,leak:1,tank:.35,hives:1},face:'hot'},
+ neuro:{t:'Neurogenic 🦴',chips:[['SVR ↓','dn'],['HR ↓','dn'],['CVP ↓/nl','dn']],p:'Spinal cord injury cuts sympathetic tone: the heart beats slowly and the vessels relax wide open — warm, dry skin despite hypotension. Rule out bleeding first.',v:{ra:1,rv:1,la:1,lv:1,lvAmp:.2,rvAmp:.2,bow:0,eff:0,clot:0,lung:0,ves:18,warm:.9,leak:0,tank:.55,hives:0},face:'sleepy'},
+};
+const HK=Object.keys(HS.normal.v);
+const HCUR=Object.assign({},HS.normal.v);let heartState='normal',heartFaceDrawn='';
+function heartTarget(I){
+  const t=effType(I);
+  if(!t)return'normal';
+  if(t==='septic'&&selType==='auto'&&I.top==='mixed')return'mixed';
+  return t;
+}
+function buildHeart(){
+  $('heartWrap').innerHTML=`<svg id="heartSvg" viewBox="0 0 320 262" role="img" aria-label="Cartoon heart illustrating the hemodynamic state">
+  <defs>
+    <radialGradient id="myo" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ff8fa8"/><stop offset=".7" stop-color="#f05a7e"/><stop offset="1" stop-color="#d63d64"/></radialGradient>
+    <clipPath id="lungLc"><path id="lungLp" d="M84,52 C58,56 34,104 38,152 C40,178 66,186 92,172 C100,140 104,84 98,58 Z"/></clipPath>
+    <clipPath id="lungRc"><path d="M236,52 C262,56 286,104 282,152 C280,178 254,186 228,172 C220,140 216,84 222,58 Z"/></clipPath>
+    <filter id="glow"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <!-- lungs -->
+  <g id="lungs">
+    <path d="M84,52 C58,56 34,104 38,152 C40,178 66,186 92,172 C100,140 104,84 98,58 Z" fill="#ffd9e2" stroke="#f3a9bb" stroke-width="2"/>
+    <path d="M236,52 C262,56 286,104 282,152 C280,178 254,186 228,172 C220,140 216,84 222,58 Z" fill="#ffd9e2" stroke="#f3a9bb" stroke-width="2"/>
+    <g clip-path="url(#lungLc)"><rect id="lfL" x="30" y="190" width="80" height="140" fill="#6fa8ff" opacity=".55"/></g>
+    <g clip-path="url(#lungRc)"><rect id="lfR" x="210" y="190" width="80" height="140" fill="#6fa8ff" opacity=".55"/></g>
+    <g id="lungBub" fill="#3d7fe0" opacity="0">${[[60,150],[72,162],[52,138],[80,140],[248,150],[260,162],[268,140],[242,138],[66,128],[256,126]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</g>
+    <text x="40" y="200" font-size="9" fill="#c27a8d" font-weight="700" font-family="Helvetica,Arial">lungs</text>
+  </g>
+  <!-- great vessels (behind heart): aorta first, then clean SVC and pulmonary tree -->
+  <path d="M196,100 C198,62 214,24 236,18 C256,14 266,32 262,56" fill="none" stroke="#e53e5c" stroke-width="13" stroke-linecap="round"/>
+  <path d="M114,14 L114,94" stroke="#7d63c9" stroke-width="12" stroke-linecap="round"/>
+  <g id="pa" fill="none" stroke="#8a6fe0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M146,100 L150,42"/>
+    <path d="M150,42 C128,48 108,60 92,78"/>
+    <path d="M150,42 C174,36 204,44 224,66"/>
+  </g>
+  <g id="clot" opacity="0"><ellipse cx="150" cy="46" rx="10" ry="8" fill="#5a0f1e"/><ellipse cx="147" cy="43" rx="3" ry="2" fill="#a8455b"/><text x="166" y="28" font-size="8.5" font-weight="800" fill="#5a0f1e" font-family="Helvetica,Arial">clot!</text></g>
+  <!-- pericardial effusion -->
+  <g transform="rotate(-16 168 140)">
+   <path id="peri" d="M168,84 C155,52 101,50 97,95 C93,135 131,175 172,222 C214,175 251,135 243,95 C237,52 181,52 168,84 Z" fill="#9fd6ff" fill-opacity="0" stroke="#7fb9e6" stroke-width="1.5" stroke-dasharray="3 3" transform-origin="170 140"/>
+   <g id="heartBody" transform-origin="170 140">
+    <path d="M168,84 C155,52 101,50 97,95 C93,135 131,175 172,222 C214,175 251,135 243,95 C237,52 181,52 168,84 Z" fill="url(#myo)" stroke="#b8284f" stroke-width="3"/>
+    <ellipse id="hRA" cx="128" cy="100" rx="20" ry="18" fill="#8e6bd6" stroke="#5e43a8" stroke-width="1.5"/>
+    <ellipse id="hLA" cx="207" cy="98" rx="18" ry="15" fill="#e8364f" stroke="#a51c33" stroke-width="1.5"/>
+    <ellipse id="hRV" cx="140" cy="148" rx="22" ry="30" fill="#7b5fd0" stroke="#4f379e" stroke-width="1.5"/>
+    <ellipse id="hLV" cx="196" cy="150" rx="25" ry="34" fill="#d92040" stroke="#97142c" stroke-width="1.5"/>
+    <path id="sept" d="M168,114 Q168,150 172,190" fill="none" stroke="#f26d8f" stroke-width="7" stroke-linecap="round"/>
+    <g font-family="Helvetica,Arial" font-weight="800" font-size="9" fill="#fff" opacity=".9" text-anchor="middle">
+      <text id="tRA" x="128" y="103">RA</text><text id="tLA" x="207" y="101">LA</text><text id="tRV" x="140" y="151">RV</text><text id="tLV" x="196" y="153">LV</text></g>
+    <g id="face"></g>
+   </g>
+  </g>
+  <!-- periphery -->
+  <g id="perif">
+    <rect id="vesGlow" x="22" y="224" width="210" height="26" rx="13" fill="#ff7f9a" opacity="0" filter="url(#glow)"/>
+    <rect id="ves" x="26" y="232" width="200" height="10" rx="5" fill="#e85d75"/>
+    <g id="leaks" fill="#ff7f9a">${[40,62,88,112,138,162,186,210].map((x,i)=>`<circle class="leak" style="animation-delay:${(i*0.3).toFixed(1)}s" cx="${x}" cy="${i%2?224:250}" r="2.6"/>`).join('')}</g>
+    <g id="hives" opacity="0">${[[34,214],[58,252],[120,256],[176,214],[214,254],[96,216]].map(([x,y])=>`<g><circle cx="${x}" cy="${y}" r="6" fill="#ffd0d8" stroke="#ff5a7a" stroke-width="1.5"/><circle cx="${x+7}" cy="${y-2}" r="4" fill="#ffd0d8" stroke="#ff5a7a" stroke-width="1.2"/></g>`).join('')}</g>
+    <text x="26" y="261" font-size="9" fill="#8a6b75" font-weight="700" font-family="Helvetica,Arial" id="vesLab">vessels · SVR</text>
+  </g>
+  <!-- tank -->
+  <g id="tankG">
+    <rect x="262" y="190" width="40" height="56" rx="8" fill="#fff" stroke="#9fb3b8" stroke-width="2"/>
+    <rect id="tankFill" x="264" y="200" width="36" height="44" rx="6" fill="#e2365b" opacity=".85"/>
+    <text x="282" y="258" text-anchor="middle" font-size="8.5" fill="#6b8593" font-weight="700" font-family="Helvetica,Arial">tank</text>
+    <text id="tankTxt" x="282" y="186" text-anchor="middle" font-size="8" fill="#6b8593" font-family="Helvetica,Arial">preload</text>
+  </g>
+ </svg>`;
+}
+const FACES={
+ happy:{e:'<circle cx="160" cy="198" r="3.3" fill="#3a0d18"/><circle cx="182" cy="198" r="3.3" fill="#3a0d18"/><circle cx="161" cy="197" r="1" fill="#fff"/><circle cx="183" cy="197" r="1" fill="#fff"/>',m:'<path d="M164,204 Q171,211 178,204" stroke="#3a0d18" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ hot:{e:'<circle cx="160" cy="198" r="3.3" fill="#3a0d18"/><circle cx="182" cy="198" r="3.3" fill="#3a0d18"/><path d="M190,186 q3,5 0,8 q-3,-3 0,-8z" fill="#7fc8ff"/>',m:'<path d="M164,205 Q171,210 178,205" stroke="#3a0d18" stroke-width="2" fill="#ff9bb0" stroke-linecap="round"/>',blush:.9},
+ tired:{e:'<path d="M156,198 h8 M178,198 h8" stroke="#3a0d18" stroke-width="2.2" stroke-linecap="round"/><path d="M156,195 q4,-2 8,0 M178,195 q4,-2 8,0" stroke="#3a0d18" stroke-width="1.2" fill="none"/>',m:'<path d="M165,207 Q171,203 177,207" stroke="#3a0d18" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ worried:{e:'<circle cx="160" cy="199" r="3" fill="#3a0d18"/><circle cx="182" cy="199" r="3" fill="#3a0d18"/><path d="M155,192 l8,2 M187,192 l-8,2" stroke="#3a0d18" stroke-width="1.6" stroke-linecap="round"/>',m:'<path d="M164,207 q2.5,-3 5,0 t5,0 t5,0" stroke="#3a0d18" stroke-width="1.8" fill="none" stroke-linecap="round"/>'},
+ dizzy:{e:'<path d="M157,195 l6,6 M163,195 l-6,6 M179,195 l6,6 M185,195 l-6,6" stroke="#3a0d18" stroke-width="2" stroke-linecap="round"/>',m:'<ellipse cx="171" cy="207" rx="3.5" ry="2.5" fill="#3a0d18"/>'},
+ squished:{e:'<path d="M156,195 l6,3 l-6,3 M186,195 l-6,3 l6,3" stroke="#3a0d18" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',m:'<path d="M165,206 h12" stroke="#3a0d18" stroke-width="2" stroke-linecap="round"/>'},
+ sleepy:{e:'<path d="M156,198 q4,3 8,0 M178,198 q4,3 8,0" stroke="#3a0d18" stroke-width="2" fill="none" stroke-linecap="round"/><text x="192" y="188" font-size="9" font-weight="800" fill="#5e43a8" font-family="Helvetica,Arial">z</text><text x="198" y="181" font-size="7" font-weight="800" fill="#5e43a8" font-family="Helvetica,Arial">z</text>',m:'<path d="M166,205 Q171,208 176,205" stroke="#3a0d18" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+};
+function drawFace(f){
+  if(heartFaceDrawn===f)return;heartFaceDrawn=f;const F2=FACES[f]||FACES.happy;
+  $('face').innerHTML=`<circle cx="151" cy="205" r="4.5" fill="#ff9bb0" opacity="${F2.blush||.55}"/><circle cx="191" cy="205" r="4.5" fill="#ff9bb0" opacity="${F2.blush||.55}"/>`+F2.e+F2.m;
+}
+function renderHeartCap(I){
+  const st=heartTarget(I);heartState=st;const h=HS[st];
+  const src=selType==='auto'?(I.top?'· following Auto pattern':'· Auto — no shock pattern'):'· following dropdown';
+  $('heartSrc').textContent=src;
+  const hrNote=isNum(S.hr)?` Beating at the entered HR (${Math.round(S.hr)} bpm).`:'';
+  $('heartCap').innerHTML=`<h4>${h.t}</h4><div class="hchips">${h.chips.map(([t,c])=>`<span class="${c}">${t}</span>`).join('')}</div><p>${h.p}${hrNote}</p>`;
+  drawFace(h.face);
+}
+const sysV=(tau,D)=>{const sd=Math.min(0.3*Math.sqrt(D),0.55*D),s=0.17;return(tau>s&&tau<s+sd)?Math.sin(Math.PI*(tau-s)/sd):0};
+const sysA=(tau)=>(tau>0.03&&tau<0.15)?Math.sin(Math.PI*(tau-0.03)/0.12):0;
+function heartFrame(tau,D){
+  const tg=HS[heartState].v;
+  HK.forEach(k=>{HCUR[k]+=(tg[k]-HCUR[k])*0.07});
+  const h=HCUR,v=isFinite(D)?sysV(tau,D):0,a=isFinite(D)?sysA(tau):0;
+  const E=(id,cx,cy,rx,ry)=>{const e=$(id);e.setAttribute('cx',cx.toFixed(1));e.setAttribute('cy',cy.toFixed(1));e.setAttribute('rx',Math.max(3,rx).toFixed(1));e.setAttribute('ry',Math.max(3,ry).toFixed(1))};
+  const rvS=h.rv*(1-h.rvAmp*v),lvS=h.lv*(1-h.lvAmp*v);
+  const rvcx=140-(h.rv-1)*16,lvcx=196+(h.lv-1)*8+h.bow*0.55;
+  E('hRA',128-(h.ra-1)*12,100-(h.ra-1)*4,20*h.ra*(1-0.14*a),18*h.ra*(1-0.14*a));
+  E('hLA',207+(h.la-1)*8,98-(h.la-1)*4,18*h.la*(1-0.14*a),15*h.la*(1-0.14*a));
+  E('hRV',rvcx,148+(h.rv-1)*6,22*rvS,30*rvS*(1-0.05*v));
+  E('hLV',lvcx,150+(h.lv-1)*6,(25*lvS)*(1-h.bow/60),34*lvS);
+  $('tRA').setAttribute('x',(128-(h.ra-1)*12).toFixed(1));$('tRV').setAttribute('x',rvcx.toFixed(1));$('tLV').setAttribute('x',lvcx.toFixed(1));
+  const sx=168+(h.rv-1)*6+h.bow*0.4;
+  $('sept').setAttribute('d',`M${(168+(h.rv-1)*4).toFixed(1)},114 Q${(sx+h.bow).toFixed(1)},150 ${(172+(h.rv-1)*3).toFixed(1)},190`);
+  const amp=(h.lvAmp+h.rvAmp)/2;
+  $('heartBody').setAttribute('transform',`scale(${(1-0.05*amp/0.2*v).toFixed(4)})`);
+  $('heartBody').style.transformOrigin='170px 140px';
+  // effusion
+  const per=$('peri');per.setAttribute('transform',`scale(${(1.04+0.16*h.eff).toFixed(3)})`);per.style.transformOrigin='170px 140px';per.setAttribute('fill-opacity',(0.75*h.eff).toFixed(2));per.setAttribute('stroke-dasharray',h.eff>0.3?'0':'3 3');
+  $('clot').setAttribute('opacity',h.clot.toFixed(2));
+  // lungs
+  const ly=190-110*h.lung;$('lfL').setAttribute('y',ly.toFixed(1));$('lfR').setAttribute('y',ly.toFixed(1));$('lungBub').setAttribute('opacity',(h.lung*0.9).toFixed(2));
+  // vessels
+  const w=h.ves;const ves=$('ves');ves.setAttribute('height',w.toFixed(1));ves.setAttribute('y',(237-w/2).toFixed(1));ves.setAttribute('rx',(w/2).toFixed(1));
+  const warm=h.warm;const col=`rgb(${Math.round(150+105*warm)},${Math.round(150-40*warm+0)},${Math.round(190-70*warm)})`;
+  ves.setAttribute('fill',col);$('vesGlow').setAttribute('opacity',(Math.max(0,warm-0.6)*1.4).toFixed(2));
+  $('leaks').setAttribute('opacity',h.leak.toFixed(2));$('hives').setAttribute('opacity',h.hives.toFixed(2));
+  // tank
+  const th=44*h.tank;const tf=$('tankFill');tf.setAttribute('height',Math.max(2,th).toFixed(1));tf.setAttribute('y',(244-Math.max(2,th)).toFixed(1));
+}
+
+/* ═══════════ v2: BEDSIDE MONITOR ═══════════ */
+const MON={ctx:null,w:0,h:0,dpr:1,x:0,tau:0,beats:0,prev:null,last:0,running:false,frames:0};
+const gs=(t,m,s)=>Math.exp(-((t-m)*(t-m))/(2*s*s));
+function ecgW(t,D){const sq=Math.sqrt(Math.min(D,1.6)),Tc=0.16+0.25*sq;
+  return 0.12*gs(t,0.06,0.02)-0.08*gs(t,0.142,0.006)+1.0*gs(t,0.16,0.009)-0.24*gs(t,0.18,0.008)+0.28*gs(t,Tc,0.045*sq)}
+function artShape(t,D){let ta=t-0.22;if(ta<0)ta+=D;const sd=Math.min(0.33*Math.sqrt(D),0.6*D),r=Math.min(0.09,sd*0.4);let s;
+  if(ta<r)s=Math.sin(Math.PI/2*ta/r);else if(ta<sd)s=1-0.35*(ta-r)/(sd-r);else{const d=(ta-sd)/(D-sd);s=0.65*Math.pow(1-d,1.3)}
+  s+=-0.07*gs(ta,sd,0.012)+0.05*gs(ta,sd+0.035,0.018);return s}
+function plethShape(t,D){let tp=t-0.32;if(tp<0)tp+=D;const r=Math.min(0.16,D*0.35);if(tp<r)return(1-Math.cos(Math.PI*tp/r))/2;const d=(tp-r)/(D-r);return Math.pow(1-d,1.5)*(1+0.06*gs(tp,r+0.18*Math.sqrt(D),0.03))}
+function cvpShape(t,D){const sq=Math.sqrt(Math.min(D,1.6));return 1.0*gs(t,0.1,0.03)+0.45*gs(t,0.21,0.02)-0.3*gs(t,0.3,0.04)+0.75*gs(t,0.2+0.27*sq,0.05)}
+function monResize(){
+  const cv=$('monCanvas');if(!cv)return;const r=cv.getBoundingClientRect();if(r.width<10)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);MON.dpr=dpr;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  MON.ctx=cv.getContext('2d');MON.w=cv.width;MON.h=cv.height;MON.x=0;MON.prev=null;
+  MON.ctx.fillStyle='#000';MON.ctx.fillRect(0,0,MON.w,MON.h);
+  for(let x=0;x<MON.w;x+=4)monGrid(x,4);
+}
+const BANDS={ecg:[0.02,0.27],art:[0.29,0.57],pl:[0.59,0.79],cvp:[0.81,0.99]};
+function monGrid(x,w){const c=MON.ctx,H=MON.h;
+  c.fillStyle='#000';c.fillRect(x,0,w,H);
+  c.fillStyle='rgba(0,110,50,.16)';
+  for(let gx=Math.ceil(x/(20*MON.dpr))*(20*MON.dpr);gx<x+w;gx+=20*MON.dpr)c.fillRect(gx,0,1,H);
+  // ART scale lines 60/120 dashed
+  const [a0,a1]=BANDS.art;c.fillStyle='rgba(255,77,77,.25)';
+  [60,120].forEach(mm=>{const y=(a1-(mm/180)*(a1-a0))*H;for(let xx=x;xx<x+w;xx++)if(Math.floor(xx/(6*MON.dpr))%2===0)c.fillRect(xx,y,1,1)});
+  const [c0,c1]=BANDS.cvp;c.fillStyle='rgba(255,225,77,.2)';const yc=(c1-(10/30)*(c1-c0))*H;for(let xx=x;xx<x+w;xx++)if(Math.floor(xx/(6*MON.dpr))%2===0)c.fillRect(xx,yc,1,1);
+}
+function monSample(tau,D,c){
+  const H=MON.h,o={};const hasHR=isFinite(D);
+  const [e0,e1]=BANDS.ecg;o.ecg=(e0+(e1-e0)*0.68-(hasHR?ecgW(tau,D):0)*(e1-e0)*0.62)*H;
+  const [a0,a1]=BANDS.art;let sbp=c.sbp,dbp=c.dbp;
+  if(c.map!=null&&(sbp==null||dbp==null)){sbp=c.map+27;dbp=c.map-13}
+  if(c.map!=null){const p=hasHR?dbp+(sbp-dbp)*artShape(tau,D):c.map;o.art=(a1-Math.max(0,Math.min(185,p))/180*(a1-a0))*H}
+  const [p0,p1]=BANDS.pl;
+  if(c.spo2!=null){const pp=(sbp!=null&&dbp!=null)?sbp-dbp:40;const amp=Math.max(0.18,Math.min(1,pp/55));o.pl=(p1-(0.1+0.8*amp*(hasHR?plethShape(tau,D):0.5))*(p1-p0))*H}
+  const [c0,c1]=BANDS.cvp;
+  if(c.cvp!=null){const v=c.cvp-1+(hasHR?2.6*cvpShape(tau,D):1);o.cvp=(c1-Math.max(0,Math.min(31,v))/30*(c1-c0))*H}
+  return o;
+}
+const MCOL={ecg:'#39ff6a',art:'#ff4d4d',pl:'#3fd0ff',cvp:'#ffe14d'};
+function monFrame(now){
+  if(!MON.running)return;
+  requestAnimationFrame(monFrame);
+  if(document.hidden||!$('page-assess').classList.contains('active')){MON.last=now;return}
+  if(!MON.ctx||MON.w<10){monResize();if(!MON.ctx)return}
+  let dt=(now-(MON.last||now))/1000;MON.last=now;if(dt<=0)return;if(dt>0.1)dt=0.1;
+  MON.frames++;
+  const c=lastC||calc();const hr=c.hr;const D=(isNum(hr)&&hr>0)?60/hr:Infinity;
+  const speed=MON.w/6; // 6-s sweep
+  const step=2*MON.dpr;let dist=speed*dt;const ctx=MON.ctx;ctx.lineWidth=2*MON.dpr;ctx.lineJoin='round';
+  while(dist>0){
+    const dx=Math.min(step,dist);dist-=dx;
+    const subdt=dx/speed;MON.tau+=subdt;
+    if(isFinite(D)&&MON.tau>=D){MON.tau-=D;MON.beats++;if(MON.tau>=D)MON.tau=0}
+    if(!isFinite(D))MON.tau=0;
+    let nx=MON.x+dx;
+    if(nx>=MON.w){nx=0;MON.prev=null;MON.x=0;continue}
+    monGrid(Math.floor(nx),Math.ceil(14*MON.dpr));
+    const s=monSample(MON.tau,D,c);
+    if(MON.prev){for(const k of ['ecg','art','pl','cvp']){if(s[k]==null||MON.prev[k]==null)continue;ctx.strokeStyle=MCOL[k];ctx.beginPath();ctx.moveTo(MON.x,MON.prev[k]);ctx.lineTo(nx,s[k]);ctx.stroke()}}
+    MON.prev=s;MON.x=nx;
+  }
+  if($('heartSvg'))heartFrame(MON.tau,D);
+}
+function setBox(id,txt,flag,off){const b=$('mb-'+id);if(!b)return;$('mv-'+id).textContent=txt;b.classList.toggle('a-high',flag==='high');b.classList.toggle('a-med',flag==='int'||flag==='bline');b.classList.toggle('off',!!off)}
+function renderMonitor(c){
+  const f=(id,v)=>v==null?'none':flagFor(id,v,c)[0];
+  setBox('hr',isNum(c.hr)?Math.round(c.hr):'--',f('hr',c.hr),!isNum(c.hr));
+  const artTxt=(c.sbp!=null&&c.dbp!=null)?`${Math.round(c.sbp)}/${Math.round(c.dbp)}`:'--/--';
+  $('mv-map').textContent=c.map!=null?`(${Math.round(c.map)})`:'(--)';
+  const artFlag=[f('map',c.map),c.sbp!=null?f('sbp',c.sbp):'none'].includes('high')?'high':(['int','bline'].includes(f('map',c.map))||['int'].includes(c.sbp!=null?f('sbp',c.sbp):'none')?'int':'ok');
+  setBox('art',artTxt,c.map==null?'none':artFlag,c.map==null);
+  setBox('spo2',c.spo2!=null?Math.round(c.spo2):'--',f('spo2',c.spo2),c.spo2==null);
+  setBox('cvp',c.cvp!=null?Math.round(c.cvp):'--',f('cvp',c.cvp),c.cvp==null);
+  setBox('co',c.co!=null?c.co.toFixed(1):'--',f('co',c.co),c.co==null);
+  setBox('ci',c.ci!=null?c.ci.toFixed(1):'--',f('ci',c.ci),c.ci==null);
+  setBox('svr',c.svr!=null?Math.round(c.svr):'--',f('svr',c.svr),c.svr==null);
+  setBox('cpo',c.cpo!=null?c.cpo.toFixed(2):'--',f('cpo',c.cpo),c.cpo==null);
+  setBox('ppv',c.ppv!=null?Math.round(c.ppv):'--',c.ppv!=null&&c.ppv>=13?'int':'none',c.ppv==null);
+  setBox('temp',c.temp!=null?c.temp.toFixed(1):'--',f('temp',c.temp),c.temp==null);
+  setBox('lact',c.lact!=null?c.lact.toFixed(1):'--',f('lact',c.lact),c.lact==null);
+  // alarm line
+  const A=[];const add=(sev,t)=>A.push([sev,t]);
+  if(c.map!=null&&c.map<65)add(c.map<55?3:2,`MAP LOW ${Math.round(c.map)}`);
+  if(c.sbp!=null&&c.sbp<90)add(c.sbp<80?3:2,`ART SYS LOW ${Math.round(c.sbp)}`);
+  if(isNum(c.hr)&&(c.hr>120||c.hr<50))add(c.hr>140||c.hr<40?3:2,c.hr>120?`HR HIGH ${Math.round(c.hr)}`:`HR LOW ${Math.round(c.hr)}`);
+  if(c.spo2!=null&&c.spo2<92)add(c.spo2<88?3:2,`SpO₂ LOW ${Math.round(c.spo2)}`);
+  if(c.ci!=null&&c.ci<2.2)add(3,`CI LOW ${c.ci.toFixed(1)}`);
+  if(c.cpo!=null&&c.cpo<=0.53)add(3,`CPO ${c.cpo.toFixed(2)} W`);
+  if(c.svr!=null&&c.svr<800)add(2,`SVR LOW ${Math.round(c.svr)}`);
+  if(c.cvp!=null&&c.cvp>12)add(2,`CVP HIGH ${Math.round(c.cvp)}`);
+  if(c.lact!=null&&c.lact>=4)add(2,`LACTATE ${c.lact.toFixed(1)}`);
+  A.sort((a,b)=>b[0]-a[0]);
+  const al=$('monAlarm');
+  if(!A.length){al.className='mon-alarm ok';al.textContent='✓ No alarms';}
+  else{al.className='mon-alarm '+(A[0][0]>=3?'high':'med');al.textContent=(A[0][0]>=3?'*** ':'** ')+A.slice(0,3).map(x=>x[1]).join(' · ');}
+}
+function startMonitor(){
+  monResize();MON.running=true;requestAnimationFrame(monFrame);
+  window.addEventListener('resize',()=>{clearTimeout(MON.rt);MON.rt=setTimeout(monResize,150)});
+  const ck=()=>{const d=new Date();$('monClock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})};ck();setInterval(ck,1000);
+}
+
+/* ═══════════ INIT ═══════════ */
+buildRows();buildPresets();buildSources();buildHeart();
+syncAll();$('live').classList.add('show');buildDripUI();update();startMonitor();
+window.DM={monSample,MON,HCUR,get heartState(){return heartState},get DRIPS(){return DRIPS},addDrip,removeDrip,loadSuggested,nee,setSel:v=>{selType=v;update()},S,calc,interpret,flagFor,doseToRate,rateToDose,concPerMl,CONC,DRUGS,loadPreset,hints,setState:(o)=>{Object.assign(S,o);syncAll();update()},get mapMode(){return mapMode}};
+})();
+</script>
+</body>
+</html>
