@@ -684,7 +684,8 @@ body.vc-open{overflow:hidden}
       <button class="nav-link" id="nav-statin" onclick="showPage('statin')">Statin Chooser</button>
       <button class="nav-link" id="nav-periop" onclick="showPage('periop')">Preop Risk</button>
       <a class="nav-link" href="drip-magic/">Drip Magic</a>
-      <button class="nav-link" id="nav-about" onclick="showPage('about')">About &amp; Documentation</button>
+      <button class="nav-link" id="nav-about" onclick="showPage('about')">About &amp; References</button>
+      <button class="nav-link" id="nav-epic" onclick="showPage('epic')">Epic Documentation</button>
     </div>
   </div>
 </nav>
@@ -803,7 +804,7 @@ body.vc-open{overflow:hidden}
       </div>
       <div class="tiles" id="tiles"></div>
       <details class="refs-board">
-        <summary>References <small>35 sources</small></summary>
+        <summary>References <small>35 references</small></summary>
         <div class="refs-body">
           <h3>VIBES scores</h3>
           <ol>
@@ -962,7 +963,7 @@ body.vc-open{overflow:hidden}
     <div class="page-hero">
       <h2>About These Tools</h2>
       <p>The CVD Risk &amp; Lipid Management tool combines two evidence-based clinical decision aids — the AHA PREVENT risk calculator and the 2026 ACC/AHA Statin Chooser — into a single offline, Epic-ready resource for primary and secondary cardiovascular prevention.</p>
-      <p class="about-jump">Jump to: <a href="#about-vibes" onclick="document.getElementById('about-vibes').scrollIntoView({behavior:'smooth'});return false">The VIBES board</a> · <a href="#about-epic" onclick="document.getElementById('about-epic').scrollIntoView({behavior:'smooth'});return false">Epic integration</a></p>
+      <p class="about-jump">Jump to: <a href="#about-vibes" onclick="document.getElementById('about-vibes').scrollIntoView({behavior:'smooth'});return false">The VIBES board</a> · <a href="#about-drip" onclick="document.getElementById('about-drip').scrollIntoView({behavior:'smooth'});return false">Drip Magic references</a> · <a href="#" onclick="showPage('epic');return false">Epic documentation</a></p>
     </div>
 
     <!-- ── DIVIDER ── -->
@@ -1267,11 +1268,98 @@ body.vc-open{overflow:hidden}
 
 
     <!-- ── DIVIDER ── -->
-    <div id="about-epic" style="display:flex;align-items:center;gap:10px;margin:2rem 0 .5rem;scroll-margin-top:calc(var(--nav-h) + 12px)">
+    <div id="about-drip" style="display:flex;align-items:center;gap:10px;margin:1.5rem 0 1rem;scroll-margin-top:calc(var(--nav-h) + 12px)">
       <div style="width:4px;height:28px;background:var(--harmony);border-radius:2px;flex-shrink:0"></div>
-      <h2 style="font-size:17px;font-weight:700;color:var(--remedy)">Part 5 — Epic Integration</h2>
+      <h2 style="font-size:17px;font-weight:700;color:var(--remedy)">Drip Magic References</h2>
     </div>
-    <p style="color:var(--text2);font-size:14px;margin:0 0 1rem">Implementation roadmap and ready-to-use build artifacts for deploying the PREVENT calculator within an organization's Epic environment.</p>
+
+    <div class="about-section">
+      <h3>Guidelines and evidence</h3>
+      <p>Drip Magic's pressor and shock-type guidance is drawn from the references below. Where a newer guideline has replaced an earlier version, the newest is listed and the change is noted. The live tool is at <a href="drip-magic/">Drip Magic</a>.</p>
+      <div class="cite-box">
+        <strong>Sepsis and septic shock:</strong><br>
+        Prescott HC, Antonelli M, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026. <em>Intensive Care Med.</em> 2026;52(5):863–936. doi: <a href="https://doi.org/10.1007/s00134-026-08361-1" target="_blank">10.1007/s00134-026-08361-1</a>. <em>This updates and replaces the 2021 SSC guidelines.</em>
+        <br><br>
+        <strong>Cardiogenic shock:</strong><br>
+        2025 Concise Clinical Guidance: ACC Expert Consensus Statement on the Evaluation and Management of Cardiogenic Shock. <em>J Am Coll Cardiol.</em> 2025;85:1618–1641. doi: <a href="https://doi.org/10.1016/j.jacc.2025.02.018" target="_blank">10.1016/j.jacc.2025.02.018</a>
+        <br>
+        van Diepen S, et al. Contemporary Management of Cardiogenic Shock: AHA Scientific Statement. <em>Circulation.</em> 2017;136:e232–e268. doi: <a href="https://doi.org/10.1161/CIR.0000000000000525" target="_blank">10.1161/CIR.0000000000000525</a>
+        <br><br>
+        <strong>SCAI shock stages:</strong><br>
+        Baran DA, et al. SCAI clinical expert consensus statement on the classification of cardiogenic shock. <em>Catheter Cardiovasc Interv.</em> 2019;94:29–37. doi: <a href="https://doi.org/10.1002/ccd.28329" target="_blank">10.1002/ccd.28329</a>
+        <br>
+        Baran DA, Naidu SS, et al. 2026 SCAI SHOCK Classification Expert Consensus Update: Refined Staging and Incorporation of Clinical Phenotypes and Patient Populations. <em>J Soc Cardiovasc Angiogr Interv.</em> 2026. doi: <a href="https://doi.org/10.1016/j.jscai.2026.105736" target="_blank">10.1016/j.jscai.2026.105736</a>. <em>This updates and supersedes the 2022 SCAI SHOCK stage classification update (Naidu SS, et al. <em>J Am Coll Cardiol.</em> 2022;79:933–946).</em>
+        <br><br>
+        <strong>Right-sided heart failure:</strong><br>
+        Konstam MA, et al. Evaluation and Management of Right-Sided Heart Failure: AHA Scientific Statement. <em>Circulation.</em> 2018;137:e578–e622. doi: <a href="https://doi.org/10.1161/CIR.0000000000000560" target="_blank">10.1161/CIR.0000000000000560</a>
+        <br>
+        Kanwar MK, et al. Right Heart Failure: An HFSA Scientific Statement. <em>J Card Fail.</em> 2026. doi: <a href="https://doi.org/10.1016/j.cardfail.2026.04.026" target="_blank">10.1016/j.cardfail.2026.04.026</a>. <em>Newer society statement on right heart failure; Drip Magic's RV-failure vasoactive guidance continues to follow the 2018 AHA statement.</em>
+        <br><br>
+        <strong>Pulmonary embolism:</strong><br>
+        Creager MA, et al. 2026 AHA/ACC/ACCP/ACEP/CHEST/SCAI/SHM/SIR/SVM/SVN Guideline for the Evaluation and Management of Acute Pulmonary Embolism in Adults. <em>Circulation.</em> 2026;153:e977–e1051. doi: <a href="https://doi.org/10.1161/CIR.0000000000001415" target="_blank">10.1161/CIR.0000000000001415</a>. Also published in <em>J Am Coll Cardiol.</em> 2026;87(13):1626–1710. doi: <a href="https://doi.org/10.1016/j.jacc.2025.11.005" target="_blank">10.1016/j.jacc.2025.11.005</a>
+        <br>
+        Konstantinides SV, et al. 2019 ESC Guidelines for acute pulmonary embolism. <em>Eur Heart J.</em> 2020;41:543–603. doi: <a href="https://doi.org/10.1093/eurheartj/ehz405" target="_blank">10.1093/eurheartj/ehz405</a>. <em>Still the current ESC PE guideline; no full ESC replacement has been published as of December 2026.</em>
+        <br><br>
+        <strong>Pericardial disease and tamponade:</strong><br>
+        Schulz-Menger J, et al. 2025 ESC Guidelines for the management of myocarditis and pericarditis. <em>Eur Heart J.</em> 2025;46(40):3952–4041. doi: <a href="https://doi.org/10.1093/eurheartj/ehaf192" target="_blank">10.1093/eurheartj/ehaf192</a>. <em>This updates and replaces the 2015 ESC pericardial diseases guidelines.</em>
+        <br><br>
+        <strong>Anaphylaxis:</strong><br>
+        Golden DBK, et al. Anaphylaxis: A 2023 practice parameter update. <em>Ann Allergy Asthma Immunol.</em> 2024;132(2):124–176. doi: <a href="https://doi.org/10.1016/j.anai.2023.09.015" target="_blank">10.1016/j.anai.2023.09.015</a>. <em>Current Joint Task Force practice parameter; updates the 2020 parameter (Shaker MS, et al. <em>J Allergy Clin Immunol.</em> 2020;145:1082–1123).</em>
+        <br>
+        Cardona V, et al. World Allergy Organization Anaphylaxis Guidance 2020. <em>World Allergy Organ J.</em> 2020;13:100472. doi: <a href="https://doi.org/10.1016/j.waojou.2020.100472" target="_blank">10.1016/j.waojou.2020.100472</a>. <em>Still the current WAO guidance.</em>
+        <br><br>
+        <strong>Trauma and hemorrhage:</strong><br>
+        Rossaint R, et al. The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition. <em>Crit Care.</em> 2023;27:80. doi: <a href="https://doi.org/10.1186/s13054-023-04327-7" target="_blank">10.1186/s13054-023-04327-7</a>. <em>Still the current edition; no seventh edition has been published.</em>
+        <br><br>
+        <strong>Neurogenic shock / spinal cord injury:</strong><br>
+        AO Spine/Praxis guideline: Recommendations on Hemodynamic Management of acute spinal cord injury. <em>Global Spine J.</em> 2024;14(3 Suppl):187S–211S. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10964888/" target="_blank">PMC10964888</a>
+        <br>
+        Ryken TC, et al. (AANS/CNS) The Acute Cardiopulmonary Management of Patients With Cervical Spinal Cord Injuries. <em>Neurosurgery.</em> 2013;72(Suppl 2):84–92. doi: <a href="https://doi.org/10.1227/NEU.0b013e318276ee16" target="_blank">10.1227/NEU.0b013e318276ee16</a>. <em>The 2024 AO Spine/Praxis guideline is the more current hemodynamic-target document.</em>
+        <br><br>
+        <strong>Hemodynamic monitoring and formulas:</strong><br>
+        Monnet X, et al. ESICM guidelines on circulatory shock and hemodynamic monitoring 2025. <em>Intensive Care Med.</em> 2025;51(11):1971–2012. doi: <a href="https://doi.org/10.1007/s00134-025-08137-z" target="_blank">10.1007/s00134-025-08137-z</a>. <em>This updates and replaces the 2014 ESICM consensus (Cecconi M, et al. <em>Intensive Care Med.</em> 2014;40:1795–1815).</em>
+        <br>
+        Fincke R, et al. Cardiac power is the strongest hemodynamic correlate of mortality in cardiogenic shock (SHOCK trial registry). <em>J Am Coll Cardiol.</em> 2004;44:340–348. doi: <a href="https://doi.org/10.1016/j.jacc.2004.03.060" target="_blank">10.1016/j.jacc.2004.03.060</a>
+        <br>
+        Mosteller RD. Simplified calculation of body-surface area. <em>N Engl J Med.</em> 1987;317:1098. doi: <a href="https://doi.org/10.1056/NEJM198710223171717" target="_blank">10.1056/NEJM198710223171717</a>
+        <br>
+        Kotani Y, et al. An updated “norepinephrine equivalent” score in intensive care as a marker of shock severity. <em>Crit Care.</em> 2023;27:29. doi: <a href="https://doi.org/10.1186/s13054-023-04322-y" target="_blank">10.1186/s13054-023-04322-y</a>
+        <br><br>
+        <strong>Landmark trials:</strong><br>
+        SOAP II — De Backer D, et al. Comparison of Dopamine and Norepinephrine in the Treatment of Shock. <em>N Engl J Med.</em> 2010;362:779–789. doi: <a href="https://doi.org/10.1056/NEJMoa0907118" target="_blank">10.1056/NEJMoa0907118</a><br>
+        CAPITAL DOREMI — Mathew R, et al. Milrinone as Compared with Dobutamine in the Treatment of Cardiogenic Shock. <em>N Engl J Med.</em> 2021;385:516–525. doi: <a href="https://doi.org/10.1056/NEJMoa2026845" target="_blank">10.1056/NEJMoa2026845</a><br>
+        OPTIMA-CC — Levy B, et al. Epinephrine Versus Norepinephrine for Cardiogenic Shock After Acute MI. <em>J Am Coll Cardiol.</em> 2018;72:173–182. doi: <a href="https://doi.org/10.1016/j.jacc.2018.04.051" target="_blank">10.1016/j.jacc.2018.04.051</a><br>
+        VASST — Russell JA, et al. Vasopressin versus Norepinephrine Infusion in Patients with Septic Shock. <em>N Engl J Med.</em> 2008;358:877–887. doi: <a href="https://doi.org/10.1056/NEJMoa067373" target="_blank">10.1056/NEJMoa067373</a><br>
+        ATHOS-3 — Khanna A, et al. Angiotensin II for the Treatment of Vasodilatory Shock. <em>N Engl J Med.</em> 2017;377:419–430. doi: <a href="https://doi.org/10.1056/NEJMoa1704154" target="_blank">10.1056/NEJMoa1704154</a>
+        <br><br>
+        <strong>Infusion concentrations and labeling:</strong><br>
+        ASHP Standardize 4 Safety — Adult Continuous Infusion Standards (updated September 2026). <a href="https://www.ashp.org/-/media/assets/pharmacy-practice/s4s/docs/Adult-Infusion-Standards.pdf" target="_blank">Adult infusion standards (PDF)</a>
+        <br>
+        GIAPREZA (angiotensin II) prescribing information — <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c265d69a-3efe-4107-9a9e-e6fd3d531c48" target="_blank">DailyMed</a>
+        <br>
+        Phenylephrine HCl injection prescribing information — <a href="https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f2dce7f1-6538-4747-9792-665eee45c0a9" target="_blank">DailyMed</a>
+        <br>
+        Milrinone lactate prescribing information — <a href="https://labeling.pfizer.com/ShowLabeling.aspx?format=PDF&amp;id=7388" target="_blank">Pfizer label (PDF)</a>
+        <br>
+        Dopamine HCl in dextrose prescribing information — <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/018826s051lbl.pdf" target="_blank">FDA label (PDF)</a>
+        <br>
+        Vasoactive therapy in shock. <em>BJA Education</em> 2021. <a href="https://www.bjaed.org/article/S2058-5349(21)00031-7/fulltext" target="_blank">bjaed.org</a>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════ EPIC DOCUMENTATION PAGE ══════════════════════ -->
+<div class="page" id="page-epic">
+  <div class="epic-layout" style="max-width:800px;margin:0 auto;padding:1.5rem 1.5rem 3rem">
+
+    <div class="page-hero">
+      <h2>Epic Documentation</h2>
+      <p>Implementation roadmap and ready-to-use build artifacts for deploying the PREVENT calculator within an organization's Epic environment.</p>
+    </div>
 
     <div class="status-bar">
       <div class="status-chip chip-done">
@@ -1312,7 +1400,7 @@ Contraindicated: known CVD, LVEF&lt;40%, CAC≥300, ESKD, life expectancy &lt;1y
 
 Pathways: Primary · Secondary · FH · Severe (LDL-C ≥190)
 Outputs: Statin intensity · LDL-C target · Ezetimibe/PCSK9i escalation
-Source: 2026 ACC/AHA Dyslipidemia Guideline, March 13 2026</code>
+Reference: 2026 ACC/AHA Dyslipidemia Guideline, March 13 2026</code>
         </div>
       </div>
     </div>
@@ -1433,7 +1521,7 @@ Patient: @NAME@  |  Age: @AGE@  |  Sex: @SEX@  |  Date: @TODAYLONG@
 6. ***[Additional items]***
 
 Tool: PREVENT calculator + Statin Chooser (offline, no PHI transmitted)
-Sources: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslipidemia Guideline doi:10.1016/j.jacc.2025.11.016</code>
+References: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslipidemia Guideline doi:10.1016/j.jacc.2025.11.016</code>
       </div>
     </div>
 
@@ -1561,7 +1649,7 @@ Safety flags: ***None / Statin intolerance / Pregnancy — LLT deferred / Active
 6. ***[Additional plan items]***
 
 Assessed using the PREVENT calculator and Statin Chooser (offline, no PHI transmitted).
-Sources: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslipidemia Guideline, JACC/Circulation doi:10.1016/j.jacc.2025.11.016</code>
+References: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslipidemia Guideline, JACC/Circulation doi:10.1016/j.jacc.2025.11.016</code>
       </div>
 
       <div class="info-box" style="margin-top:.85rem">
@@ -1756,7 +1844,7 @@ Sources: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslipide
     <p>Nothing entered here is stored or transmitted; data clears when the page closes. The ACS NSQIP Surgical Risk Calculator belongs to the American College of Surgeons and opens in its original form; it is not reproduced or automated here.</p>
 
     <details class="wf" style="margin-top:1.2rem">
-      <summary>References <small>17 sources</small></summary>
+      <summary>References <small>17 references</small></summary>
       <div class="wf-body">
     <h3 class="sub-h">Risk estimation</h3>
     <ol>
@@ -3060,7 +3148,7 @@ function buildNote(r,a,m){
   if(chk('giEndo')&&$('asa81').value)src.push('ACG–CAG 2022 periendoscopic guideline');
   if($('sglt2').value)src.push('FDA SGLT2 inhibitor labeling');
   if($('glp1').value)src.push('2024 multisociety GLP-1 RA guidance');
-  L.push('','Sources: '+src.join('; ')+'.');
+  L.push('','References: '+src.join('; ')+'.');
   L.push('This assessment supports, and does not replace, clinical judgment.');
   return L.join('\n');
 }
@@ -3232,7 +3320,7 @@ update();
     </div>
 
     <div style="margin-top:1rem;font-size:11px;color:var(--text3);border-top:1px solid var(--gray200);padding-top:.75rem;max-width:900px">
-      <strong>Source:</strong> 2026 ACC/AHA/AACVPR/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Dyslipidemia. <em>JACC</em> / <em>Circulation</em>, March 13, 2026. doi: 10.1016/j.jacc.2025.11.016 &nbsp;·&nbsp; Clinical decision support only — does not replace clinical judgment. All calculations offline.
+      <strong>Reference:</strong> 2026 ACC/AHA/AACVPR/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Dyslipidemia. <em>JACC</em> / <em>Circulation</em>, March 13, 2026. doi: 10.1016/j.jacc.2025.11.016 &nbsp;·&nbsp; Clinical decision support only — does not replace clinical judgment. All calculations offline.
     </div>
   </div>
 </div>
@@ -3678,7 +3766,7 @@ window.HUB=(()=>{
       ${rows?`<table class="sc-table"><thead><tr><th>Score</th><th class="num">Result</th><th>Interpretation</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="sc-note">No checked tiles have results yet.</p>'}
       ${miss.length?`<p class="sc-note">Not calculated: ${miss.map(k=>`${CALCS.find(c=>c.key===k).name} (needs ${ev[k].needs.map(n=>lc(n.label)).join(', ')})`).join('; ')}.</p>`:''}
       ${periop?`<h2>Perioperative assessment</h2><p>${esc(periop.title)}. ${esc(periop.text)}</p>`:''}
-      <div class="sc-foot"><b>Sources</b><span>${src.join(' · ')}</span><span>Clinical decision support only; supports, and does not replace, clinical judgment.</span><div class="sc-brand"><span class="sc-k">K</span><span>Kat's Clinical Tools</span></div></div>`;
+      <div class="sc-foot"><b>References</b><span>${src.join(' · ')}</span><span>Clinical decision support only; supports, and does not replace, clinical judgment.</span><div class="sc-brand"><span class="sc-k">K</span><span>Kat's Clinical Tools</span></div></div>`;
   }
   let lastFocus=null;
   function openCheck(){

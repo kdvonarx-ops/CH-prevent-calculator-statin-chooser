@@ -76,10 +76,11 @@ h2.pg{font-size:17px;color:var(--remedy);margin-bottom:.25rem}
 .row{padding:.5rem 0 .55rem;border-bottom:1px solid var(--gray100)}
 .row:last-child{border-bottom:none}
 .row.hidden{display:none}
-.row-top{display:flex;align-items:center;gap:8px}
-.row-top label{font-size:12px;font-weight:600;color:var(--text2);flex:1;min-width:0}
+.row-top{display:flex;align-items:flex-start;gap:8px}
+.row-id{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.row-top label{font-size:12px;font-weight:600;color:var(--text2);flex:0 1 auto;white-space:nowrap;line-height:1.3}
 .row-top label span.u{font-weight:500;color:var(--text3)}
-.numwrap{display:flex;align-items:center;gap:4px}
+.numwrap{display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .num{width:74px;padding:6px 8px;border:1.5px solid var(--gray200);border-radius:var(--r);background:var(--gray50);color:var(--text);font-size:15px;font-weight:600;text-align:right;font-family:inherit;outline:none;-moz-appearance:textfield}
 .num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .num:focus{border-color:var(--harmony);box-shadow:0 0 0 3px rgba(95,205,188,.18)}
@@ -94,7 +95,7 @@ h2.pg{font-size:17px;color:var(--remedy);margin-bottom:.25rem}
 .chip.high{background:var(--high-bg);color:var(--high-text);border-color:var(--high-border)}
 .chip.none{background:var(--gray100);color:var(--text3);border-color:var(--gray200)}
 .chip.info{background:var(--info-bg);color:var(--info-text);border-color:var(--info-border)}
-.row-chip{min-width:62px;text-align:center}
+.row-chip{text-align:center;flex:0 1 auto;max-width:100%;white-space:nowrap}
 .hintline{font-size:10.5px;color:var(--text3);margin-top:2px;display:flex;justify-content:space-between;gap:6px}
 .row.off .num{background:#fff}
 .row.off input[type=range]{opacity:.45}
@@ -225,15 +226,18 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
 .lbl-sub{font-weight:500;text-transform:none;letter-spacing:0;color:var(--text3)}
 #page-assess{max-width:1600px}
 .bedside{display:grid;gap:.75rem;align-items:start;
-  grid-template-columns:280px minmax(0,1.2fr) minmax(360px,.95fr);
+  grid-template-columns:320px minmax(0,1.2fr) minmax(340px,.95fr);
   grid-template-areas:"inputs presets presets" "inputs monitor heart" "inputs shock drips" "inputs results results"}
 .bedside>.card{margin-bottom:0}
 .bedside>*{scroll-margin-top:72px}
 @media(max-width:860px){.bedside>*{scroll-margin-top:150px}}
 .b-presets{grid-area:presets}.b-monitor{grid-area:monitor}.b-heart{grid-area:heart}.b-inputs{grid-area:inputs}
 .b-shock{grid-area:shock}.b-drips{grid-area:drips}.b-results{grid-area:results}
-.b-inputs{position:sticky;top:calc(var(--nav-h) + 10px);max-height:calc(100vh - var(--nav-h) - 20px);overflow-y:auto;overscroll-behavior:contain;border-radius:var(--rl);scrollbar-width:thin}
-.b-inputs .card{margin-bottom:.6rem}
+.b-inputs{position:sticky;top:calc(var(--nav-h) + 10px);max-height:calc(100vh - var(--nav-h) - 20px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:var(--rl);scrollbar-width:thin}
+.b-inputs .card{margin-bottom:.6rem;padding:.95rem .9rem}
+@media(min-width:1600px){
+  .bedside{grid-template-columns:340px minmax(0,1.2fr) minmax(350px,.95fr)}
+}
 .b-results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem}
 .b-results .card{margin-bottom:0}
 .b-presets .presets{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -398,7 +402,7 @@ details.fold .fold-body>:last-child{margin-bottom:0}
     </a>
     <div class="nav-links">
       <button class="nav-link active" data-page="assess" onclick="showPage('assess')">Bedside</button>
-      <button class="nav-link" data-page="sources" onclick="showPage('sources')">Sources</button>
+      <button class="nav-link" data-page="sources" onclick="showPage('sources')">References</button>
     </div>
   </div>
 </nav>
@@ -495,17 +499,17 @@ details.fold .fold-body>:last-child{margin-bottom:0}
     </div>
     <div id="suggest"></div>
     <details class="fold" id="scaiFold">
-      <summary>SCAI cardiogenic shock stages</summary>
+      <summary>SCAI cardiogenic shock stages (2026 update)</summary>
       <div class="fold-body">
         <div class="tscroll"><table class="t">
-          <tr><th>Stage</th><th>Description</th><th>Typical features</th></tr>
-          <tr><td><b>A</b> At risk</td><td>Not in shock; risk factors (large MI, HF)</td><td>Normotensive, normal perfusion</td></tr>
-          <tr><td><b>B</b> Beginning</td><td>Hypotension or tachycardia <i>without</i> hypoperfusion</td><td>SBP &lt;90 or MAP &lt;60 (or &gt;30 mmHg drop), HR ↑, normal lactate</td></tr>
-          <tr><td><b>C</b> Classic</td><td>Hypoperfusion requiring intervention beyond volume (pressor/inotrope/MCS)</td><td>Lactate ≥2, cool/wet, CI usually &lt;2.2, ↓UOP</td></tr>
-          <tr><td><b>D</b> Deteriorating</td><td>Failing to respond to initial support; escalation needed</td><td>Worsening lactate/perfusion, ≥1 added agent or device</td></tr>
-          <tr><td><b>E</b> Extremis</td><td>Circulatory collapse, refractory arrest, multiple agents + MCS</td><td>Cardiac arrest or CPR, pH ↓, lactate ≥8–10</td></tr>
+          <tr><th>Stage</th><th>Description</th><th>Typical features (illustrative)</th></tr>
+          <tr><td><b>A</b> At risk</td><td>Not in shock, but at risk of progression (e.g. large MI, acute-on-chronic HF)</td><td>Normotensive, normal perfusion</td></tr>
+          <tr><td><b>B</b> Beginning</td><td>Hemodynamic instability (hypotension or tachycardia) <i>without</i> hypoperfusion</td><td>SBP &lt;90 or MAP &lt;60 (or &gt;30 mmHg drop), HR ↑, normal lactate</td></tr>
+          <tr><td><b>C</b> Classic</td><td>Hypoperfusion — <b>including normotensive hypoperfusion</b>; look beyond blood pressure</td><td>BP may be preserved; lactate ≥2, cool/wet, CI usually &lt;2.2, ↓UOP</td></tr>
+          <tr><td><b>D</b> Deteriorating</td><td>Worsening, or failure to improve, despite initial support</td><td>Rising lactate / worsening perfusion or hemodynamics on treatment</td></tr>
+          <tr><td><b>E</b> Extremis</td><td>Actual or impending circulatory collapse</td><td>Cardiac arrest or CPR, severe acidosis, lactate ≥8–10 (arrest modifier applies)</td></tr>
         </table></div>
-        <div class="sub" style="margin:.5rem 0 0">Staging is a clinical judgment (SCAI 2019, updated 2022) — Drip Magic does not auto-stage.</div>
+        <div class="sub" style="margin:.5rem 0 0">Per the 2026 SCAI SHOCK update: the stage reflects the patient’s <b>current clinical state</b> — not the drugs or devices being used. Combine exam, labs, imaging and hemodynamics, <b>restage serially</b>, and document stage plus trajectory. Apply it to the shock phenotype (AMI, HF/valvular, RV-predominant, mixed, post-cardiotomy, pediatric). Staging is a clinical judgment — Drip Magic does not auto-stage. Use the full SCAI document and bedside checklist for criteria.</div>
       </div>
     </details>
   </div>
@@ -551,9 +555,9 @@ details.fold .fold-body>:last-child{margin-bottom:0}
  </div>
 </div>
 
-<!-- ═════════ SOURCES ═════════ -->
+<!-- ═════════ REFERENCES ═════════ -->
 <div class="page" id="page-sources">
-  <h2 class="pg">Sources, formulas &amp; limits</h2>
+  <h2 class="pg">References, formulas &amp; limits</h2>
   <p class="pgsub">Everything here is a prototype for clinician review. Please spot-check against the cited documents.</p>
   <div class="card"><div class="section-label">Formulas used</div><div class="tscroll"><table class="t">
     <tr><th>Value</th><th>Formula</th><th>Reference range used</th></tr>
@@ -584,7 +588,7 @@ details.fold .fold-body>:last-child{margin-bottom:0}
 
 <div class="footer">
   <div class="disc"><b>Disclaimer:</b> Drip Magic is a prototype clinical decision-support aid for licensed clinicians. It does not diagnose, prescribe or replace clinical judgment, institutional protocols, pharmacist verification or manufacturer labeling. No patient data is stored, logged or transmitted; refreshing the page clears all entries.</div>
-  Drip Magic prototype · built to slot into Kat's Clinical Tools · <a href="#" onclick="showPage('sources');return false">Sources, formulas &amp; limits</a>.
+  Drip Magic prototype · built to slot into Kat's Clinical Tools · <a href="#" onclick="showPage('sources');return false">References, formulas &amp; limits</a>.
 </div>
 <script>
 (function(){
@@ -618,8 +622,8 @@ const FM={};F.forEach(f=>FM[f.id]=f);
 function buildRows(){
   F.forEach(f=>{
     const el=document.createElement('div');el.className='row';el.id='row-'+f.id;
-    el.innerHTML=`<div class="row-top"><label for="n-${f.id}">${f.label} <span class="u">${f.unit}</span></label>
-      <span class="chip none row-chip" id="fl-${f.id}"></span>
+    el.innerHTML=`<div class="row-top"><div class="row-id"><label for="n-${f.id}">${f.label} <span class="u">${f.unit}</span></label>
+      <span class="chip none row-chip" id="fl-${f.id}"></span></div>
       <div class="numwrap"><input class="num" id="n-${f.id}" type="number" inputmode="decimal" step="any" placeholder="—" aria-label="${f.label} (${f.unit})"><button class="clr ${f.opt?'':'invisible'}" id="x-${f.id}" aria-label="Clear ${f.label}" title="Mark as not measured">✕</button></div></div>
       <input type="range" id="r-${f.id}" min="${f.min}" max="${f.max}" step="${f.step}" aria-label="${f.label} slider">
       <div class="hintline"><span>${f.min}</span><span id="h-${f.id}"></span><span>${f.max}</span></div>`;
@@ -830,12 +834,12 @@ function hints(c,I){
   const H=[];const h=(cls,t)=>H.push({cls,t});
   if(c.map==null)return H;
   const hasCO=c.co!=null;
-  if(c.map<65)h('high',`<b>MAP ${fmt(c.map,0)} mmHg is below the 65 goal.</b> Surviving Sepsis 2021 targets MAP ≥65 for septic shock; the same floor is used for most shock states (permissive hypotension in uncontrolled trauma hemorrhage and higher spinal-cord-injury targets are the exceptions).`);
+  if(c.map<65)h('high',`<b>MAP ${fmt(c.map,0)} mmHg is below the 65 goal.</b> Surviving Sepsis 2026 recommends an initial MAP target of 65 for septic shock (60–65 is suggested for adults ≥65 years); the same floor is used for most shock states (permissive hypotension in uncontrolled trauma hemorrhage and higher spinal-cord-injury targets are the exceptions).`);
   else if(c.map>=65&&I.hypoP)h('bline',`MAP is at goal but perfusion markers are abnormal (lactate ${c.lact!=null?fmt(c.lact,1):'—'}, UOP ${c.uoKg!=null?fmt(c.uoKg,2)+' mL/kg/hr':'—'}). Pressure alone is not perfusion — look at flow (CI/CPO), volume status and microcirculation.`);
   if(hasCO){
     if(c.ci<2.2&&c.map>=65&&(I.hypoP))h('int',`<b>Low flow with preserved pressure</b> (CI ${fmt(c.ci,1)}, MAP ${fmt(c.map,0)}): raising MAP with more vasoconstrictor may not help. Consider an inotrope (dobutamine/milrinone) or mechanical support evaluation, especially if SVR is high.`);
     if(c.ci<2.2&&c.map<65&&c.svr!=null&&c.svr>=800)h('int',`<b>Low output and hypotension:</b> restore perfusion pressure first (norepinephrine), then add inotrope for persistent low CI/hypoperfusion. Avoid escalating afterload far beyond what is needed.`);
-    if(c.ci<2.2&&c.svr!=null&&c.svr<800)h('int',`<b>Low CI with low SVR</b> — needs vasoconstriction <i>and</i> inotropy. In septic shock with cardiac dysfunction and persistent hypoperfusion, SSC 2021 suggests adding dobutamine to norepinephrine or using epinephrine alone.`);
+    if(c.ci<2.2&&c.svr!=null&&c.svr<800)h('int',`<b>Low CI with low SVR</b> — needs vasoconstriction <i>and</i> inotropy. In septic shock with cardiac dysfunction and persistent hypoperfusion, SSC 2026 suggests adding dobutamine to norepinephrine or using epinephrine alone (inotropes in addition to — not instead of — vasopressors).`);
     if(c.svr!=null&&c.svr<800&&c.ci>=2.5)h('info',`<b>Vasodilated, hyperdynamic profile</b> (SVR ${fmt(c.svr,0)}, CI ${fmt(c.ci,1)}): vasopressor-responsive. If norepinephrine reaches ~0.25–0.5 mcg/kg/min, add vasopressin rather than escalating further (SSC 2021).`);
     if(c.svr!=null&&c.svr>1800)h('int',`<b>Very high SVR (${fmt(c.svr,0)}).</b> High afterload can depress stroke volume — if on vasopressors, use the lowest dose that holds MAP; in cardiogenic shock consider inodilator/MCS discussion rather than more pressor.`);
     if(c.cpo!=null&&c.cpo<=0.53)h('high',`<b>Cardiac power output ${fmt(c.cpo,2)} W (≤0.53).</b> In SHOCK-trial data this was the strongest hemodynamic predictor of in-hospital mortality — escalate evaluation (shock team, MCS).`);
@@ -850,7 +854,7 @@ function hints(c,I){
   if(c.hr>=130)h('int',`<b>HR ${c.hr}:</b> tachyarrhythmia risk is higher with epinephrine, dopamine and dobutamine; norepinephrine ± vasopressin are less chronotropic. Look for a treatable driver (hypovolemia, fever, pain, AF with RVR).`);
   if(c.hr<50)h('int',`<b>Bradycardia (HR ${c.hr}):</b> atropine/pacing as indicated; norepinephrine, epinephrine or dopamine add chronotropy. Pure α agents (phenylephrine) or vasopressin can reflexly slow the heart further.`);
   if(c.spo2!=null&&c.spo2<92)h('int',`SpO₂ ${c.spo2}%: correct hypoxemia/hypercapnia — hypoxic pulmonary vasoconstriction raises RV afterload, and oxygen delivery is part of perfusion.`);
-  if(c.lact!=null&&c.lact>=4)h('high',`Lactate ${fmt(c.lact,1)} mmol/L is markedly elevated. Repeat q2–4 h; SSC 2021 suggests guiding resuscitation to lactate decrease, alongside capillary refill time.`);
+  if(c.lact!=null&&c.lact>=4)h('high',`Lactate ${fmt(c.lact,1)} mmol/L is markedly elevated. Repeat q2–4 h; SSC 2026 suggests serial lactate to guide resuscitation (individualize fluids after the initial bolus rather than chasing normalization), alongside capillary refill time.`);
   if(c.uoKg!=null&&c.uoKg<0.5)h('bline',`Urine output ${fmt(c.uoKg,2)} mL/kg/hr (<0.5): possible renal hypoperfusion — also check bladder catheter, nephrotoxins, and pre-/post-renal causes.`);
   if(c.temp!=null&&c.temp>38.3)h('info',`Fever ${fmt(c.temp,1)} °C supports an infectious/inflammatory driver — cultures, source control, antimicrobials within the first hour of septic shock.`);
   if(c.temp!=null&&c.temp<35.5)h('info',`Temperature ${fmt(c.temp,1)} °C: hypothermia worsens coagulopathy (hemorrhage) and may reflect sepsis or loss of sympathetic tone (neurogenic).`);
@@ -859,35 +863,37 @@ function hints(c,I){
   return H;
 }
 
-/* ═══════════ SOURCES ═══════════ */
+/* ═══════════ REFERENCES ═══════════ */
 const SRC={
- ssc:['Evans L, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021. Intensive Care Med 2021;47:1181–1247.','https://doi.org/10.1007/s00134-021-06506-y'],
- aha17:['van Diepen S, et al. Contemporary Management of Cardiogenic Shock: AHA Scientific Statement. Circulation 2017;136:e232–e268.','https://doi.org/10.1161/CIR.0000000000000525'],
+ ssc:['Prescott HC, Antonelli M, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026. Intensive Care Med 2026;52(5):863–936. <em>Updates and replaces the 2021 SSC guidelines.</em>','https://doi.org/10.1007/s00134-026-08361-1'],
  acc25:['2025 Concise Clinical Guidance: ACC Expert Consensus Statement on the Evaluation and Management of Cardiogenic Shock. J Am Coll Cardiol 2025;85:1618–1641.','https://doi.org/10.1016/j.jacc.2025.02.018'],
+ aha17:['van Diepen S, et al. Contemporary Management of Cardiogenic Shock: AHA Scientific Statement. Circulation 2017;136:e232–e268.','https://doi.org/10.1161/CIR.0000000000000525'],
  scai19:['Baran DA, et al. SCAI clinical expert consensus statement on the classification of cardiogenic shock. Catheter Cardiovasc Interv 2019;94:29–37.','https://doi.org/10.1002/ccd.28329'],
- scai22:['Naidu SS, et al. SCAI SHOCK Stage Classification Expert Consensus Update. J Am Coll Cardiol 2022;79:933–946.','https://doi.org/10.1016/j.jacc.2022.01.018'],
+ scai26:['Baran DA, Naidu SS, et al. 2026 SCAI SHOCK Classification Expert Consensus Update: Refined Staging and Incorporation of Clinical Phenotypes and Patient Populations. J Soc Cardiovasc Angiogr Interv 2026. <em>Updates and supersedes the 2022 SCAI SHOCK stage update (Naidu SS, et al. J Am Coll Cardiol 2022;79:933–946).</em>','https://doi.org/10.1016/j.jscai.2026.105736'],
+ rv:['Konstam MA, et al. Evaluation and Management of Right-Sided Heart Failure: AHA Scientific Statement. Circulation 2018;137:e578–e622.','https://doi.org/10.1161/CIR.0000000000000560'],
+ hfsa26:['Kanwar MK, et al. Right Heart Failure: An HFSA Scientific Statement. J Card Fail 2026. <em>Newer society statement on right heart failure; Drip Magic's RV-failure vasoactive guidance continues to follow the 2018 AHA statement.</em>','https://doi.org/10.1016/j.cardfail.2026.04.026'],
+ pe26:['Creager MA, et al. 2026 AHA/ACC/ACCP/ACEP/CHEST/SCAI/SHM/SIR/SVM/SVN Guideline for the Evaluation and Management of Acute Pulmonary Embolism in Adults. Circulation 2026;153:e977–e1051 (also J Am Coll Cardiol 2026;87(13):1626–1710, doi:10.1016/j.jacc.2025.11.005).','https://doi.org/10.1161/CIR.0000000000001415'],
+ pe:['Konstantinides SV, et al. 2019 ESC Guidelines for acute pulmonary embolism. Eur Heart J 2020;41:543–603. <em>Still the current ESC PE guideline; no full ESC replacement as of December 2026.</em>','https://doi.org/10.1093/eurheartj/ehz405'],
+ peric25:['Schulz-Menger J, et al. 2025 ESC Guidelines for the management of myocarditis and pericarditis. Eur Heart J 2025;46(40):3952–4041. <em>Updates and replaces the 2015 ESC pericardial diseases guidelines.</em>','https://doi.org/10.1093/eurheartj/ehaf192'],
+ anaph23:['Golden DBK, et al. Anaphylaxis: A 2023 practice parameter update. Ann Allergy Asthma Immunol 2024;132(2):124–176. <em>Updates the 2020 practice parameter (Shaker MS, et al. J Allergy Clin Immunol 2020;145:1082–1123).</em>','https://doi.org/10.1016/j.anai.2023.09.015'],
+ wao:['Cardona V, et al. World Allergy Organization Anaphylaxis Guidance 2020. World Allergy Organ J 2020;13:100472. <em>Still the current WAO guidance.</em>','https://doi.org/10.1016/j.waojou.2020.100472'],
+ trauma:['Rossaint R, et al. The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition. Crit Care 2023;27:80. <em>Still the current edition.</em>','https://doi.org/10.1186/s13054-023-04327-7'],
+ sci24:['AO Spine/Praxis guideline: Recommendations on Hemodynamic Management of acute spinal cord injury. Global Spine J 2024;14(3 Suppl):187S–211S.','https://pmc.ncbi.nlm.nih.gov/articles/PMC10964888/'],
+ sci13:['Ryken TC, et al. (AANS/CNS) The Acute Cardiopulmonary Management of Patients With Cervical Spinal Cord Injuries. Neurosurgery 2013;72(Suppl 2):84–92. <em>The 2024 AO Spine/Praxis guideline is the more current hemodynamic-target document.</em>','https://doi.org/10.1227/NEU.0b013e318276ee16'],
+ esicm25:['Monnet X, et al. ESICM guidelines on circulatory shock and hemodynamic monitoring 2025. Intensive Care Med 2025;51(11):1971–2012. <em>Updates and replaces the 2014 ESICM consensus (Cecconi M, et al. Intensive Care Med 2014;40:1795–1815).</em>','https://doi.org/10.1007/s00134-025-08137-z'],
+ fincke:['Fincke R, et al. Cardiac power is the strongest hemodynamic correlate of mortality in cardiogenic shock (SHOCK trial registry). J Am Coll Cardiol 2004;44:340–348.','https://doi.org/10.1016/j.jacc.2004.03.060'],
+ mosteller:['Mosteller RD. Simplified calculation of body-surface area. N Engl J Med 1987;317:1098.','https://doi.org/10.1056/NEJM198710223171717'],
+ kotani:['Kotani Y, et al. An updated “norepinephrine equivalent” score in intensive care as a marker of shock severity. Crit Care 2023;27:29.','https://doi.org/10.1186/s13054-023-04322-y'],
  soap2:['De Backer D, et al. Comparison of Dopamine and Norepinephrine in the Treatment of Shock (SOAP II). N Engl J Med 2010;362:779–789.','https://doi.org/10.1056/NEJMoa0907118'],
  doremi:['Mathew R, et al. Milrinone as Compared with Dobutamine in the Treatment of Cardiogenic Shock (CAPITAL DOREMI). N Engl J Med 2021;385:516–525.','https://doi.org/10.1056/NEJMoa2026845'],
  optima:['Levy B, et al. Epinephrine Versus Norepinephrine for Cardiogenic Shock After Acute MI. J Am Coll Cardiol 2018;72:173–182.','https://doi.org/10.1016/j.jacc.2018.04.051'],
  vasst:['Russell JA, et al. Vasopressin versus Norepinephrine Infusion in Patients with Septic Shock (VASST). N Engl J Med 2008;358:877–887.','https://doi.org/10.1056/NEJMoa067373'],
  athos:['Khanna A, et al. Angiotensin II for the Treatment of Vasodilatory Shock (ATHOS-3). N Engl J Med 2017;377:419–430.','https://doi.org/10.1056/NEJMoa1704154'],
- rv:['Konstam MA, et al. Evaluation and Management of Right-Sided Heart Failure: AHA Scientific Statement. Circulation 2018;137:e578–e622.','https://doi.org/10.1161/CIR.0000000000000560'],
- pe:['Konstantinides SV, et al. 2019 ESC Guidelines for acute pulmonary embolism. Eur Heart J 2020;41:543–603.','https://doi.org/10.1093/eurheartj/ehz405'],
- wao:['Cardona V, et al. World Allergy Organization Anaphylaxis Guidance 2020. World Allergy Organ J 2020;13:100472.','https://doi.org/10.1016/j.waojou.2020.100472'],
- anaph:['Shaker MS, et al. Anaphylaxis—a 2020 practice parameter update, systematic review, and GRADE analysis. J Allergy Clin Immunol 2020;145:1082–1123.','https://doi.org/10.1016/j.jaci.2020.01.017'],
- trauma:['Rossaint R, et al. The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition. Crit Care 2023;27:80.','https://doi.org/10.1186/s13054-023-04327-7'],
- sci24:['AO Spine/Praxis guideline: Recommendations on Hemodynamic Management of acute spinal cord injury. Global Spine J 2024;14(3 Suppl):187S–211S.','https://pmc.ncbi.nlm.nih.gov/articles/PMC10964888/'],
- sci13:['Ryken TC, et al. (AANS/CNS) The Acute Cardiopulmonary Management of Patients With Cervical Spinal Cord Injuries. Neurosurgery 2013;72(Suppl 2):84–92.','https://doi.org/10.1227/NEU.0b013e318276ee16'],
- cecconi:['Cecconi M, et al. Consensus on circulatory shock and hemodynamic monitoring (ESICM). Intensive Care Med 2014;40:1795–1815.','https://doi.org/10.1007/s00134-014-3525-z'],
- fincke:['Fincke R, et al. Cardiac power is the strongest hemodynamic correlate of mortality in cardiogenic shock (SHOCK trial registry). J Am Coll Cardiol 2004;44:340–348.','https://doi.org/10.1016/j.jacc.2004.03.060'],
- mosteller:['Mosteller RD. Simplified calculation of body-surface area. N Engl J Med 1987;317:1098.','https://doi.org/10.1056/NEJM198710223171717'],
- s4s:['ASHP Standardize 4 Safety — Adult Continuous Infusion Standards (concentrations & dosing units).','https://www.ashp.org/pharmacy-practice/standardize-4-safety'],
+ s4s:['ASHP Standardize 4 Safety — Adult Continuous Infusion Standards (updated September 2026; concentrations &amp; dosing units).','https://www.ashp.org/-/media/assets/pharmacy-practice/s4s/docs/Adult-Infusion-Standards.pdf'],
  giapreza:['GIAPREZA (angiotensin II) prescribing information — DailyMed.','https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c265d69a-3efe-4107-9a9e-e6fd3d531c48'],
  phenyl:['Phenylephrine HCl injection prescribing information (vasodilatory shock 0.5–6 mcg/kg/min) — DailyMed.','https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f2dce7f1-6538-4747-9792-665eee45c0a9'],
  mil:['Milrinone lactate prescribing information — Pfizer (0.375–0.75 mcg/kg/min; renal dose table).','https://labeling.pfizer.com/ShowLabeling.aspx?format=PDF&id=7388'],
  dopa:['Dopamine HCl in dextrose prescribing information — FDA label (2–5 start, titrate; max 50 mcg/kg/min).','https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/018826s051lbl.pdf'],
- peric:['Adler Y, et al. 2015 ESC Guidelines for the diagnosis and management of pericardial diseases. Eur Heart J 2015;36:2921–2964.','https://doi.org/10.1093/eurheartj/ehv318'],
- kotani:['Kotani Y, et al. An updated “norepinephrine equivalent” score in intensive care as a marker of shock severity. Crit Care 2023;27:29.','https://doi.org/10.1186/s13054-023-04322-y'],
  bja:['Vasoactive therapy in shock. BJA Education 2021 (usual dose table).','https://www.bjaed.org/article/S2058-5349(21)00031-7/fulltext'],
 };
 function srcLinks(keys){return keys.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener noreferrer">${SRC[k][0].split('.')[0].replace(/^\d{4} /,'')} ↗</a>`).join('')}
@@ -896,17 +902,17 @@ function srcLinks(keys){return keys.map(k=>`<a href="${SRC[k][1]}" target="_blan
 // u: dose unit; amtU: amount unit in bag; lo/hi usual range; crit: strong warning above
 const DRUGS={
  norepi:{n:'Norepinephrine',u:'mcg/kg/min',amtU:'mg',lo:0.01,hi:0.5,crit:1,smax:1.5,sstep:0.01,dec:2,dflt:{a:4,v:250},
-  conc:[[4,250,'4 mg/250 mL (16 mcg/mL) — S4S std'],[8,250,'8 mg/250 mL (32 mcg/mL) — S4S std'],[16,250,'16 mg/250 mL (64 mcg/mL)'],[32,250,'32 mg/250 mL (128 mcg/mL) — S4S high-conc']],
-  note:'Usual 0.01–0.5 mcg/kg/min (refractory shock sometimes higher). Central line preferred; SSC 2021 suggests starting peripherally rather than delaying. At ~0.25–0.5 mcg/kg/min consider adding vasopressin. Titrate to MAP goal.'},
+  conc:[[4,250,'4 mg/250 mL (16 mcg/mL) — S4S std'],[8,250,'8 mg/250 mL (32 mcg/mL) — S4S std'],[16,250,'16 mg/250 mL (64 mcg/mL) — S4S std'],[32,250,'32 mg/250 mL (128 mcg/mL) — not an S4S std (local protocol)']],
+  note:'Usual 0.01–0.5 mcg/kg/min (refractory shock sometimes higher). Central line preferred; SSC 2026 suggests starting peripherally rather than delaying. When doses are escalating (often ~0.25–0.5 mcg/kg/min) add vasopressin, then epinephrine. Titrate to MAP goal (65; 60–65 suggested for adults ≥65 y).'},
  epi:{n:'Epinephrine',u:'mcg/kg/min',amtU:'mg',lo:0.01,hi:0.3,crit:0.5,smax:0.8,sstep:0.01,dec:2,dflt:{a:5,v:250},
   conc:[[5,250,'5 mg/250 mL (20 mcg/mL) — S4S std'],[10,250,'10 mg/250 mL (40 mcg/mL) — S4S std'],[4,250,'4 mg/250 mL (16 mcg/mL)'],[8,250,'8 mg/250 mL (32 mcg/mL)'],[1,250,'1 mg/250 mL (4 mcg/mL)']],
   note:'Usual 0.01–0.3 mcg/kg/min (up to ~0.5 in refractory shock). β-effects predominate <0.1; α-effects increase above. Expect ↑lactate/glucose and tachyarrhythmias. Not the same concentration as norepinephrine in many libraries — double-check the bag.'},
  phenyl:{n:'Phenylephrine',u:'mcg/kg/min',amtU:'mg',lo:0.5,hi:6,crit:10,smax:12,sstep:0.1,dec:1,dflt:{a:20,v:250},
   conc:[[20,250,'20 mg/250 mL (80 mcg/mL) — S4S std'],[100,250,'100 mg/250 mL (400 mcg/mL) — S4S std'],[50,250,'50 mg/250 mL (200 mcg/mL)']],
-  note:'Label: 0.5–6 mcg/kg/min for vasodilatory shock (0.5–1.4 perioperative); no gain above 6. Pure α₁ — can drop cardiac output and cause reflex bradycardia. Not recommended by SSC 2021 except for NE-related tachyarrhythmia, high CO with persistent hypotension, or salvage.'},
+  note:'Label: 0.5–6 mcg/kg/min for vasodilatory shock (0.5–1.4 perioperative); no gain above 6. Pure α₁ — can drop cardiac output and cause reflex bradycardia. Not routinely recommended — reserved for NE-related tachyarrhythmia, high CO with persistent hypotension, or salvage (SSC 2021 position; SSC 2026 does not re-address it).'},
  vaso:{n:'Vasopressin',u:'units/min',amtU:'units',lo:0.01,hi:0.04,crit:0.1,smax:0.12,sstep:0.005,dec:3,dflt:{a:20,v:100},
   conc:[[20,100,'20 units/100 mL (0.2 units/mL) — S4S std'],[40,100,'40 units/100 mL (0.4 units/mL) — S4S std'],[100,100,'100 units/100 mL (1 unit/mL) — S4S std'],[20,250,'20 units/250 mL (0.08 units/mL)']],
-  note:'Fixed-dose, not weight-based: usual 0.01–0.04 units/min (SSC: 0.03 units/min; titrating above ~0.04 is associated with digital/mesenteric ischemia in septic shock; post-cardiotomy protocols sometimes go higher). Start low when adding to NE.'},
+  note:'Fixed-dose, not weight-based: usual 0.01–0.04 units/min (usual fixed dose ≈0.03 units/min per VASST/SSC; titrating above ~0.04 is associated with digital/mesenteric ischemia in septic shock; post-cardiotomy protocols sometimes go higher). Start low when adding to NE.'},
  dopa:{n:'Dopamine',u:'mcg/kg/min',amtU:'mg',lo:2,hi:20,crit:50,smax:30,sstep:0.5,dec:1,dflt:{a:400,v:250},
   conc:[[400,250,'400 mg/250 mL (1600 mcg/mL) — S4S std'],[800,250,'800 mg/250 mL (3200 mcg/mL) — S4S std'],[400,500,'400 mg/500 mL (800 mcg/mL)']],
   note:'Label: start 2–5 mcg/kg/min, titrate (max 50). Dose-dependent receptors (dopaminergic <5, β 5–10, α >10). More arrhythmias than norepinephrine (SOAP II) — avoid in cardiogenic shock; “renal-dose” dopamine is not recommended.'},
@@ -945,7 +951,7 @@ function doseFlag(k,dose){const d=DRUGS[k];
   if(dose<=0)return{cls:'none',t:'Dose is 0 — infusion off.'};
   if(dose<d.lo)return{cls:'info',t:`Below usual starting range (${d.lo} ${d.u}). Fine for initiation/weaning; confirm intent.`};
   if(dose>d.crit)return{cls:'high',t:`⚠️ ${dose} ${d.u} is well above the usual maximum (${d.hi}; warning ≥${d.crit}). Re-check concentration, weight, units and pump programming; consider a second agent / escalation.`+(k==='angII'?' Label maximum is 80 ng/kg/min (first 3 h only).':'')+(k==='vaso'?' Above 0.04 units/min raises ischemia risk in septic shock.':'')};
-  if(dose>d.hi)return{cls:'int',t:`Above usual range (${d.lo}–${d.hi} ${d.u}). `+(k==='norepi'?'Per SSC 2021 add vasopressin (and consider hydrocortisone) rather than escalating alone.':k==='angII'?'Above the 40 ng/kg/min maintenance limit — label allows up to 80 only in the first 3 hours.':k==='vaso'?'Titrating above ~0.04 units/min increases ischemic risk.':k==='phenyl'?'No added BP effect expected above 6 mcg/kg/min.':'Reassess response and consider alternatives.')};
+  if(dose>d.hi)return{cls:'int',t:`Above usual range (${d.lo}–${d.hi} ${d.u}). `+(k==='norepi'?'Per SSC 2026 add vasopressin (then epinephrine if MAP is still inadequate; consider hydrocortisone) rather than escalating alone.':k==='angII'?'Above the 40 ng/kg/min maintenance limit — label allows up to 80 only in the first 3 hours.':k==='vaso'?'Titrating above ~0.04 units/min increases ischemic risk.':k==='phenyl'?'No added BP effect expected above 6 mcg/kg/min.':'Reassess response and consider alternatives.')};
   return{cls:'ok',t:`Within usual range (${d.lo}–${d.hi} ${d.u}).`};
 }
 
@@ -964,21 +970,21 @@ const TYPES=[
 const GUIDE={
  septic:{
   title:'Septic / distributive shock',
-  cause:['Antimicrobials within 1 hour for septic shock; source control as soon as feasible (SSC 2021).','Fluids: SSC suggests ≥30 mL/kg crystalloid in the first 3 h for sepsis-induced hypoperfusion/shock (weak recommendation, low-quality evidence), guided by <b>dynamic measures</b> (PPV/SVV, passive leg raise, cap refill); balanced crystalloids suggested over saline.','Don’t wait for fluids to finish if hypotension is severe — start norepinephrine early (peripheral start acceptable); target MAP 65.'],
+  cause:['Antimicrobials within 1 hour for septic shock; source control as soon as feasible (SSC 2026).','Fluids: SSC 2026 still suggests at least 30 mL/kg IV crystalloid in the first 3 h for sepsis-induced hypoperfusion/shock (conditional, low certainty) — but <b>individualize</b> the volume and reassess often to avoid under- or over-resuscitation. If BMI is &gt;30, the volume may be calculated from <b>adjusted or ideal body weight</b>. Guide with <b>dynamic measures</b> (PPV/SVV, passive leg raise, cap refill); balanced crystalloids over saline; <b>crystalloids alone</b> over adding albumin (albumin may be reasonable after very large crystalloid volumes or in cirrhosis; avoid in TBI).','Don’t wait for fluids to finish if hypotension is severe — start norepinephrine early (peripheral start acceptable); target MAP 65 (60–65 suggested for adults ≥65 years).'],
   agents:[
-   {r:1,n:'Norepinephrine',d:'norepi',t:'First-line (strong recommendation). Target MAP 65 mmHg (strong).'},
-   {r:2,n:'Vasopressin',d:'vaso',t:'Add (≈0.03 units/min, fixed) when NE is ~0.25–0.5 mcg/kg/min, rather than escalating NE alone (weak; VASST).'},
-   {r:2,n:'Epinephrine',d:'epi',t:'Add if MAP inadequate despite NE + vasopressin.'},
-   {r:2,n:'Dobutamine',d:'dobut',t:'If cardiac dysfunction with persistent hypoperfusion despite adequate volume and MAP: add to NE, or use epinephrine alone (weak).'},
-   {r:2,n:'Angiotensin II',d:'angII',t:'Rescue for refractory vasodilatory shock on high-dose pressors (ATHOS-3; not an SSC 2021 recommendation). Central line; VTE prophylaxis.'},
-   {r:2,n:'Hydrocortisone',d:null,t:'200 mg/day (50 mg q6h) if NE ≥0.25 mcg/kg/min for ≥4 h (weak).'},
+   {r:1,n:'Norepinephrine',d:'norepi',t:'First-line (strong recommendation). Initial MAP target 65 mmHg (strong; a range within ~5 mmHg is reasonable); 60–65 mmHg suggested for adults ≥65 y (conditional). With septic cardiac dysfunction, NE <i>or</i> epinephrine may be first-line — prefer NE if tachyarrhythmia / marked sinus tachycardia (SSC 2026).'},
+   {r:2,n:'Vasopressin',d:'vaso',t:'Add (≈0.03 units/min, fixed) when NE doses are escalating (often ~0.25–0.5 mcg/kg/min), rather than escalating NE alone (conditional, moderate certainty; VASST).'},
+   {r:2,n:'Epinephrine',d:'epi',t:'Add if MAP inadequate despite NE + vasopressin (conditional). Also an alternative first-line vasopressor when there is septic cardiac dysfunction — preferred over NE if bradyarrhythmia / marked sinus bradycardia.'},
+   {r:2,n:'Dobutamine',d:'dobut',t:'Cardiac dysfunction with persistent hypoperfusion despite adequate volume and MAP: add dobutamine to NE, or use epinephrine alone (conditional, very low certainty). Give inotropes in addition to — not instead of — vasopressors. Data insufficient to choose dobutamine vs milrinone.'},
+   {r:2,n:'Angiotensin II',d:'angII',t:'Not first-line (SSC 2026 suggests NE first). Rescue for refractory vasodilatory shock on high-dose pressors (ATHOS-3). Central line; VTE prophylaxis.'},
+   {r:2,n:'Hydrocortisone',d:null,t:'IV corticosteroids suggested in septic shock (SSC 2026; conditional, low certainty): hydrocortisone 200 mg/day (e.g. 50 mg q6h); no added benefit above ~260 mg/day. The panel did not fix a start threshold — practice varies (many start once NE ≳0.2–0.3 mcg/kg/min).'},
    {r:3,n:'Phenylephrine',d:'phenyl',t:'Not recommended except NE-related tachyarrhythmia, high CO with persistent low BP, or salvage.'},
    {r:'x',n:'Dopamine',d:'dopa',t:'Suggest NE over dopamine (more arrhythmias; SOAP II).'}],
-  pearls:['Use an arterial line for BP monitoring as soon as practical (SSC 2021 suggests invasive over cuff BP).','Typical hemodynamics: low SVR, normal-high CI, low DBP, warm extremities — but septic cardiomyopathy can produce low CI (see “mixed” pattern).','Reassess lactate and capillary refill to confirm perfusion, not just MAP.','Vasopressors are weaned in reverse order — vasopressin is usually stopped after the catecholamine in many protocols (follow local protocol).'],
-  src:['ssc','vasst','athos','soap2','cecconi']},
+  pearls:['Arterial line: SSC 2026 suggests either invasive or noninvasive BP monitoring, but advises an arterial line when vasopressor doses are intermediate-to-high, escalating or multiple, with frequent blood sampling, or with inconsistent cuff readings. ESICM 2025: arterial catheter in shock that is unresponsive to initial therapy and/or needs a vasopressor infusion; measure CVP if a central line is in place.','Typical hemodynamics: low SVR, normal-high CI, low DBP, warm extremities — but septic cardiomyopathy can produce low CI (see “mixed” pattern).','Reassess lactate and capillary refill to confirm perfusion, not just MAP.','Vasopressors are weaned in reverse order — vasopressin is usually stopped after the catecholamine in many protocols (follow local protocol).','After the acute resuscitation phase (vasopressors no longer escalating, no ongoing volume need), SSC 2026 suggests <b>active fluid removal</b> (diuretics; ultrafiltration if needed) — de-resuscitation.','ESICM 2025: in persistent shock after initial fluids, assess fluid responsiveness before giving more; prefer dynamic over static preload markers; monitor CO/stroke volume if there is no response to initial therapy; echo is first-line to define the shock type.'],
+  src:['ssc','vasst','athos','soap2','esicm25']},
  cardio:{
   title:'Cardiogenic shock (LV pump failure)',
-  cause:['<b>Treat the cause:</b> emergent revascularization for acute MI–related shock; treat arrhythmia; evaluate mechanical complications (VSD, papillary rupture, tamponade) with echo.','Activate the shock team early; evaluate temporary mechanical circulatory support (IABP, Impella, VA-ECMO) if refractory — see AHA 2017 / ACC 2025.','Give fluid only if clearly hypovolemic (low CVP/PAOP); most patients are euvolemic-to-congested.'],
+  cause:['<b>Treat the cause:</b> emergent revascularization for acute MI–related shock; treat arrhythmia; evaluate mechanical complications (VSD, papillary rupture, tamponade) with echo.','Activate the shock team early; evaluate temporary mechanical circulatory support (IABP, Impella, VA-ECMO) if refractory — see AHA 2017 / ACC 2025. Stage (SCAI 2026) and restage as the patient evolves.','Give fluid only if clearly hypovolemic (low CVP/PAOP); most patients are euvolemic-to-congested.'],
   agents:[
    {r:1,n:'Norepinephrine',d:'norepi',t:'Preferred vasopressor for hypotensive cardiogenic shock (AHA 2017; ACC 2025). MAP ≥65.'},
    {r:1,n:'Dobutamine',d:'dobut',t:'Inotrope for low output / hypoperfusion once MAP is supported. Lowest dose, shortest duration; arrhythmogenic; blunted by β-blockers.'},
@@ -988,10 +994,10 @@ const GUIDE={
    {r:'x',n:'Dopamine',d:'dopa',t:'Avoid if possible — higher arrhythmia and mortality in the cardiogenic subgroup of SOAP II.'},
    {r:3,n:'Phenylephrine',d:'phenyl',t:'Avoid as sole agent — raises afterload without inotropy.'}],
   pearls:['<b>Cardiac power output</b> (MAP × CO ÷ 451): ≤0.53 W was the strongest hemodynamic predictor of mortality in SHOCK; ≥0.6 W is preserved.','Targets: MAP ≥65, CI >2.2, falling lactate, adequate urine output, CVP/PAOP not rising. PA-catheter-guided therapy is reasonable in complex or refractory shock.','High SVR with low CI on pressors: too much afterload can strangle the failing LV — consider inodilator or MCS rather than more vasoconstrictor.','Pulmonary edema + hypotension: avoid IV vasodilators until MAP is secured.'],
-  src:['aha17','acc25','scai19','scai22','fincke','soap2','doremi','optima']},
+  src:['aha17','acc25','scai19','scai26','fincke','soap2','doremi','optima']},
  rv:{
   title:'Cardiogenic shock — RV failure',
-  cause:['<b>Treat the cause:</b> reperfusion for RV infarct; PE therapy (anticoagulation, lysis/thrombectomy); treat pulmonary hypertension drivers; restore AV synchrony/sinus rhythm.','Optimize RV loading: <b>avoid hypoxia, hypercapnia, acidosis and excessive PEEP</b>; give small fluid boluses only if CVP is low — avoid when CVP is already high (RV overdistension, septal shift); diurese if overloaded.'],
+  cause:['<b>Treat the cause:</b> reperfusion for RV infarct; PE therapy (anticoagulation; systemic lysis or catheter-based therapy per the PE response team — AHA/ACC 2026); treat pulmonary hypertension drivers; restore AV synchrony/sinus rhythm.','Optimize RV loading: <b>avoid hypoxia, hypercapnia, acidosis and excessive PEEP</b>; give small fluid boluses only if CVP is low — avoid when CVP is already high (RV overdistension, septal shift); diurese if overloaded.'],
   agents:[
    {r:1,n:'Norepinephrine',d:'norepi',t:'Restores RV coronary perfusion pressure (MAP > RV pressure) without much PVR change.'},
    {r:1,n:'Vasopressin',d:'vaso',t:'Raises SVR with little PVR effect at low dose — useful when NE causes tachycardia.'},
@@ -1001,8 +1007,8 @@ const GUIDE={
    {r:2,n:'Epinephrine',d:'epi',t:'Refractory RV failure / peri-arrest.'},
    {r:2,n:'Mechanical support',d:null,t:'RV assist device or VA-ECMO via the shock team.'},
    {r:3,n:'Phenylephrine',d:'phenyl',t:'Raises PVR — avoid.'}],
-  pearls:['Echo: RV dilation, septal flattening/D-sign, TAPSE ↓, IVC plethoric. Hemodynamics: CVP > PAOP, high CVP/PAOP ratio, low PAPi.','Systemic hypotension drops RV perfusion → ischemia → worse RV failure (vicious cycle): protect MAP first.','Low CI with high CVP cannot be separated from tamponade/PE by numbers — image it.'],
-  src:['rv','pe','aha17','acc25']},
+  pearls:['HFSA 2026 suggests a MAP of ~70–75 mmHg to protect RV coronary perfusion — a physiologic suggestion; alternative targets have not been directly compared in RV failure.','Echo: RV dilation, septal flattening/D-sign, TAPSE ↓, IVC plethoric. Hemodynamics: CVP > PAOP, high CVP/PAOP ratio, low PAPi.','Systemic hypotension drops RV perfusion → ischemia → worse RV failure (vicious cycle): protect MAP first.','Low CI with high CVP cannot be separated from tamponade/PE by numbers — image it.'],
+  src:['rv','hfsa26','pe26','aha17','acc25']},
  hypovol:{
   title:'Hypovolemic / hemorrhagic shock',
   cause:['<b>Treat the cause first — volume and hemostasis, not pressors.</b> Control bleeding (pressure, tourniquet, OR/IR, endoscopy); transfuse balanced blood products (whole blood or 1:1:1 where available); TXA within 3 h of trauma; keep calcium normal and the patient warm.','Non-hemorrhagic losses (GI, DKA, burns, sepsis-related third spacing): replace with isotonic balanced crystalloid, guided by dynamic measures.','Trauma without brain injury: permissive hypotension (SBP 80–90 / MAP 50–60) until bleeding is controlled; with severe TBI target MAP ≥80 (European guideline 2023).'],
@@ -1012,19 +1018,19 @@ const GUIDE={
    {r:2,n:'Vasopressin',d:'vaso',t:'Temporizing adjunct; evidence limited.'},
    {r:3,n:'Early high-dose pressors',d:null,t:'Observational data link early/prolonged vasopressor use in uncontrolled hemorrhage with worse outcomes — don’t substitute for blood.'}],
   pearls:['Shock index >0.9 and narrow pulse pressure flag significant blood loss before MAP falls.','The lethal triad — hypothermia, acidosis, coagulopathy — drives deterioration; warm fluids, give calcium, reverse anticoagulants.','Inotropes are not indicated unless there is concurrent cardiac dysfunction.'],
-  src:['trauma','cecconi','ssc']},
+  src:['trauma','esicm25','ssc']},
  obstr:{
   title:'Obstructive shock — massive PE (also tension PTX; tamponade has its own page)',
-  cause:['<b>Relieve the obstruction — pressors only bridge.</b>','<b>Tension pneumothorax:</b> immediate needle/finger decompression → chest tube.','<b>Tamponade:</b> pericardiocentesis or surgical drainage; temporize with a fluid bolus for preload; avoid intubation/positive pressure and bradycardia if possible.','<b>Massive PE (high-risk):</b> unfractionated heparin; systemic thrombolysis unless contraindicated, or catheter-directed/surgical embolectomy via the PE response team; ECMO if refractory. Limit fluid (≤500 mL).'],
+  cause:['<b>Relieve the obstruction — pressors only bridge.</b>','<b>Tension pneumothorax:</b> immediate needle/finger decompression → chest tube.','<b>Tamponade:</b> pericardiocentesis or surgical drainage; temporize with a fluid bolus for preload; avoid intubation/positive pressure and bradycardia if possible.','<b>Massive PE (AHA/ACC 2026 Category E — persistent hypotension/cardiogenic shock, or refractory shock/arrest):</b> anticoagulation plus <b>systemic thrombolysis</b> is reasonable when bleeding risk is acceptable (class 2a). In E1, <b>catheter-directed thrombolysis or mechanical thrombectomy</b> are also reasonable (2a) — decide with the PE response team (class 1 for Categories C–E); VA-ECMO via the shock team if refractory. Incipient failure (Category D, e.g. normotensive hypoperfusion/transient hypotension): vasoactives and escalating therapy may be considered, individualized. ESC 2019 remains a cross-reference (thrombolysis first-line for high-risk PE; catheter/surgical options when lysis is contraindicated or fails).','Preload: if reduced preload is suspected, a cautious volume challenge may be considered (AHA/ACC 2b); avoid large boluses that overdistend the RV. Inhaled pulmonary vasodilators may be considered to lower RV afterload (2b).'],
   agents:[
-   {r:1,n:'Norepinephrine',d:'norepi',t:'Preferred vasopressor in PE with RV failure — restores RV coronary perfusion (ESC 2019).'},
-   {r:1,n:'Dobutamine',d:'dobut',t:'For low CO with RV failure (ESC 2019: NE and/or dobutamine) — may lower MAP; add vasopressor.'},
+   {r:1,n:'Norepinephrine',d:'norepi',t:'Preferred vasopressor in PE with RV failure — restores RV coronary perfusion (AHA/ACC 2026; ESC 2019). At doses ≳15 mcg/min NE may raise PVR — AHA/ACC suggests adding a second vasopressor (e.g. vasopressin) rather than escalating NE further.'},
+   {r:1,n:'Dobutamine',d:'dobut',t:'For persistently low CO with RV failure despite vasopressors (AHA/ACC 2026; ESC 2019: NE and/or dobutamine) — may lower MAP; add vasopressor.'},
    {r:2,n:'Vasopressin',d:'vaso',t:'Alternative when tachycardia limits NE; little PVR effect.'},
    {r:2,n:'Epinephrine',d:'epi',t:'Refractory/peri-arrest.'},
    {r:3,n:'Phenylephrine',d:'phenyl',t:'Raises PVR — use with caution.'},
    {r:3,n:'Large fluid boluses',d:null,t:'Can overdistend the RV in PE (tamponade is the exception: preload-dependent).'}],
   pearls:['Echo/POCUS: RV:LV >1, McConnell, D-sign (PE); pericardial effusion with RA/RV collapse (tamponade); absent lung sliding (PTX).','Tamponade classically: ↓SV, narrow pulse pressure, ↑CVP (equalized pressures), pulsus paradoxus.','Avoid sedation/induction without preparation — loss of sympathetic tone can precipitate arrest.'],
-  src:['pe','rv','cecconi','aha17']},
+  src:['pe26','pe','rv','esicm25','aha17']},
  tamp:{
   title:'Obstructive shock — cardiac tamponade',
   cause:['<b>Drain it:</b> urgent echo-guided pericardiocentesis, or surgical drainage when appropriate (e.g. post-cardiac surgery, hemopericardium, type A dissection).','Temporize with a fluid bolus — the heart is preload-dependent. Avoid diuretics and vasodilators.','Avoid intubation / positive-pressure ventilation and induction if at all possible (venous return falls → arrest); if unavoidable, be ready to drain immediately.'],
@@ -1035,7 +1041,7 @@ const GUIDE={
    {r:3,n:'Dobutamine / milrinone',d:'dobut',t:'Little benefit — the problem is filling, and vasodilation can worsen hypotension.'},
    {r:'x',n:'Diuretics, vasodilators, β-blockers',d:null,t:'Drop preload or the compensatory tachycardia — can precipitate collapse.'}],
   pearls:['Beck’s triad: hypotension, raised JVP/CVP, muffled heart sounds; pulsus paradoxus >10 mmHg.','Echo: effusion with RA systolic / RV diastolic collapse, plethoric IVC, exaggerated respiratory variation in inflow.','Hemodynamics: low SV/CI, narrow pulse pressure, high CVP with equalized diastolic pressures (CVP ≈ PAOP).'],
-  src:['peric','cecconi','aha17']},
+  src:['peric25','esicm25','aha17']},
  anaph:{
   title:'Anaphylactic shock',
   cause:['<b>Epinephrine IM first, immediately — before any infusion, antihistamine or steroid.</b>',
@@ -1048,8 +1054,8 @@ const GUIDE={
    {r:2,n:'Vasopressin',d:'vaso',t:'Refractory hypotension, especially with β-blocker/ACEi use.'},
    {r:2,n:'Glucagon',d:null,t:'Patients on β-blockers with refractory shock: 1–5 mg IV over 5 min, then 5–15 mcg/min infusion; watch for vomiting.'},
    {r:3,n:'Antihistamines / steroids / albuterol',d:null,t:'Adjuncts only — don’t delay epinephrine; steroids do not prevent biphasic reactions reliably.'}],
-  pearls:['Observe after resolution (biphasic reactions can occur hours later); prescribe auto-injectors and refer to allergy.','Hemodynamics mimic septic shock (low SVR, high-normal CI, low CVP from capillary leak) without fever — the history decides.','Consider tryptase within 1–2 h of onset to support the diagnosis.','Severe cases may also have myocardial depression (Kounis, epinephrine-related stress cardiomyopathy) — echo if shock persists.'],
-  src:['wao','anaph','ssc']},
+  pearls:['Observe after resolution (biphasic reactions can occur hours later); prescribe auto-injectors and refer to allergy.','Hemodynamics mimic septic shock (low SVR, high-normal CI, low CVP from capillary leak) without fever — the history decides.','Draw an acute tryptase as early as possible (ideally within 2 h of onset) plus a later baseline to show a significant rise (2023 practice parameter).','Severe cases may also have myocardial depression (Kounis, epinephrine-related stress cardiomyopathy) — echo if shock persists.'],
+  src:['anaph23','wao','ssc']},
  neuro:{
   title:'Neurogenic shock',
   cause:['<b>Exclude hemorrhage first</b> — trauma patients with “neurogenic” hypotension are bleeding until proven otherwise (cord injury can coexist with other injuries).','Spinal motion restriction; volume only for a documented deficit — over-resuscitation causes pulmonary edema in cord injury.','Bradycardia (worst in the first days with cervical/high-thoracic injury): atropine 1 mg IV q3–5 min (max 3 mg, ACLS) or pacing; avoid vagal stimulation (suction, turning).'],
@@ -1060,7 +1066,7 @@ const GUIDE={
    {r:2,n:'Epinephrine',d:'epi',t:'Refractory hypotension + bradycardia.'},
    {r:3,n:'Phenylephrine',d:'phenyl',t:'Pure α — may worsen bradycardia (reflex) in high lesions; use if HR adequate.'}],
   pearls:['<b>MAP targets in acute traumatic SCI:</b> AO Spine/Praxis 2024 suggests MAP ≥75–80 mmHg (lower limit), no active augmentation above ~90–95, for 3–7 days (weak, very low-quality evidence). Older AANS/CNS 2013: MAP 85–90 for up to 7 days.','Neurogenic shock: hypotension + bradycardia + warm, dry skin (loss of sympathetic tone, typically lesions above T6). Hemodynamics: low SVR, low-normal CO, low CVP.','Poikilothermia: low temperature is expected — keep the patient warm.','Central line + arterial line when vasopressors are needed.'],
-  src:['sci24','sci13','aha17','cecconi']},
+  src:['sci24','sci13','aha17','esicm25']},
 };
 const ROLE={1:['b1','First-line'],2:['b2','Second-line / adjunct'],3:['b3','Caution'],x:['bx','Avoid']};
 
@@ -1101,7 +1107,7 @@ function renderSuggest(c,I){
     +(cau.length?foldBlock('caution','Caution',cau.map(a=>agentHTML(a,'drip')).join(''),open('caution')):'')
     +(avoid.length?foldBlock('avoid','Avoid',avoid.map(a=>agentHTML(a,'drip')).join(''),open('avoid')):'')
     +foldBlock('pearls','Key pearls',`<ul class="pearl-mini">${g.pearls.map(x=>`<li>${x}</li>`).join('')}</ul>`,open('pearls'))
-    +foldBlock('src','Sources for this type',`<div class="srcs" style="margin:0;padding:0;border:none">${srcLinks(g.src)}</div>`,open('src'));
+    +foldBlock('src','References for this type',`<div class="srcs" style="margin:0;padding:0;border:none">${srcLinks(g.src)}</div>`,open('src'));
   if(kept)applyFold(el,kept);
 }
 function renderTiles(c){
@@ -1332,8 +1338,8 @@ function dripTotals(){
   const C=[];const has=k=>DRIPS.find(d=>d.k===k&&isNum(d.dose)&&d.dose>0);
   const t=effType(lastI),c=lastC||calc();
   const ne=has('norepi');
-  if(ne&&ne.dose>=0.25&&!has('vaso')&&(t==='septic'||t==='anaph'||t===null))C.push(['int','Norepinephrine ≥0.25 mcg/kg/min without vasopressin — SSC 2021 suggests adding vasopressin (~0.03 units/min) rather than escalating NE further.']);
-  if(ne&&ne.dose>=0.25&&t==='septic')C.push(['info','On NE ≥0.25 mcg/kg/min for ≥4 h? SSC 2021 suggests IV hydrocortisone 200 mg/day.']);
+  if(ne&&ne.dose>=0.25&&!has('vaso')&&(t==='septic'||t==='anaph'||t===null))C.push(['int','Norepinephrine ≥0.25 mcg/kg/min without vasopressin — SSC 2026 suggests adding vasopressin (~0.03 units/min) rather than escalating NE further.']);
+  if(ne&&ne.dose>=0.25&&t==='septic')C.push(['info','Ongoing NE requirement (≥0.25 mcg/kg/min)? SSC 2026 suggests IV corticosteroids in septic shock (hydrocortisone 200 mg/day).']);
   if(n!=null&&n>=0.5)C.push(['high',`NE-equivalent ≈ ${n.toFixed(2)} mcg/kg/min — high-dose / refractory range. Re-examine the cause, volume status, cardiac function (echo), and escalation options.`]);
   if(has('dopa')&&(t==='cardio'||t==='rv'))C.push(['high','Dopamine in cardiogenic shock: more arrhythmias and higher mortality than NE in SOAP II — consider norepinephrine instead.']);
   if(has('phenyl')&&['cardio','rv','obstr'].includes(t))C.push(['int','Phenylephrine raises afterload (and PVR) without inotropy — caution in cardiogenic, RV and PE shock.']);
