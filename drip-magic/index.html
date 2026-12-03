@@ -307,6 +307,32 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
 
 /* ── Heart ── */
 .heart-wrap svg{width:100%;height:auto;display:block;max-height:300px}
+#heartBody{transition:filter .45s ease}
+.heart-mood-uneasy #heartBody{filter:saturate(.9) brightness(.96)}
+.heart-mood-stressed #heartBody{filter:saturate(.8) brightness(.9) contrast(.96)}
+.heart-mood-critical #heartBody{filter:saturate(.68) brightness(.84) contrast(.93)}
+.heart-mood-flatline #heartBody{filter:saturate(.42) brightness(.8) grayscale(.18)}
+.mood-face{opacity:0;transition:opacity .4s ease}
+.heart-mood-happy #face-happy,
+.heart-mood-uneasy #face-uneasy,
+.heart-mood-stressed #face-stressed,
+.heart-mood-critical #face-critical,
+.heart-mood-flatline #face-flatline{opacity:1}
+#moodSweat .sweat{opacity:0;transition:opacity .45s ease}
+.heart-mood-stressed #moodSweat .sweat:nth-child(-n+2),
+.heart-mood-critical #moodSweat .sweat{opacity:1;animation:sweatDrop 1.8s ease-in-out infinite}
+#moodSweat .sweat:nth-child(2){animation-delay:.45s}
+#moodSweat .sweat:nth-child(3){animation-delay:.9s}
+#moodSweat .sweat:nth-child(4){animation-delay:1.2s}
+#moodSweat .sweat:nth-child(5){animation-delay:.7s}
+@keyframes sweatDrop{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+#moodHalo{opacity:0;transform-origin:148px 40px;transition:opacity .5s ease;pointer-events:none}
+.heart-mood-flatline #moodHalo{opacity:1;animation:haloFloat 2.6s ease-in-out infinite}
+@keyframes haloFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){
+  #heartBody,.mood-face,#moodSweat,#moodHalo{transition:none}
+  #moodSweat .sweat,.heart-mood-flatline #moodHalo{animation:none}
+}
 .heart-cap{margin-top:.3rem}
 .heart-cap h4{font-size:14px;color:var(--remedy);margin-bottom:3px}
 .heart-cap p{font-size:12px;color:var(--text2);line-height:1.45}
@@ -323,6 +349,76 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
 .shock-actions{display:flex;gap:6px;margin:-.15rem 0 .65rem}
 .shock-actions .tb{flex:1;padding:8px 10px}
 .shock-actions .tb.add{background:var(--remedy);color:#fff;border-color:var(--remedy);font-weight:700}
+.btn-load-suggestion{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:.2em .45em;width:100%;
+  padding:11px 16px;
+  border:none;border-radius:14px;
+  background:var(--harmony);color:var(--remedy-dark);
+  font-family:inherit;font-size:14px;font-weight:800;letter-spacing:.01em;line-height:1.3;
+  text-align:center;cursor:pointer;
+  box-shadow:0 2px 0 var(--harmony-dark),0 3px 8px rgba(22,47,51,.16);
+  transition:background .15s,box-shadow .15s,transform .1s;
+  -webkit-tap-highlight-color:transparent;
+  isolation:isolate;
+}
+#suggest .btn-load-suggestion{margin:.15rem 0 .35rem}
+.btn-load-suggestion .btn-load-wand,
+.btn-load-suggestion .btn-load-spark{flex:none;font-size:1.15em;line-height:1;display:inline-block}
+.btn-load-suggestion .btn-load-text{min-width:0;text-wrap:balance}
+.btn-load-suggestion::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);
+  background-size:220% 100%;background-position:-140% 0;opacity:0;
+}
+.btn-load-suggestion:hover{
+  background:#6ad8c6;
+  box-shadow:0 3px 0 var(--harmony-dark),0 5px 14px rgba(95,205,188,.4);
+}
+.btn-load-suggestion:hover::before{opacity:1;animation:btnShimmer .75s ease-out}
+.btn-load-suggestion:active{
+  transform:translateY(2px);
+  box-shadow:0 0 0 var(--harmony-dark),0 1px 3px rgba(22,47,51,.2);
+}
+.btn-load-suggestion:focus-visible{outline:2px solid var(--remedy-dark);outline-offset:3px}
+.btn-load-suggestion.is-casting .btn-load-wand{
+  animation:wandFlick .45s ease-in-out;
+  transform-origin:70% 90%;
+}
+@keyframes btnShimmer{from{background-position:-140% 0}to{background-position:140% 0}}
+@keyframes wandFlick{
+  0%{transform:rotate(0)}
+  25%{transform:rotate(-28deg) translate(-1px,-2px)}
+  55%{transform:rotate(20deg) translate(2px,-3px)}
+  75%{transform:rotate(-8deg)}
+  100%{transform:rotate(0)}
+}
+.btn-load-burst{position:fixed;width:0;height:0;z-index:400;pointer-events:none}
+.btn-load-star{
+  position:absolute;left:0;top:0;line-height:1;pointer-events:none;
+  font-size:12px;color:#f4d35e;
+  text-shadow:0 0 6px rgba(95,205,188,.85);
+  animation:starBurst .72s ease-out forwards;
+  will-change:transform,opacity;
+}
+.btn-load-star:nth-child(odd){color:var(--harmony);font-size:11px}
+.btn-load-star:nth-child(3n){color:#ffe27a;font-size:13px}
+@keyframes starBurst{
+  0%{transform:translate(-50%,-50%) scale(.35) rotate(0deg);opacity:0}
+  14%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotate(var(--rot))}
+  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(var(--rot));opacity:0}
+}
+@media (max-width:520px){
+  .btn-load-suggestion{font-size:13px;padding:10px 12px;border-radius:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn-load-suggestion,.btn-load-suggestion::before,.btn-load-suggestion .btn-load-wand,.btn-load-star{
+    animation:none!important;transition:none!important;
+  }
+  .btn-load-suggestion:hover::before{opacity:0}
+  .btn-load-suggestion:active{transform:none}
+}
 .b-shock .agent{padding:6px 8px}
 .b-shock .agent .ad{font-size:11.5px}
 details.fold{border:1px solid var(--gray200);border-radius:var(--r);background:var(--gray50);margin-top:.5rem}
@@ -504,7 +600,7 @@ details.fold .fold-body>:last-child{margin-bottom:0}
     <div class="section-label">Shock type</div>
     <select id="shockSel" class="dd" aria-label="Shock type"></select>
     <div class="shock-actions">
-      <button class="tb add" id="loadBtn" type="button">Load suggested</button>
+      <button class="btn-load-suggestion" id="loadBtn" type="button" aria-label="Load Suggestion – Drip Magic"><span class="btn-load-wand" aria-hidden="true">🪄</span><span class="btn-load-text">Load Suggestion – Drip Magic</span><span class="btn-load-spark" aria-hidden="true">✨</span></button>
     </div>
     <div id="suggest"></div>
     <details class="fold" id="scaiFold">
@@ -693,9 +789,14 @@ function buildPresets(){
   r.onclick=()=>loadPreset('reset');box.appendChild(r);
 }
 function loadPreset(k){
-  if(k==='reset'){Object.assign(S,{wt:80,ht:170,hr:80,sbp:120,dbp:75,mapD:90,cvp:6,spo2:98,temp:37.0,lact:1.0,uo:60,co:null,sv:null,ppv:null});selType='auto'}
+  if(k==='reset'){
+    Object.assign(S,{wt:80,ht:170,hr:80,sbp:120,dbp:75,mapD:90,cvp:6,spo2:98,temp:37.0,lact:1.0,uo:60,co:null,sv:null,ppv:null});
+    selType='auto';
+    DRIPS=[];dripMsg='';
+  }
   else{const p=PRESETS.find(x=>x.k===k);Object.assign(S,{co:null,sv:null,ppv:null,cvp:null},p.v);selType=p.type||'auto'}
   mapMode='bp';coMode='co';lastPreset=k;syncAll();update();
+  if(k==='reset')renderDrips();
 }
 
 /* ═══════════ CALCULATIONS ═══════════ */
@@ -1110,7 +1211,59 @@ const ROLE={1:['b1','First-line'],2:['b2','Second-line / adjunct'],3:['b3','Caut
 function effType(I){return selType==='auto'?autoType(I):selType}
 function foldState(el){const st={};if(!el)return st;el.querySelectorAll('details[data-fold]').forEach(d=>st[d.dataset.fold]=d.open);return st}
 function applyFold(el,st){if(!el||!st)return;el.querySelectorAll('details[data-fold]').forEach(d=>{if(st[d.dataset.fold]!=null)d.open=!!st[d.dataset.fold]})}
-window.dmLoadSuggested=()=>{loadSuggested();const el=document.querySelector('.b-drips');if(el&&window.innerWidth<860)el.scrollIntoView({behavior:'smooth',block:'start'})};
+function prefersReducedMotion(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function playLoadMagic(btn){
+  if(prefersReducedMotion())return;
+  const main=$('loadBtn');
+  const target=btn||main;
+  const wand=(target&&target.querySelector('.btn-load-wand'))||(main&&main.querySelector('.btn-load-wand'))||target||main;
+  if(!wand)return;
+  [main,target].forEach(el=>{
+    if(!el)return;
+    el.classList.remove('is-casting');
+    void el.offsetWidth;
+    el.classList.add('is-casting');
+  });
+  clearTimeout(playLoadMagic._castTimer);
+  playLoadMagic._castTimer=setTimeout(()=>{
+    document.querySelectorAll('.btn-load-suggestion.is-casting').forEach(el=>el.classList.remove('is-casting'));
+  },480);
+  document.querySelectorAll('.btn-load-burst').forEach(n=>n.remove());
+  const r=wand.getBoundingClientRect();
+  const burst=document.createElement('span');
+  burst.className='btn-load-burst';
+  burst.setAttribute('aria-hidden','true');
+  burst.style.left=(r.left+r.width*0.55)+'px';
+  burst.style.top=(r.top+r.height*0.4)+'px';
+  const glyphs=['✨','⭐','✦','✧','✨','⭐','✦','✧'];
+  const n=8;
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');
+    s.className='btn-load-star';
+    s.textContent=glyphs[i];
+    const ang=(-200+(260/(n-1))*i)*Math.PI/180;
+    const dist=32+(i%3)*14+Math.random()*8;
+    s.style.setProperty('--dx',(Math.cos(ang)*dist).toFixed(1)+'px');
+    s.style.setProperty('--dy',(Math.sin(ang)*dist-6).toFixed(1)+'px');
+    s.style.setProperty('--rot',((Math.random()*90)-45).toFixed(1)+'deg');
+    s.style.animationDelay=(i*16)+'ms';
+    burst.appendChild(s);
+  }
+  document.body.appendChild(burst);
+  clearTimeout(playLoadMagic._burstTimer);
+  playLoadMagic._burstTimer=setTimeout(()=>{if(burst.parentNode)burst.remove()},800);
+}
+function onLoadSuggestionClick(ev){
+  playLoadMagic(ev&&ev.currentTarget);
+  loadSuggested();
+}
+window.playLoadMagic=playLoadMagic;
+window.dmLoadSuggested=(ev)=>{
+  playLoadMagic((ev&&ev.currentTarget)||document.querySelector('#suggest .btn-load-suggestion'));
+  loadSuggested();
+  const el=document.querySelector('.b-drips');
+  if(el&&window.innerWidth<860)el.scrollIntoView({behavior:'smooth',block:'start'});
+};
 function agentHTML(a,mode){
   const [cls,lab]=ROLE[a.r];
   return `<div class="agent"><span class="badge ${cls}" title="${lab}">${lab.split(' ')[0]}</span><div style="min-width:0"><div class="an">${a.n}${a.d?' · <span style="font-weight:500;color:var(--text3);font-size:11.5px">'+DRUGS[a.d].lo+'–'+DRUGS[a.d].hi+' '+DRUGS[a.d].u+'</span>':''}</div><div class="ad">${a.t}</div></div>${a.d?`<button class="go add" onclick="dmAddDrip('${a.d}')" aria-label="Add ${a.n} drip">+ Drip</button>`:''}</div>`;
@@ -1136,7 +1289,7 @@ function renderSuggest(c,I){
   const open=k=>kept?!!kept[k]:(k==='cause'||k==='first');
   el.innerHTML=extra
     +`<div class="section-label" style="margin-top:.15rem">${g.title}</div>`
-    +`<button class="tb add" style="width:100%;margin:.15rem 0 .35rem;background:var(--harmony);color:var(--remedy);border-color:var(--harmony-dark);font-weight:700" onclick="dmLoadSuggested()">💧 Load suggested drips for ${TYPES.find(x=>x.k===t).short}</button>`
+    +`<button class="btn-load-suggestion" type="button" onclick="dmLoadSuggested(event)" aria-label="Load Suggestion – Drip Magic for ${TYPES.find(x=>x.k===t).short}"><span class="btn-load-wand" aria-hidden="true">🪄</span><span class="btn-load-text">Load Suggestion – Drip Magic</span><span class="btn-load-spark" aria-hidden="true">✨</span></button>`
     +foldBlock('cause','Treat the cause first',`<ul>${g.cause.map(x=>`<li>${causeText(x)}</li>`).join('')}</ul>`,open('cause'))
     +foldBlock('first','First-line',first.map(a=>agentHTML(a,'drip')).join('')||'<div class="sub">None listed.</div>',open('first'))
     +(sec.length?foldBlock('second','Second-line / adjunct',sec.map(a=>agentHTML(a,'drip')).join(''),open('second')):'')
@@ -1321,7 +1474,7 @@ function dripCard(d){
 function matchConc(k){const c=CONC[k];return DRUGS[k].conc.findIndex(x=>x[0]===c.a&&x[1]===c.v)}
 function renderDrips(){
   const box=$('drips');
-  if(!DRIPS.length)box.innerHTML='<div class="drips-empty">No drips running. Pick a drug and tap <b>+ Add drip</b>, or <b>Load suggested</b> for the selected shock type. 💉</div>';
+  if(!DRIPS.length)box.innerHTML='<div class="drips-empty">No drips running. Pick a drug and tap <b>+ Add drip</b>, or <b>Load Suggestion – Drip Magic</b> for the selected shock type. 💉</div>';
   else box.innerHTML=DRIPS.map(dripCard).join('');
   DRIPS.forEach(d=>{
     const el=$('drip-'+d.uid);
@@ -1390,7 +1543,7 @@ function dripTotals(){
 function buildDripUI(){
   $('addSel').innerHTML=DORDER.map(k=>`<option value="${k}">${DRUGS[k].n}</option>`).join('');
   $('addBtn').onclick=()=>addDrip($('addSel').value);
-  $('loadBtn').onclick=loadSuggested;
+  $('loadBtn').onclick=onLoadSuggestionClick;
   $('clearBtn').onclick=()=>{DRIPS=[];dripMsg='';renderDrips()};
   renderDrips();
 }
@@ -1411,7 +1564,7 @@ const HS={
  neuro:{t:'Neurogenic 🦴',chips:[['SVR ↓','dn'],['HR ↓','dn'],['CVP ↓/nl','dn']],p:'Spinal cord injury cuts sympathetic tone: the heart beats slowly and the vessels relax wide open — warm, dry skin despite hypotension. Rule out bleeding first.',v:{ra:1,rv:1,la:1,lv:1,lvAmp:.2,rvAmp:.2,bow:0,eff:0,clot:0,lung:0,ves:18,warm:.9,leak:0,tank:.55,hives:0},face:'sleepy'},
 };
 const HK=Object.keys(HS.normal.v);
-const HCUR=Object.assign({},HS.normal.v);let heartState='normal',heartFaceDrawn='';
+const HCUR=Object.assign({},HS.normal.v);let heartState='normal',heartFaceDrawn='',heartMood='happy';
 function heartTarget(I){
   const t=effType(I);
   if(!t)return'normal';
@@ -1456,8 +1609,72 @@ function buildHeart(){
     <path id="sept" d="M168,114 Q168,150 172,190" fill="none" stroke="#f26d8f" stroke-width="7" stroke-linecap="round"/>
     <g font-family="Helvetica,Arial" font-weight="800" font-size="9" fill="#fff" opacity=".9" text-anchor="middle">
       <text id="tRA" x="128" y="103">RA</text><text id="tLA" x="207" y="101">LA</text><text id="tRV" x="140" y="151">RV</text><text id="tLV" x="196" y="153">LV</text></g>
-    <g id="face"></g>
    </g>
+   <g id="face">
+      <g id="face-happy" class="mood-face">
+        <circle cx="151" cy="207" r="5.4" fill="#ff9bb0" opacity=".7"/>
+        <circle cx="193" cy="207" r="5.4" fill="#ff9bb0" opacity=".7"/>
+        <path d="M151,199 Q160,193 168,199" stroke="#fff" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+        <path d="M176,199 Q184,193 193,199" stroke="#fff" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+        <path d="M151,199 Q160,193 168,199" stroke="#3a0d18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M176,199 Q184,193 193,199" stroke="#3a0d18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M161,206 Q172,215 183,206" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M161,206 Q172,215 183,206" stroke="#3a0d18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </g>
+      <g id="face-uneasy" class="mood-face">
+        <path d="M151,193 Q160,190 168,193" stroke="#fff" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+        <path d="M176,193 Q184,190 193,193" stroke="#fff" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+        <path d="M151,193 Q160,190 168,193" stroke="#3a0d18" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M176,193 Q184,190 193,193" stroke="#3a0d18" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <circle cx="160" cy="200" r="4.3" fill="#3a0d18" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="184" cy="200" r="4.3" fill="#3a0d18" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="161.4" cy="198.6" r="1.3" fill="#fff"/>
+        <circle cx="185.4" cy="198.6" r="1.3" fill="#fff"/>
+        <path d="M161,209 H183" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M161,209 H183" stroke="#3a0d18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </g>
+      <g id="face-stressed" class="mood-face">
+        <path d="M150,196 L168,191" stroke="#fff" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+        <path d="M176,191 L194,196" stroke="#fff" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+        <path d="M150,196 L168,191" stroke="#3a0d18" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        <path d="M176,191 L194,196" stroke="#3a0d18" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        <circle cx="160" cy="201" r="4.2" fill="#3a0d18" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="184" cy="201" r="4.2" fill="#3a0d18" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="161.3" cy="199.6" r="1.2" fill="#fff"/>
+        <circle cx="185.3" cy="199.6" r="1.2" fill="#fff"/>
+        <path d="M161,212 Q172,206 183,212" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M161,212 Q172,206 183,212" stroke="#3a0d18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </g>
+      <g id="face-critical" class="mood-face">
+        <path d="M149,197 L169,190" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M175,190 L195,197" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M149,197 L169,190" stroke="#3a0d18" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M175,190 L195,197" stroke="#3a0d18" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="160" cy="201" rx="5.2" ry="4.9" fill="#fff" stroke="#3a0d18" stroke-width="1.3"/>
+        <ellipse cx="184" cy="201" rx="5.2" ry="4.9" fill="#fff" stroke="#3a0d18" stroke-width="1.3"/>
+        <circle cx="160" cy="202.4" r="2.6" fill="#3a0d18"/>
+        <circle cx="184" cy="202.4" r="2.6" fill="#3a0d18"/>
+        <circle cx="161.2" cy="201.2" r="0.9" fill="#fff"/>
+        <circle cx="185.2" cy="201.2" r="0.9" fill="#fff"/>
+        <path d="M159,213 Q172,204 185,213" stroke="#fff" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+        <path d="M159,213 Q172,204 185,213" stroke="#3a0d18" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+      </g>
+      <g id="face-flatline" class="mood-face">
+        <path d="M155,195 l10,10 M165,195 l-10,10" stroke="#fff" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+        <path d="M179,195 l10,10 M189,195 l-10,10" stroke="#fff" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+        <path d="M155,195 l10,10 M165,195 l-10,10" stroke="#3a0d18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M179,195 l10,10 M189,195 l-10,10" stroke="#3a0d18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M164,211 Q172,214 180,211" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <path d="M164,211 Q172,214 180,211" stroke="#3a0d18" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      </g>
+      <g id="moodSweat" aria-hidden="true">
+        <path class="sweat" d="M150,190 q4,9 0,13 q-4,-4 0,-13z" fill="#7fc8ff" stroke="#fff" stroke-width="0.8"/>
+        <path class="sweat" d="M194,188 q4,9 0,13 q-4,-4 0,-13z" fill="#7fc8ff" stroke="#fff" stroke-width="0.8"/>
+        <path class="sweat" d="M147,204 q3.2,7 0,10 q-3.2,-3 0,-10z" fill="#9fd9ff" stroke="#fff" stroke-width="0.7"/>
+        <path class="sweat" d="M197,202 q3.2,7 0,10 q-3.2,-3 0,-10z" fill="#9fd9ff" stroke="#fff" stroke-width="0.7"/>
+        <path class="sweat" d="M172,188 q3,7 0,10 q-3,-3 0,-10z" fill="#9fd9ff" stroke="#fff" stroke-width="0.7"/>
+      </g>
+    </g>
   </g>
   <!-- periphery -->
   <g id="perif">
@@ -1474,7 +1691,14 @@ function buildHeart(){
     <text x="282" y="258" text-anchor="middle" font-size="8.5" fill="#6b8593" font-weight="700" font-family="Helvetica,Arial">tank</text>
     <text id="tankTxt" x="282" y="186" text-anchor="middle" font-size="8" fill="#6b8593" font-family="Helvetica,Arial">preload</text>
   </g>
+  <g id="moodHalo" aria-hidden="true">
+    <ellipse cx="148" cy="40" rx="25" ry="10" fill="#ffe9a0" fill-opacity=".35" stroke="#d4a017" stroke-width="4"/>
+    <ellipse cx="148" cy="40" rx="25" ry="10" fill="none" stroke="#ffe9a0" stroke-width="1.8" opacity=".95"/>
+    <circle cx="171" cy="32" r="2.1" fill="#ffe9a0"/>
+    <circle cx="127" cy="38" r="1.4" fill="#fff6c8"/>
+  </g>
  </svg>`;
+  $('heartWrap').classList.add('heart-mood-happy');
 }
 const FACES={
  happy:{e:'<circle cx="160" cy="198" r="3.3" fill="#3a0d18"/><circle cx="182" cy="198" r="3.3" fill="#3a0d18"/><circle cx="161" cy="197" r="1" fill="#fff"/><circle cx="183" cy="197" r="1" fill="#fff"/>',m:'<path d="M164,204 Q171,211 178,204" stroke="#3a0d18" stroke-width="2" fill="none" stroke-linecap="round"/>'},
@@ -1485,24 +1709,68 @@ const FACES={
  squished:{e:'<path d="M156,195 l6,3 l-6,3 M186,195 l-6,3 l6,3" stroke="#3a0d18" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',m:'<path d="M165,206 h12" stroke="#3a0d18" stroke-width="2" stroke-linecap="round"/>'},
  sleepy:{e:'<path d="M156,198 q4,3 8,0 M178,198 q4,3 8,0" stroke="#3a0d18" stroke-width="2" fill="none" stroke-linecap="round"/><text x="192" y="188" font-size="9" font-weight="800" fill="#5e43a8" font-family="Helvetica,Arial">z</text><text x="198" y="181" font-size="7" font-weight="800" fill="#5e43a8" font-family="Helvetica,Arial">z</text>',m:'<path d="M166,205 Q171,208 176,205" stroke="#3a0d18" stroke-width="2" fill="none" stroke-linecap="round"/>'},
 };
-function drawFace(f){
-  if(heartFaceDrawn===f)return;heartFaceDrawn=f;const F2=FACES[f]||FACES.happy;
-  $('face').innerHTML=`<circle cx="151" cy="205" r="4.5" fill="#ff9bb0" opacity="${F2.blush||.55}"/><circle cx="191" cy="205" r="4.5" fill="#ff9bb0" opacity="${F2.blush||.55}"/>`+F2.e+F2.m;
+function isFlatline(c){
+  if(!c) return false;
+  if(isNum(c.hr) && c.hr<=0) return true;
+  if(isNum(c.map) && c.map<=0) return true;
+  if(isNum(c.sbp) && c.sbp<=0 && (!isNum(c.dbp) || c.dbp<=0)) return true;
+  return false;
 }
+function heartMoodFrom(c){
+  if(!c) return 'happy';
+  if(isFlatline(c)) return 'flatline';
+  const rank={none:0,ok:0,bline:1,int:2,high:3};
+  const score=(id,v)=>isNum(v)?(rank[flagFor(id,v,c)[0]]||0):0;
+  const worst=Math.max(
+    score('map',c.map),
+    score('lact',c.lact),
+    score('hr',c.hr),
+    isNum(c.ci)?score('ci',c.ci):score('co',c.co),
+    score('cpo',c.cpo),
+    score('spo2',c.spo2),
+    isNum(c.uoKg)?score('uo',c.uoKg):0
+  );
+  return worst>=3?'critical':worst>=2?'stressed':worst>=1?'uneasy':'happy';
+}
+function applyHeartMood(c){
+  const mood=heartMoodFrom(c||lastC||calc());
+  heartMood=mood;
+  const wrap=$('heartWrap');
+  if(wrap){
+    wrap.classList.remove('heart-mood-happy','heart-mood-uneasy','heart-mood-stressed','heart-mood-critical','heart-mood-flatline');
+    wrap.classList.add('heart-mood-'+mood);
+  }
+  const svg=$('heartSvg');
+  if(svg){
+    svg.setAttribute('aria-label',({
+      happy:'Cartoon heart, looking well',
+      uneasy:'Cartoon heart, a little uneasy',
+      stressed:'Cartoon heart, looking stressed',
+      critical:'Cartoon heart, looking very unwell',
+      flatline:'Cartoon heart at rest, with a small halo'
+    })[mood]);
+  }
+  return mood;
+}
+function drawFace(){ applyHeartMood(lastC||calc()); }
 function renderHeartCap(I){
   const st=heartTarget(I);heartState=st;const h=HS[st];
   const src=selType==='auto'?(I.top?'· following Auto pattern':'· Auto — no shock pattern'):'· following dropdown';
   $('heartSrc').textContent=src;
-  const hrNote=isNum(S.hr)?` Beating at the entered HR (${Math.round(S.hr)} bpm).`:'';
+  const mood=applyHeartMood(lastC||calc());
+  const hrNote=mood==='flatline'?' The heart is still — no pulse.':isNum(S.hr)?` Beating at the entered HR (${Math.round(S.hr)} bpm).`:'';
   $('heartCap').innerHTML=`<h4>${h.t}</h4><div class="hchips">${h.chips.map(([t,c])=>`<span class="${c}">${t}</span>`).join('')}</div><p>${h.p}${hrNote}</p>`;
-  drawFace(h.face);
 }
+
 const sysV=(tau,D)=>{const sd=Math.min(0.3*Math.sqrt(D),0.55*D),s=0.17;return(tau>s&&tau<s+sd)?Math.sin(Math.PI*(tau-s)/sd):0};
 const sysA=(tau)=>(tau>0.03&&tau<0.15)?Math.sin(Math.PI*(tau-0.03)/0.12):0;
 function heartFrame(tau,D){
-  const tg=HS[heartState].v;
-  HK.forEach(k=>{HCUR[k]+=(tg[k]-HCUR[k])*0.07});
-  const h=HCUR,v=isFinite(D)?sysV(tau,D):0,a=isFinite(D)?sysA(tau):0;
+  if(heartMood!=='flatline'){
+    const tg=HS[heartState].v;
+    HK.forEach(k=>{HCUR[k]+=(tg[k]-HCUR[k])*0.07});
+  }
+  const pound=heartMood==='critical'?1.2:heartMood==='stressed'?1.1:1;
+  const h=HCUR,v=(heartMood!=='flatline'&&isFinite(D))?Math.min(1,sysV(tau,D)*pound):0,a=(heartMood!=='flatline'&&isFinite(D))?sysA(tau):0;
   const E=(id,cx,cy,rx,ry)=>{const e=$(id);e.setAttribute('cx',cx.toFixed(1));e.setAttribute('cy',cy.toFixed(1));e.setAttribute('rx',Math.max(3,rx).toFixed(1));e.setAttribute('ry',Math.max(3,ry).toFixed(1))};
   const rvS=h.rv*(1-h.rvAmp*v),lvS=h.lv*(1-h.lvAmp*v);
   const rvcx=140-(h.rv-1)*16,lvcx=196+(h.lv-1)*8+h.bow*0.55;
@@ -1581,7 +1849,7 @@ function monFrame(now){
   if(!MON.ctx||MON.w<10){monResize();if(!MON.ctx)return}
   let dt=(now-(MON.last||now))/1000;MON.last=now;if(dt<=0)return;if(dt>0.1)dt=0.1;
   MON.frames++;
-  const c=lastC||calc();const hr=c.hr;const D=(isNum(hr)&&hr>0)?60/hr:Infinity;
+  const c=lastC||calc();const hr=c.hr;const D=(heartMood!=='flatline'&&isNum(hr)&&hr>0)?60/hr:Infinity;
   const speed=MON.w/6; // 6-s sweep
   const step=2*MON.dpr;let dist=speed*dt;const ctx=MON.ctx;ctx.lineWidth=2*MON.dpr;ctx.lineJoin='round';
   while(dist>0){
@@ -1651,7 +1919,7 @@ function initBanner(){
 }
 buildRows();buildPresets();buildSources();buildHeart();
 syncAll();$('live').classList.add('show');buildDripUI();update();startMonitor();initBanner();
-window.DM={monSample,MON,HCUR,get heartState(){return heartState},get DRIPS(){return DRIPS},addDrip,removeDrip,loadSuggested,nee,setSel:v=>{selType=v;update()},S,calc,interpret,flagFor,doseToRate,rateToDose,concPerMl,CONC,DRUGS,loadPreset,hints,setState:(o)=>{Object.assign(S,o);syncAll();update()},get mapMode(){return mapMode}};
+window.DM={monSample,MON,HCUR,get heartState(){return heartState},get heartMood(){return heartMood},heartMoodFrom,isFlatline,get DRIPS(){return DRIPS},addDrip,removeDrip,loadSuggested,nee,setSel:v=>{selType=v;update()},S,calc,interpret,flagFor,doseToRate,rateToDose,concPerMl,CONC,DRUGS,loadPreset,hints,setState:(o)=>{Object.assign(S,o);syncAll();update()},get mapMode(){return mapMode}};
 })();
 </script>
 </body>
