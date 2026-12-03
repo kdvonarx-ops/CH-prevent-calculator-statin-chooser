@@ -363,7 +363,6 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
   -webkit-tap-highlight-color:transparent;
   isolation:isolate;
 }
-#suggest .btn-load-suggestion{margin:.15rem 0 .35rem}
 .btn-load-suggestion .btn-load-wand,
 .btn-load-suggestion .btn-load-spark{flex:none;font-size:1.15em;line-height:1;display:inline-block}
 .btn-load-suggestion .btn-load-text{min-width:0;text-wrap:balance}
@@ -431,6 +430,20 @@ details.fold .fold-body>:last-child{margin-bottom:0}
 .b-shock details.fold{background:#fff}
 .custom-conc{margin-top:5px}
 .agent button.go.add{border-color:var(--remedy);background:#fff}
+.agent-adds{display:flex;flex-direction:column;gap:4px;flex:none}
+.agent-adds .go{font-size:11px;padding:5px 8px;white-space:nowrap}
+.drip-vol .vol-modes{display:flex;gap:6px;margin:6px 0 4px}
+.drip-vol .vol-presets{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+.drip-vol.is-bolus .vol-inf{display:none}
+.drip-vol:not(.is-bolus) .vol-bol{display:none}
+.drip-vol .mtp{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--text2);margin:6px 0 2px;line-height:1.35}
+.drip-vol .mtp input{margin-top:2px}
+.drip-vol .mtp-note{margin:0 0 6px;padding:6px 8px;background:var(--gray50);border-radius:6px;font-size:11.5px;color:var(--text2)}
+.drip-vol .vol-rate-hint{font-size:11.5px;color:var(--text3);margin:2px 0 4px}
+.drip-vol .prbc-slow{margin:4px 0 2px}
+.drip-vol .prbc-slow label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--text2);font-weight:600}
+.drip-vol .prbc-slow-lab{font-size:11.5px;color:var(--text2);line-height:1.35;margin:4px 0 2px;font-weight:600}
+.pump .pnext{font-size:10.5px;font-weight:600;color:#bff8ec;line-height:1.3;margin-top:3px}
 .pearl-mini{font-size:12px;color:var(--text2);margin:.5rem 0 0 1rem}
 .pearl-mini li{margin:2px 0}
 
@@ -450,6 +463,7 @@ details.fold .fold-body>:last-child{margin-bottom:0}
 @keyframes fall{0%{transform:translateY(0);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translateY(17px);opacity:0}}
 .pump{background:#0f2226;border-radius:6px;padding:5px 8px;color:#bff8ec;font-variant-numeric:tabular-nums;margin-top:2px;border:2px solid #22393e}
 .pump .pn{font-size:9.5px;letter-spacing:.08em;color:#7fd8c8;font-weight:700;display:flex;justify-content:space-between}
+.pump .gtt{letter-spacing:0;font-weight:600;font-size:8px;text-align:right;max-width:64%;line-height:1.25;white-space:normal}
 .pump .pd{font-size:15px;font-weight:700;line-height:1.2}
 .pump .pd small,.pump .pr small{font-size:10px;font-weight:500;color:#8fc}
 .pump .pr{font-size:19px;font-weight:800;color:#fff;line-height:1.15}
@@ -623,7 +637,7 @@ details.fold .fold-body>:last-child{margin-bottom:0}
   <div class="b-drips card">
     <div class="section-label">Drips 💧 <span class="lbl-sub">IV pole · pumps</span></div>
     <div class="drip-bar">
-      <select id="addSel" class="dd sm" aria-label="Drug to add"></select>
+      <select id="addSel" class="dd sm" aria-label="Drug or fluid to add"></select>
       <button class="tb add" id="addBtn">+ Add drip</button>
       <button class="tb" id="clearBtn" title="Remove all drips">Clear</button>
     </div>
@@ -677,7 +691,7 @@ details.fold .fold-body>:last-child{margin-bottom:0}
     <tr><td>Proportional pulse pressure</td><td>(SBP − DBP) ÷ SBP</td><td>&lt;25% suggests CI &lt;2.2 (bedside heuristic)</td></tr>
     <tr><td>PPV / SVV</td><td>entered from monitor</td><td>≥13% PPV (≈≥10–12% SVV) suggests fluid responsiveness if validity conditions are met</td></tr>
     <tr><td>NE-equivalent (drips panel)</td><td>NE + epi + dopamine/100 + 0.06 × phenylephrine + 2.5 × vasopressin (U/min) + 0.0025 × angiotensin II (ng/kg/min) — Kotani 2023</td><td>Approximate; inotropes excluded</td></tr>
-    <tr><td>Drip-chamber drops</td><td>Drawn as a 60 gtt/mL microdrip equivalent, so drops/min = mL/hr (pumps don’t count drops; visual only)</td><td>—</td></tr>
+    <tr><td>Drip-chamber drops</td><td>Pressors/inotropes: 60 gtt/mL microdrip equivalent (drops/min = mL/hr). Crystalloid infusions: 15 gtt/mL macrodrip. Blood: 10 gtt/mL blood tubing. Hidden for boluses (pumps don’t count drops; visual only)</td><td>—</td></tr>
     <tr><td>Infusion rate</td><td>mL/hr = dose × weight × 60 ÷ concentration (unit-matched)</td><td>—</td></tr>
   </table></div>
   <div class="sub" style="margin:.5rem 0 0">If CVP is not entered, SVR/SVRI assume CVP = 0 and say so.</div></div>
@@ -1062,27 +1076,89 @@ const DRUGS={
   conc:[[2.5,500,'2.5 mg/500 mL (5,000 ng/mL) — label'],[2.5,250,'2.5 mg/250 mL (10,000 ng/mL) — label, fluid-restricted']],
   note:'Label: start 20 ng/kg/min; titrate by up to 15 ng/kg/min q5 min; max 80 ng/kg/min during the first 3 h, maintenance max 40; as low as 1.25. Central line recommended; give VTE prophylaxis. Note unit is ng, not mcg.'},
 };
-const DORDER=['norepi','epi','phenyl','vaso','dopa','dobut','mil','angII'];
+const VOL_NOTE_CRYST='<b>General guidance</b> (not a protocol): a 500–1000 mL crystalloid bolus, then reassess fluid responsiveness (PPV/SVV, passive leg raise, cap refill, urine output). Prefer a balanced crystalloid (LR) over 0.9% NaCl when large volumes are needed. Slow or stop if signs of overload appear. Can also run as a mL/hr infusion.';
+const VOL_NOTE_PRBC='<b>General guidance</b> (not a protocol): transfuse PRBC for hemorrhage with a typical Hgb &lt;7 g/dL (higher threshold with active bleeding, ischemia, or severe symptoms) or ongoing blood loss. One unit is about 300–350 mL. Start slowly for the first 15 min (~2 mL/min), stay with the patient and check vitals, then increase per institutional protocol, completing the unit within 4 h of spike. For massive transfusion, give plasma and platelets in a 1:1:1 ratio with PRBC per institutional protocol; keep the patient warm and replete calcium. Rapid infusion per MTP protocol may override the usual slow start.';
+DRUGS.lr={n:"Lactated Ringer's",kind:'volume',u:'mL/hr',amtU:'mL',lo:50,hi:250,crit:1e9,smax:4000,sstep:10,dec:0,dflt:{a:1000,v:1000},bolusOpts:[250,500,1000],
+  conc:[[1000,1000,'1000 mL bag'],[500,500,'500 mL bag']],
+  note:VOL_NOTE_CRYST};
+DRUGS.ns={n:'0.9% NaCl',kind:'volume',u:'mL/hr',amtU:'mL',lo:50,hi:250,crit:1e9,smax:4000,sstep:10,dec:0,dflt:{a:1000,v:1000},bolusOpts:[250,500,1000],
+  conc:[[1000,1000,'1000 mL bag'],[500,500,'500 mL bag']],
+  note:VOL_NOTE_CRYST};
+DRUGS.prbc={n:'PRBC (packed red blood cells)',kind:'volume',u:'mL/hr',amtU:'mL',lo:150,hi:350,crit:1e9,smax:2000,sstep:10,dec:0,dflt:{a:350,v:350},bolusOpts:[300,350],
+  conc:[[350,350,'1 unit (~350 mL)'],[300,300,'1 unit (~300 mL)']],
+  note:VOL_NOTE_PRBC};
+const DORDER=['norepi','epi','phenyl','vaso','dopa','dobut','mil','angII','lr','ns','prbc'];
 const CONC={};DORDER.forEach(k=>CONC[k]={a:DRUGS[k].dflt.a,v:DRUGS[k].dflt.v});
-function concPerMl(k){const d=DRUGS[k],c=CONC[k];if(!(c.a>0&&c.v>0))return null;
+function isVol(k){return !!(DRUGS[k]&&DRUGS[k].kind==='volume')}
+function volDefaults(k){
+  if(k==='prbc')return{dose:120,mode:'bolus',bolusMl:350,totalMin:120,slowMlHr:120,slowMin:15,mtp:false};
+  if(k==='lr'||k==='ns')return{dose:2000,mode:'bolus',bolusMl:500,bolusMin:15};
+  return{dose:0,mode:'infusion'};
+}
+const PRBC_SLOW_MIN=15,PRBC_SLOW_MLHR=120,PRBC_TOTAL_MIN=120,PRBC_MAX_MIN=240;
+function prbcPlan(d){
+  if(!d||d.k!=='prbc')return null;
+  const vol=isNum(d.bolusMl)&&d.bolusMl>0?+d.bolusMl:null;
+  const slowMin=isNum(d.slowMin)&&d.slowMin>0?+d.slowMin:PRBC_SLOW_MIN;
+  const slowRate=isNum(d.slowMlHr)&&d.slowMlHr>0?+d.slowMlHr:null;
+  const totalMin=isNum(d.totalMin)&&d.totalMin>0?+d.totalMin:null;
+  if(vol==null||slowRate==null||totalMin==null)return{ok:false,vol,slowMin,slowRate,totalMin};
+  const slowVol=Math.min(vol,slowRate*slowMin/60);
+  const remVol=vol-slowVol;
+  const remMin=Math.max(0,totalMin-slowMin);
+  const finishesDuringSlow=remVol<=1e-9;
+  const mainRate=finishesDuringSlow?null:(remMin>0?remVol*60/remMin:null);
+  const actualMin=finishesDuringSlow&&slowRate>0?(vol*60/slowRate):totalMin;
+  const over4h=actualMin>PRBC_MAX_MIN+1e-9;
+  return{ok:true,vol,slowMin,slowRate,slowVol,remVol,remMin,mainRate,totalMin,actualMin,finishesDuringSlow,over4h,currentRate:slowRate};
+}
+function fmtPlanHours(min){
+  if(!isNum(min))return'';
+  if(min>=60){const h=min/60,s=!(h%1)?String(h):String(+h.toFixed(2)).replace(/0+$/,'').replace(/\.$/,'');return s+' h'}
+  return min+' min';
+}
+function prbcBolusLabel(p){
+  if(!p||!p.ok)return'PRBC';
+  if(p.finishesDuringSlow)return'PRBC '+p.vol+' mL: '+Math.round(p.slowRate)+' mL/hr × '+p.slowMin+' min';
+  if(p.mainRate==null)return'PRBC '+p.vol+' mL: '+Math.round(p.slowRate)+' mL/hr × '+p.slowMin+' min (set a total time longer than 15 min to finish the unit)';
+  return'PRBC '+p.vol+' mL: '+Math.round(p.slowRate)+' mL/hr × '+p.slowMin+' min, then '+Math.round(p.mainRate)+' mL/hr to finish in '+fmtPlanHours(p.totalMin);
+}
+function volRate(d){if(!d||!isVol(d.k))return null;if(d.k==='prbc'&&d.mode==='bolus'){const p=prbcPlan(d);return p&&p.ok?p.currentRate:null}if(d.mode==='bolus'&&isNum(d.bolusMl)&&isNum(d.bolusMin)&&d.bolusMin>0)return d.bolusMl*60/d.bolusMin;return isNum(d.dose)?d.dose:null}
+function concPerMl(k){if(isVol(k))return 1;const d=DRUGS[k],c=CONC[k];if(!(c.a>0&&c.v>0))return null;
   // mcg/mL for mg-based drugs; units/mL for vasopressin; ng/mL for angII
   if(d.amtU==='units')return c.a/c.v;
   if(d.u==='ng/kg/min')return c.a*1e6/c.v; // ng/mL
   return c.a*1000/c.v; // mcg/mL
 }
-function doseToRate(k,dose,wt){const cm=concPerMl(k),d=DRUGS[k];if(cm==null||!isNum(dose))return null;
+function doseToRate(k,dose,wt){if(isVol(k))return isNum(dose)?dose:null;const cm=concPerMl(k),d=DRUGS[k];if(cm==null||!isNum(dose))return null;
   if(d.u==='units/min')return dose*60/cm;
   if(!isNum(wt))return null;
   return dose*wt*60/cm;} // mcg/kg/min with mcg/mL, or ng/kg/min with ng/mL
-function rateToDose(k,rate,wt){const cm=concPerMl(k),d=DRUGS[k];if(cm==null||!isNum(rate))return null;
+function rateToDose(k,rate,wt){if(isVol(k))return isNum(rate)?rate:null;const cm=concPerMl(k),d=DRUGS[k];if(cm==null||!isNum(rate))return null;
   if(d.u==='units/min')return rate*cm/60;
   if(!isNum(wt)||wt<=0)return null;
   return rate*cm/(wt*60);}
-function concLabel(k){const d=DRUGS[k],cm=concPerMl(k);if(cm==null)return'—';
+function concLabel(k){if(isVol(k)){const v=CONC[k]&&CONC[k].v;if(!isNum(v))return'—';return k==='prbc'?('1 unit (~'+v+' mL)'):(v>=1000?(v/1000)+' L bag':v+' mL bag')}const d=DRUGS[k],cm=concPerMl(k);if(cm==null)return'—';
   if(d.amtU==='units')return fmt(cm,cm<1?3:2)+' units/mL';
   if(d.u==='ng/kg/min')return Math.round(cm).toLocaleString()+' ng/mL';
   return (cm>=100?Math.round(cm):cm.toFixed(1)).toLocaleString()+' mcg/mL';}
-function doseFlag(k,dose){const d=DRUGS[k];
+function doseFlag(k,dose,drip){const d=DRUGS[k];
+  if(isVol(k)){
+    const rate=drip?volRate(drip):dose;
+    if(drip&&drip.k==='prbc'&&drip.mode==='bolus'){
+      const p=prbcPlan(drip);
+      if(!p||!p.ok)return{cls:'info',t:'Set the unit volume, a start-slow rate, and a total time (default 2 h; finish within 4 h of spike).'};
+      let t;
+      if(p.finishesDuringSlow)t=`Start ${Math.round(p.slowRate)} mL/hr × ${p.slowMin} min finishes the ${p.vol} mL unit. Stay with the patient and check vitals. Complete within 4 h of spike.`;
+      else if(p.mainRate==null)t=`Start ${Math.round(p.slowRate)} mL/hr × ${p.slowMin} min. Set a total time longer than 15 min so the remaining volume can finish. Must complete within 4 h of spike.`;
+      else t=`Start ${Math.round(p.slowRate)} mL/hr × ${p.slowMin} min (monitor for transfusion reaction), then ${Math.round(p.mainRate)} mL/hr to finish ${p.vol} mL in ${fmtPlanHours(p.totalMin)}. Stay with the patient and check vitals. Complete within 4 h of spike.`;
+      if(p.over4h)return{cls:'int',t:t+' ⚠️ This plan exceeds 4 h — blood must be finished within 4 h of spike.'};
+      return{cls:'ok',t};
+    }
+    if(!isNum(rate)||rate<=0)return{cls:'info',t:'Set an infusion rate or a bolus volume and time.'};
+    if(drip&&drip.mode==='bolus')return{cls:'ok',t:`Bolus ${drip.bolusMl} mL over ${drip.bolusMin} min (${Math.round(rate)} mL/hr). Reassess fluid responsiveness when it finishes.`};
+    return{cls:'ok',t:`Infusion ${Math.round(rate)} mL/hr. Reassess volume status; this is general guidance, not a protocol.`};
+  }
   if(!isNum(dose))return null;
   if(dose<=0)return{cls:'none',t:'Dose is 0 — infusion off.'};
   if(dose<d.lo)return{cls:'info',t:`Below usual starting range (${d.lo} ${d.u}). Fine for initiation/weaning; confirm intent.`};
@@ -1150,7 +1226,7 @@ const GUIDE={
   title:'Hypovolemic / hemorrhagic shock',
   cause:['<b>Treat the cause first — volume and hemostasis, not pressors.</b> Control bleeding (pressure, tourniquet, OR/IR, endoscopy); transfuse balanced blood products (whole blood or 1:1:1 where available); TXA within 3 h of trauma; keep calcium normal and the patient warm.','Non-hemorrhagic losses (GI, DKA, burns, sepsis-related third spacing): replace with isotonic balanced crystalloid, guided by dynamic measures.','Trauma without brain injury: permissive hypotension (SBP 80–90 / MAP 50–60) until bleeding is controlled; with severe TBI target MAP ≥80 (European guideline 2023).'],
   agents:[
-   {r:1,n:'Blood / crystalloid',d:null,t:'The “first-line agent” — restore preload. Fluid-responsive profile: low CVP, high PPV/SVV, high SVR, low CI.'},
+   {r:1,n:'Blood / crystalloid',d:['lr','prbc'],t:'The “first-line agent” — restore preload. Fluid-responsive profile: low CVP, high PPV/SVV, high SVR, low CI. Add crystalloid (LR or 0.9% NaCl) and/or PRBC; choose the product on the drip card.'},
    {r:2,n:'Norepinephrine',d:'norepi',t:'Bridge only: European 2023 guideline recommends adding NE to fluids/blood to maintain target pressure in life-threatening hypotension.'},
    {r:2,n:'Vasopressin',d:'vaso',t:'Temporizing adjunct; evidence limited.'},
    {r:3,n:'Early high-dose pressors',d:null,t:'Observational data link early/prolonged vasopressor use in uncontrolled hemorrhage with worse outcomes — don’t substitute for blood.'}],
@@ -1214,38 +1290,35 @@ function applyFold(el,st){if(!el||!st)return;el.querySelectorAll('details[data-f
 function prefersReducedMotion(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function playLoadMagic(btn){
   if(prefersReducedMotion())return;
-  const main=$('loadBtn');
-  const target=btn||main;
-  const wand=(target&&target.querySelector('.btn-load-wand'))||(main&&main.querySelector('.btn-load-wand'))||target||main;
-  if(!wand)return;
-  [main,target].forEach(el=>{
-    if(!el)return;
-    el.classList.remove('is-casting');
-    void el.offsetWidth;
-    el.classList.add('is-casting');
-  });
+  const target=(btn&&btn.querySelector&&btn.querySelector('.btn-load-spark')&&btn)||$('loadBtn');
+  if(!target)return;
+  const wand=target.querySelector('.btn-load-wand')||target;
+  target.classList.remove('is-casting');
+  void target.offsetWidth;
+  target.classList.add('is-casting');
   clearTimeout(playLoadMagic._castTimer);
   playLoadMagic._castTimer=setTimeout(()=>{
     document.querySelectorAll('.btn-load-suggestion.is-casting').forEach(el=>el.classList.remove('is-casting'));
   },480);
   document.querySelectorAll('.btn-load-burst').forEach(n=>n.remove());
-  const r=wand.getBoundingClientRect();
+  const spark=target.querySelector('.btn-load-spark');
+  const r=(spark||target).getBoundingClientRect();
   const burst=document.createElement('span');
   burst.className='btn-load-burst';
   burst.setAttribute('aria-hidden','true');
-  burst.style.left=(r.left+r.width*0.55)+'px';
-  burst.style.top=(r.top+r.height*0.4)+'px';
+  burst.style.left=((spark?r.right+2:r.right-4)).toFixed(1)+'px';
+  burst.style.top=(r.top+r.height/2).toFixed(1)+'px';
   const glyphs=['✨','⭐','✦','✧','✨','⭐','✦','✧'];
   const n=8;
   for(let i=0;i<n;i++){
     const s=document.createElement('span');
     s.className='btn-load-star';
     s.textContent=glyphs[i];
-    const ang=(-200+(260/(n-1))*i)*Math.PI/180;
-    const dist=32+(i%3)*14+Math.random()*8;
+    const ang=(-70+(140/(n-1))*i)*Math.PI/180;
+    const dist=30+(i%4)*11;
     s.style.setProperty('--dx',(Math.cos(ang)*dist).toFixed(1)+'px');
-    s.style.setProperty('--dy',(Math.sin(ang)*dist-6).toFixed(1)+'px');
-    s.style.setProperty('--rot',((Math.random()*90)-45).toFixed(1)+'deg');
+    s.style.setProperty('--dy',(Math.sin(ang)*dist).toFixed(1)+'px');
+    s.style.setProperty('--rot',((i*17)-60).toFixed(1)+'deg');
     s.style.animationDelay=(i*16)+'ms';
     burst.appendChild(s);
   }
@@ -1254,19 +1327,22 @@ function playLoadMagic(btn){
   playLoadMagic._burstTimer=setTimeout(()=>{if(burst.parentNode)burst.remove()},800);
 }
 function onLoadSuggestionClick(ev){
-  playLoadMagic(ev&&ev.currentTarget);
+  playLoadMagic((ev&&ev.currentTarget)||$('loadBtn'));
   loadSuggested();
 }
 window.playLoadMagic=playLoadMagic;
 window.dmLoadSuggested=(ev)=>{
-  playLoadMagic((ev&&ev.currentTarget)||document.querySelector('#suggest .btn-load-suggestion'));
-  loadSuggested();
+  onLoadSuggestionClick({currentTarget:$('loadBtn')});
   const el=document.querySelector('.b-drips');
   if(el&&window.innerWidth<860)el.scrollIntoView({behavior:'smooth',block:'start'});
 };
 function agentHTML(a,mode){
   const [cls,lab]=ROLE[a.r];
-  return `<div class="agent"><span class="badge ${cls}" title="${lab}">${lab.split(' ')[0]}</span><div style="min-width:0"><div class="an">${a.n}${a.d?' · <span style="font-weight:500;color:var(--text3);font-size:11.5px">'+DRUGS[a.d].lo+'–'+DRUGS[a.d].hi+' '+DRUGS[a.d].u+'</span>':''}</div><div class="ad">${a.t}</div></div>${a.d?`<button class="go add" onclick="dmAddDrip('${a.d}')" aria-label="Add ${a.n} drip">+ Drip</button>`:''}</div>`;
+  const keys=Array.isArray(a.d)?a.d:(a.d?[a.d]:[]);
+  const range=keys.length===1&&DRUGS[keys[0]]?(isVol(keys[0])?' · <span style="font-weight:500;color:var(--text3);font-size:11.5px">mL/hr or bolus</span>':' · <span style="font-weight:500;color:var(--text3);font-size:11.5px">'+DRUGS[keys[0]].lo+'–'+DRUGS[keys[0]].hi+' '+DRUGS[keys[0]].u+'</span>'):(keys.length>1?' · <span style="font-weight:500;color:var(--text3);font-size:11.5px">mL/hr or bolus</span>':'');
+  const addBtn=k=>{const lab2=k==='prbc'?'+ Blood':(k==='lr'||k==='ns'?'+ Crystalloid':'+ Drip');return `<button class="go add" onclick="dmAddDrip('${k}')" aria-label="Add ${DRUGS[k].n}">${keys.length===1?'+ Drip':lab2}</button>`};
+  const btns=keys.length===1?addBtn(keys[0]):keys.length?`<span class="agent-adds">${keys.map(addBtn).join('')}</span>`:'';
+  return `<div class="agent"><span class="badge ${cls}" title="${lab}">${lab.split(' ')[0]}</span><div style="min-width:0"><div class="an">${a.n}${range}</div><div class="ad">${a.t}</div></div>${btns}</div>`;
 }
 function causeText(x){
   const epiIM=isNum(S.wt)?Math.min(S.wt*0.01,0.5):null;
@@ -1289,7 +1365,6 @@ function renderSuggest(c,I){
   const open=k=>kept?!!kept[k]:(k==='cause'||k==='first');
   el.innerHTML=extra
     +`<div class="section-label" style="margin-top:.15rem">${g.title}</div>`
-    +`<button class="btn-load-suggestion" type="button" onclick="dmLoadSuggested(event)" aria-label="Load Suggestion – Drip Magic for ${TYPES.find(x=>x.k===t).short}"><span class="btn-load-wand" aria-hidden="true">🪄</span><span class="btn-load-text">Load Suggestion – Drip Magic</span><span class="btn-load-spark" aria-hidden="true">✨</span></button>`
     +foldBlock('cause','Treat the cause first',`<ul>${g.cause.map(x=>`<li>${causeText(x)}</li>`).join('')}</ul>`,open('cause'))
     +foldBlock('first','First-line',first.map(a=>agentHTML(a,'drip')).join('')||'<div class="sub">None listed.</div>',open('first'))
     +(sec.length?foldBlock('second','Second-line / adjunct',sec.map(a=>agentHTML(a,'drip')).join(''),open('second')):'')
@@ -1382,7 +1457,9 @@ function renderRef(){
   const box=$('refTable');if(!box)return;
   const wt=S.wt,running=new Set(DRIPS.map(d=>d.k));
   let h='<tr><th>Drug</th><th>Conc</th><th>Usual range</th><th>mL/hr at low</th><th>mL/hr at high</th></tr>';
-  DORDER.forEach(k=>{const d=DRUGS[k];const lo=doseToRate(k,d.lo,wt),hi=doseToRate(k,d.hi,wt);
+  DORDER.forEach(k=>{const d=DRUGS[k];
+    if(isVol(k)){h+=`<tr style="${running.has(k)?'background:var(--harmony-light)':''}"><td><b>${d.n}</b></td><td>${concLabel(k)}</td><td>${k==='prbc'?'1 unit (~300–350 mL): start slow × 15 min, then finish within 4 h, or mL/hr':'500–1000 mL bolus or mL/hr infusion'}</td><td>—</td><td>—</td></tr>`;return}
+    const lo=doseToRate(k,d.lo,wt),hi=doseToRate(k,d.hi,wt);
     h+=`<tr style="${running.has(k)?'background:var(--harmony-light)':''}"><td><b>${d.n}</b></td><td>${concLabel(k)}</td><td>${d.lo}–${d.hi} ${d.u}</td><td>${isNum(lo)?lo.toFixed(lo<10?2:1):'—'}</td><td>${isNum(hi)?hi.toFixed(hi<10?2:1):'—'}</td></tr>`});
   box.innerHTML=h;
 }
@@ -1412,17 +1489,19 @@ function renderShockSel(I){
 }
 
 /* ═══════════ v2: DRIPS (IV bags) ═══════════ */
-const START={norepi:0.05,epi:0.05,phenyl:0.5,vaso:0.03,dopa:5,dobut:2.5,mil:0.25,angII:20};
-const DCOL={norepi:'#7b4bd6',epi:'#e2364f',phenyl:'#2f8fd8',vaso:'#16a085',dopa:'#e67e22',dobut:'#d4a017',mil:'#c0398f',angII:'#3d5a80'};
-const PSHORT={norepi:'NOREPI',epi:'EPI',phenyl:'PHENYL',vaso:'VASO',dopa:'DOPA',dobut:'DOBUT',mil:'MILRIN',angII:'ANG II'};
-const DSHORT={norepi:'NOREPI',epi:'EPI',phenyl:'PHENYL',vaso:'VASOPRESSIN',dopa:'DOPAMINE',dobut:'DOBUTAMINE',mil:'MILRINONE',angII:'ANGIOTENSIN II'};
-const SUGG={septic:['norepi'],cardio:['norepi','dobut'],rv:['norepi','dobut'],hypovol:[],obstr:['norepi'],tamp:[],anaph:['epi'],neuro:['norepi']};
-const SUGG_NOTE={hypovol:'Hypovolemic/hemorrhagic: volume and blood first — no drip is preloaded. Add norepinephrine only as a bridge for life-threatening hypotension.',tamp:'Tamponade: drain it (pericardiocentesis/surgery). No drip preloaded — norepinephrine only as a short bridge; preload-dependent, so a fluid bolus can temporize.'};
+const START={norepi:0.05,epi:0.05,phenyl:0.5,vaso:0.03,dopa:5,dobut:2.5,mil:0.25,angII:20,lr:2000,ns:2000,prbc:120};
+const DCOL={norepi:'#7b4bd6',epi:'#e2364f',phenyl:'#2f8fd8',vaso:'#16a085',dopa:'#e67e22',dobut:'#d4a017',mil:'#c0398f',angII:'#3d5a80',lr:'#7ec8e3',ns:'#8fb8d4',prbc:'#7a1520'};
+const PSHORT={norepi:'NOREPI',epi:'EPI',phenyl:'PHENYL',vaso:'VASO',dopa:'DOPA',dobut:'DOBUT',mil:'MILRIN',angII:'ANG II',lr:'LR',ns:'NS',prbc:'PRBC'};
+const DSHORT={norepi:'NOREPI',epi:'EPI',phenyl:'PHENYL',vaso:'VASOPRESSIN',dopa:'DOPAMINE',dobut:'DOBUTAMINE',mil:'MILRINONE',angII:'ANGIOTENSIN II',lr:'LR',ns:'0.9% NaCl',prbc:'PRBC'};
+const SUGG={septic:['norepi'],cardio:['norepi','dobut'],rv:['norepi','dobut'],hypovol:['lr','prbc'],obstr:['norepi'],tamp:[],anaph:['epi'],neuro:['norepi']};
+const SUGG_NOTE={hypovol:'Hypovolemic/hemorrhagic: volume first — an example crystalloid bolus (LR 500 mL over 15 min) and a PRBC unit are preloaded (start slowly at 120 mL/hr for 15 min, then increase to finish in ~2 h, within 4 h of spike). Use blood for hemorrhage and crystalloid for non-hemorrhagic losses; reassess often. Add norepinephrine only as a short bridge for life-threatening hypotension.',tamp:'Tamponade: drain it (pericardiocentesis/surgery). No drip preloaded — norepinephrine only as a short bridge; preload-dependent, so a fluid bolus can temporize.'};
 let DRIPS=[],dripUid=0,dripMsg='';
 function addDrip(k,dose){
   if(DRIPS.some(d=>d.k===k)){dripMsg=`${DRUGS[k].n} is already running — adjust its pump instead.`;renderDrips();return}
   if(DRIPS.length>=6){dripMsg='Max 6 drips in this prototype.';renderDrips();return}
-  dripMsg='';DRIPS.push({uid:++dripUid,k,dose:dose!=null?dose:START[k]});renderDrips();
+  dripMsg='';
+  const row=isVol(k)?Object.assign({uid:++dripUid,k},volDefaults(k),dose!=null?{dose}:null):{uid:++dripUid,k,dose:dose!=null?dose:START[k]};
+  DRIPS.push(row);renderDrips();
 }
 window.dmAddDrip=k=>{addDrip(k);const el=document.querySelector('.b-drips');if(el&&window.innerWidth<860)el.scrollIntoView({behavior:'smooth',block:'start'})};
 function removeDrip(uid){DRIPS=DRIPS.filter(d=>d.uid!==uid);dripMsg='';renderDrips()}
@@ -1430,25 +1509,25 @@ function loadSuggested(){
   const t=effType(lastI);
   if(!t){dripMsg='No shock type selected or detected — pick one from the dropdown first.';renderDrips();return}
   DRIPS=[];dripMsg=SUGG_NOTE[t]||`Loaded example <b>starting</b> doses for ${TYPES.find(x=>x.k===t).short} — titrate to MAP/perfusion goals.`;
-  SUGG[t].forEach(k=>DRIPS.push({uid:++dripUid,k,dose:START[k]}));renderDrips();
+  SUGG[t].forEach(k=>DRIPS.push(isVol(k)?Object.assign({uid:++dripUid,k},volDefaults(k)):{uid:++dripUid,k,dose:START[k]}));renderDrips();
 }
 function bagSVG(d){
-  const k=d.k,D=DRUGS[k],c=CONC[k],col=DCOL[k];
-  const amt=(c.a>=1?c.a:c.a)+' '+D.amtU;
+  const k=d.k,D=DRUGS[k],c=CONC[k],col=DCOL[k],vol=isVol(k);
+  const amt=vol?(c.v+' mL'):((c.a>=1?c.a:c.a)+' '+D.amtU);
   return `<svg class="bag" viewBox="0 0 120 200" aria-hidden="true">
    <defs><clipPath id="bc${d.uid}"><path d="M24,18 h72 a10,10 0 0 1 10,10 v76 q0,18 -20,26 l-14,6 h-24 l-14,-6 q-20,-8 -20,-26 v-76 a10,10 0 0 1 10,-10 z"/></clipPath>
    <linearGradient id="bg${d.uid}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#eef5f6" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient></defs>
    <circle cx="60" cy="8" r="5.5" fill="none" stroke="#8d9ca1" stroke-width="2.5"/>
    <rect x="52" y="12" width="16" height="7" rx="2" fill="#c9d3d6"/>
    <path d="M24,18 h72 a10,10 0 0 1 10,10 v76 q0,18 -20,26 l-14,6 h-24 l-14,-6 q-20,-8 -20,-26 v-76 a10,10 0 0 1 10,-10 z" fill="url(#bg${d.uid})" stroke="#9fb3b8" stroke-width="2"/>
-   <g clip-path="url(#bc${d.uid})"><rect class="fluid" x="10" y="34" width="100" height="110" fill="${col}" opacity=".16"/><path class="fluidtop" d="M10,34 q12,-4 25,0 t25,0 t25,0 t25,0 v4 h-100z" fill="${col}" opacity=".22"/></g>
+   <g clip-path="url(#bc${d.uid})"><rect class="fluid" x="10" y="34" width="100" height="110" fill="${col}" opacity="${vol?(k==='prbc'?.45:.28):'.16'}"/><path class="fluidtop" d="M10,34 q12,-4 25,0 t25,0 t25,0 t25,0 v4 h-100z" fill="${col}" opacity=".22"/></g>
    ${[40,55,70,85,100].map((y,i)=>`<line x1="98" x2="104" y1="${y}" y2="${y}" stroke="#a9b9bd" stroke-width="1"/>`).join('')}
    <rect x="26" y="44" width="68" height="50" rx="4" fill="#fff" stroke="${col}" stroke-width="1.5"/>
    <rect x="26" y="44" width="68" height="12" rx="4" fill="${col}"/><rect x="26" y="50" width="68" height="6" fill="${col}"/>
    <text x="60" y="53.5" text-anchor="middle" font-size="${DSHORT[k].length>10?6.4:8}" font-weight="800" fill="#fff" font-family="Helvetica,Arial">${DSHORT[k]}</text>
-   <text x="60" y="68" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1a2830" font-family="Helvetica,Arial" class="bagAmt">${amt} / ${c.v} mL</text>
+   <text x="60" y="68" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1a2830" font-family="Helvetica,Arial" class="bagAmt">${vol?amt:`${amt} / ${c.v} mL`}</text>
    <text x="60" y="80" text-anchor="middle" font-size="8" fill="#3d5260" font-family="Helvetica,Arial" class="bagConc">${concLabel(k)}</text>
-   <text x="60" y="90" text-anchor="middle" font-size="6.5" fill="#6b8593" font-family="Helvetica,Arial">HIGH ALERT ⚠</text>
+   ${vol?'':'<text x="60" y="90" text-anchor="middle" font-size="6.5" fill="#6b8593" font-family="Helvetica,Arial">HIGH ALERT ⚠</text>'}
    <rect x="54" y="135" width="12" height="12" rx="2" fill="#c9d3d6" stroke="#9fb3b8"/>
    <rect x="49" y="147" width="22" height="32" rx="6" fill="rgba(235,244,245,.9)" stroke="#9fb3b8" stroke-width="1.5"/>
    <rect x="51" y="168" width="18" height="9" rx="3" fill="${col}" opacity=".3"/>
@@ -1456,7 +1535,36 @@ function bagSVG(d){
    <path d="M60,179 v8 q0,8 -10,10 q-14,3 -20,3" fill="none" stroke="#b8c6ca" stroke-width="3" stroke-linecap="round"/>
   </svg>`;
 }
+function volCard(d){
+  const D=DRUGS[d.k],blood=d.k==='prbc';
+  return `<div class="drip drip-vol" id="drip-${d.uid}" data-k="${d.k}">
+   <button class="drip-x" aria-label="Remove ${D.n}" onclick="dmRemoveDrip(${d.uid})">✕</button>
+   ${bagSVG(d)}
+   <div class="pump" id="pump-${d.uid}"><div class="pn"><span>${PSHORT[d.k]}</span><span class="gtt"></span></div>
+     <div class="pd"><span class="dv"></span> <small class="du">mL</small></div><div class="pr"><span class="rv"></span> <small>mL/hr</small></div><div class="pnext" hidden></div></div>
+   <div class="vol-modes" role="group" aria-label="Infusion or bolus">
+     <button type="button" class="tb vm-inf">Infusion mL/hr</button>
+     <button type="button" class="tb vm-bol">Bolus</button>
+   </div>
+   <div class="vol-inf">
+     <input type="range" class="dr" min="0" max="${D.smax}" step="${D.sstep}" aria-label="${D.n} infusion rate">
+     <div class="drip-ins"><label>Rate mL/hr<input type="number" class="rn" step="any" inputmode="decimal"></label></div>
+   </div>
+   <div class="vol-bol">
+     <div class="vol-presets">${D.bolusOpts.map(v=>`<button type="button" class="tb vp" data-ml="${v}">${v>=1000?(v/1000)+' L':v+' mL'}</button>`).join('')}</div>
+     <div class="drip-ins"><label>Volume mL<input type="number" class="bv" step="any" inputmode="decimal"></label>${blood?`<label>Total time h<input type="number" class="bt" step="any" min="0.25" inputmode="decimal" aria-label="PRBC total transfusion time in hours"></label>`:`<label>Over min<input type="number" class="bm" step="any" inputmode="decimal"></label>`}</div>
+     ${blood?`<div class="vol-presets tot-presets"><button type="button" class="tb tp" data-min="120">2 h</button><button type="button" class="tb tp" data-min="180">3 h</button><button type="button" class="tb tp" data-min="240">4 h</button></div>
+     <div class="prbc-slow"><label>Start slow mL/hr<input type="number" class="sr" step="any" inputmode="decimal" aria-label="PRBC start-slow rate in mL/hr"></label><div class="prbc-slow-lab">Start slow × 15 min, monitor for transfusion reaction</div></div>`:''}
+     <div class="vol-rate-hint"></div>
+   </div>
+   ${blood?`<label class="mtp"><input type="checkbox" class="mtp-on"> MTP 1:1:1 note (plasma + platelets)</label><div class="mtp-note" hidden>Massive transfusion: give plasma and platelets in a 1:1:1 ratio with PRBC, per institutional protocol. Keep the patient warm and watch ionized calcium. Rapid infusion per protocol may override the usual 15-minute slow start.</div>`:''}
+   <select class="dc" aria-label="${blood?'Unit volume':'Bag size'}">${D.conc.map((x,i)=>`<option value="${i}">${x[2]}</option>`).join('')}</select>
+   <details class="fold"><summary>Dosing note</summary><div class="fold-body"><div class="sub" style="margin:0">${D.note}</div></div></details>
+   <div class="dflag"></div>
+  </div>`;
+}
 function dripCard(d){
+  if(isVol(d.k))return volCard(d);
   const D=DRUGS[d.k];
   return `<div class="drip" id="drip-${d.uid}" data-k="${d.k}">
    <button class="drip-x" aria-label="Remove ${D.n}" onclick="dmRemoveDrip(${d.uid})">✕</button>
@@ -1478,6 +1586,29 @@ function renderDrips(){
   else box.innerHTML=DRIPS.map(dripCard).join('');
   DRIPS.forEach(d=>{
     const el=$('drip-'+d.uid);
+    if(isVol(d.k)){
+      const setBolus=()=>{
+        if(d.k==='prbc'){if(!isNum(d.slowMlHr)||d.slowMlHr<=0)d.slowMlHr=PRBC_SLOW_MLHR;if(!isNum(d.totalMin)||d.totalMin<=0)d.totalMin=PRBC_TOTAL_MIN;if(!isNum(d.slowMin)||d.slowMin<=0)d.slowMin=PRBC_SLOW_MIN;const p=prbcPlan(d);if(p&&p.ok)d.dose=p.currentRate}
+        else if(isNum(d.bolusMl)&&isNum(d.bolusMin)&&d.bolusMin>0)d.dose=d.bolusMl*60/d.bolusMin;
+        updDrip(d);dripTotals();
+      };
+      el.querySelector('.vm-inf').onclick=()=>{d.mode='infusion';if(!isNum(d.dose))d.dose=volRate(d)||100;updDrip(d);dripTotals()};
+      el.querySelector('.vm-bol').onclick=()=>{d.mode='bolus';if(!isNum(d.bolusMl))d.bolusMl=d.k==='prbc'?350:500;if(d.k==='prbc'){if(!isNum(d.slowMlHr))d.slowMlHr=PRBC_SLOW_MLHR;if(!isNum(d.totalMin))d.totalMin=PRBC_TOTAL_MIN;if(!isNum(d.slowMin))d.slowMin=PRBC_SLOW_MIN}else if(!isNum(d.bolusMin))d.bolusMin=15;setBolus()};
+      el.querySelector('.dr').addEventListener('input',e=>{d.mode='infusion';d.dose=parseFloat(e.target.value);updDrip(d,'r');dripTotals()});
+      el.querySelector('.rn').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(d.mode==='bolus'&&d.k!=='prbc'){d.dose=isFinite(v)?v:null;if(isNum(d.dose)&&d.bolusMl>0&&d.dose>0)d.bolusMin=+(d.bolusMl*60/d.dose).toFixed(1)}else d.dose=isFinite(v)?v:null;updDrip(d,'rate');dripTotals()});
+      el.querySelectorAll('.vp').forEach(b=>b.onclick=()=>{d.mode='bolus';d.bolusMl=+b.dataset.ml;if(d.k==='prbc'){if(!isNum(d.totalMin)||d.totalMin<=0)d.totalMin=PRBC_TOTAL_MIN}else if(!isNum(d.bolusMin)||d.bolusMin<=0)d.bolusMin=15;setBolus()});
+      el.querySelector('.bv').addEventListener('input',e=>{d.mode='bolus';d.bolusMl=parseFloat(e.target.value);setBolus()});
+      const bm=el.querySelector('.bm');if(bm)bm.addEventListener('input',e=>{d.mode='bolus';d.bolusMin=parseFloat(e.target.value);setBolus()});
+      const sr=el.querySelector('.sr');if(sr)sr.addEventListener('input',e=>{d.mode='bolus';d.slowMlHr=parseFloat(e.target.value);setBolus()});
+      const bt=el.querySelector('.bt');if(bt)bt.addEventListener('input',e=>{d.mode='bolus';const h=parseFloat(e.target.value);d.totalMin=isFinite(h)&&h>0?h*60:null;setBolus()});
+      el.querySelectorAll('.tp').forEach(b=>b.onclick=()=>{d.mode='bolus';d.totalMin=+b.dataset.min;setBolus()});
+      const mtp=el.querySelector('.mtp-on');if(mtp){mtp.checked=!!d.mtp;mtp.addEventListener('change',()=>{d.mtp=mtp.checked;updDrip(d)})}
+      const sc=el.querySelector('.dc');
+      const paintConc=()=>{const i=matchConc(d.k);if(document.activeElement!==sc)sc.value=i>=0?String(i):'0';el.querySelector('.bagAmt').textContent=CONC[d.k].v+' mL';el.querySelector('.bagConc').textContent=concLabel(d.k)};
+      paintConc();
+      sc.addEventListener('change',()=>{const i=+sc.value;const x=DRUGS[d.k].conc[i];if(x){CONC[d.k].a=x[0];CONC[d.k].v=x[1];if(d.k==='prbc'&&d.mode==='bolus')d.bolusMl=x[1]}paintConc();updDrip(d);dripTotals();renderRef()});
+      updDrip(d);return;
+    }
     el.querySelector('.dr').addEventListener('input',e=>{d.dose=parseFloat(e.target.value);updDrip(d,'r');dripTotals()});
     el.querySelector('.dn').addEventListener('input',e=>{const v=parseFloat(e.target.value);d.dose=isFinite(v)?v:null;updDrip(d,'n');dripTotals()});
     el.querySelector('.rn').addEventListener('input',e=>{const v=parseFloat(e.target.value);d.dose=isFinite(v)?rateToDose(d.k,v,S.wt):null;updDrip(d,'rate');dripTotals()});
@@ -1495,6 +1626,54 @@ function renderDrips(){
 window.dmRemoveDrip=removeDrip;
 function updDrip(d,from){
   const el=$('drip-'+d.uid);if(!el)return;const D=DRUGS[d.k];
+  if(isVol(d.k)){
+    const bloodBolus=d.k==='prbc'&&d.mode==='bolus';
+    const plan=bloodBolus?prbcPlan(d):null;
+    if(bloodBolus&&plan&&plan.ok)d.dose=plan.currentRate;
+    else if(d.mode==='bolus'&&isNum(d.bolusMl)&&isNum(d.bolusMin)&&d.bolusMin>0)d.dose=d.bolusMl*60/d.bolusMin;
+    const rate=volRate(d);
+    el.classList.toggle('is-bolus',d.mode==='bolus');
+    el.querySelector('.vm-inf').classList.toggle('on',d.mode!=='bolus');
+    el.querySelector('.vm-bol').classList.toggle('on',d.mode==='bolus');
+    if(from!=='r'&&d.mode!=='bolus')el.querySelector('.dr').value=isNum(d.dose)?d.dose:0;
+    if(from!=='rate'){const rn=el.querySelector('.rn');if(rn&&document.activeElement!==rn)rn.value=isNum(rate)?(+rate).toFixed(0):''}
+    const bv=el.querySelector('.bv'),bm=el.querySelector('.bm'),sr=el.querySelector('.sr'),bt=el.querySelector('.bt');
+    if(bv&&document.activeElement!==bv)bv.value=isNum(d.bolusMl)?d.bolusMl:'';
+    if(bm&&document.activeElement!==bm)bm.value=isNum(d.bolusMin)?d.bolusMin:'';
+    if(sr&&document.activeElement!==sr)sr.value=isNum(d.slowMlHr)?d.slowMlHr:'';
+    if(bt&&document.activeElement!==bt)bt.value=isNum(d.totalMin)?+(d.totalMin/60).toFixed(2).replace(/0+$/,'').replace(/\.$/,''):'';
+    el.querySelectorAll('.vp').forEach(b=>b.classList.toggle('on',d.mode==='bolus'&&+b.dataset.ml===d.bolusMl));
+    el.querySelectorAll('.tp').forEach(b=>b.classList.toggle('on',bloodBolus&&isNum(d.totalMin)&&+b.dataset.min===d.totalMin));
+    const hint=el.querySelector('.vol-rate-hint');
+    const nx=el.querySelector('.pnext');
+    const prS=el.querySelector('.pr small');
+    if(bloodBolus&&plan&&plan.ok){
+      el.querySelector('.dv').textContent=Math.round(plan.currentRate);
+      el.querySelector('.du').textContent='mL/hr · start × '+plan.slowMin+' min';
+      el.querySelector('.rv').textContent=Math.round(plan.currentRate);
+      if(prS)prS.textContent='mL/hr now';
+      if(nx){if(plan.mainRate!=null){nx.hidden=false;nx.textContent='then '+Math.round(plan.mainRate)+' mL/hr to finish in '+fmtPlanHours(plan.totalMin)}else{nx.hidden=true;nx.textContent=''}}
+      if(hint)hint.textContent=plan.mainRate!=null?('Then '+Math.round(plan.mainRate)+' mL/hr for '+Math.round(plan.remMin)+' min to finish in '+fmtPlanHours(plan.totalMin)+' (must complete within 4 h of spike).'):(plan.finishesDuringSlow?('Unit finishes during the slow start ('+fmtPlanHours(plan.actualMin)+').'):'Set a total time longer than 15 min to finish the unit.');
+    }else{
+      if(hint)hint.textContent=d.mode==='bolus'&&isNum(rate)?`Pump rate ${Math.round(rate)} mL/hr`:'';
+      el.querySelector('.dv').textContent=d.mode==='bolus'&&isNum(d.bolusMl)?`${d.bolusMl}`:(isNum(rate)?Math.round(rate):'--');
+      el.querySelector('.du').textContent=d.mode==='bolus'?(isNum(d.bolusMin)?`mL / ${d.bolusMin} min`:'mL'):'mL/hr';
+      el.querySelector('.rv').textContent=isNum(rate)?Math.round(rate):'--';
+      if(prS)prS.textContent='mL/hr';
+      if(nx){nx.hidden=true;nx.textContent=''}
+    }
+    const drop=el.querySelector('.drop');
+    if(isNum(rate)&&rate>0){const factor=d.k==='prbc'?10:15;const gttMin=rate*factor/60;const per=gttMin>0?60/gttMin:0;drop.style.display='';drop.style.setProperty('--dur',Math.max(0.25,Math.min(8,per)).toFixed(3)+'s');drop.dataset.period=per.toFixed(3);el.querySelector('.gtt').textContent=d.mode==='bolus'?'':(Math.round(gttMin)+' gtt/min · '+(d.k==='prbc'?'blood tubing 10 gtt/mL':'15 gtt/mL tubing'))}
+    else{drop.style.display='none';drop.dataset.period='0';el.querySelector('.gtt').textContent='PAUSED'}
+    const hrs=bloodBolus&&plan&&plan.ok?(plan.actualMin/60):(isNum(rate)&&rate>0?CONC[d.k].v/rate:null);
+    const fl=doseFlag(d.k,d.dose,d);
+    el.classList.remove('f-int','f-high');
+    el.querySelector('.pump').classList.remove('f-int','f-high');
+    const f=el.querySelector('.dflag');f.className='dflag '+(fl?fl.cls:'none');
+    f.innerHTML=(fl?fl.t:'')+(hrs?` <span style="opacity:.75">· bag ≈ ${hrs<100?hrs.toFixed(1):'>100'} h</span>`:'');
+    const note=el.querySelector('.mtp-note');if(note)note.hidden=!d.mtp;
+    return;
+  }
   const rate=doseToRate(d.k,d.dose,S.wt);
   if(from!=='r')el.querySelector('.dr').value=isNum(d.dose)?d.dose:0;
   if(from!=='n')el.querySelector('.dn').value=isNum(d.dose)?+(+d.dose).toFixed(D.dec+1):'';
@@ -1521,9 +1700,26 @@ function nee(){ // Kotani 2023 norepinephrine-equivalent (vasopressors only)
   return any?t:null;
 }
 function dripTotals(){
-  const tot=DRIPS.reduce((a,d)=>{const r=doseToRate(d.k,d.dose,S.wt);return a+(isNum(r)?r:0)},0);
+  let cont=0;const boluses=[];
+  DRIPS.forEach(d=>{
+    if(isVol(d.k)&&d.mode==='bolus'){
+      if(d.k==='prbc'){const p=prbcPlan(d);if(p&&p.ok)boluses.push({k:d.k,ml:p.vol,label:prbcBolusLabel(p)});return}
+      if(isNum(d.bolusMl)&&d.bolusMl>0&&isNum(d.bolusMin)&&d.bolusMin>0)boluses.push({k:d.k,ml:d.bolusMl,label:PSHORT[d.k]+' '+d.bolusMl+' mL over '+d.bolusMin+' min'});
+      return;
+    }
+    const r=doseToRate(d.k,d.dose,S.wt);if(isNum(r))cont+=r;
+  });
   const n=nee();
-  $('dripSummary').innerHTML=(dripMsg?`<div class="note info" style="margin:.5rem 0 0">${dripMsg}</div>`:'')+(DRIPS.length?`<div class="dsum"><span>💧 Total drip volume ${tot.toFixed(1)} mL/hr (${(tot*24).toFixed(0)} mL/day)</span>${n!=null?`<span title="Kotani 2023 NEE: NE + epi + dopamine/100 + 0.06×phenylephrine + 2.5×vasopressin (U/min) + 0.0025×angiotensin II (ng/kg/min)">NE-equivalent ≈ ${n.toFixed(2)} mcg/kg/min</span>`:''}</div>`:'');
+  let volTxt='';
+  if(DRIPS.length){
+    if(boluses.length){
+      const list=boluses.map(b=>b.label).join(', ');
+      const btot=boluses.reduce((a,b)=>a+b.ml,0);
+      const contTxt=cont>0?('Continuous '+cont.toFixed(1)+' mL/hr ('+(cont*24).toFixed(0)+' mL/day)'):'Continuous 0 mL/hr';
+      volTxt='💧 '+contTxt+' · Boluses running: '+list+' ('+btot+' mL total)';
+    }else volTxt='💧 Total drip volume '+cont.toFixed(1)+' mL/hr ('+(cont*24).toFixed(0)+' mL/day)';
+  }
+  $('dripSummary').innerHTML=(dripMsg?`<div class="note info" style="margin:.5rem 0 0">${dripMsg}</div>`:'')+(volTxt?`<div class="dsum"><span>${volTxt}</span>${n!=null?`<span title="Kotani 2023 NEE: NE + epi + dopamine/100 + 0.06×phenylephrine + 2.5×vasopressin (U/min) + 0.0025×angiotensin II (ng/kg/min)">NE-equivalent ≈ ${n.toFixed(2)} mcg/kg/min</span>`:''}</div>`:'');
   const C=[];const has=k=>DRIPS.find(d=>d.k===k&&isNum(d.dose)&&d.dose>0);
   const t=effType(lastI),c=lastC||calc();
   const ne=has('norepi');
@@ -1537,7 +1733,7 @@ function dripTotals(){
   if((has('epi')||has('dopa')||has('dobut'))&&c.hr!=null&&c.hr>=130)C.push(['int',`HR ${c.hr}: epinephrine, dopamine and dobutamine are chronotropic — watch for tachyarrhythmias.`]);
   if(has('mil'))C.push(['info','Milrinone is renally cleared (long half-life) — reduce the dose for CrCl <50 mL/min.']);
   if(has('angII'))C.push(['info','Angiotensin II: central line recommended and VTE prophylaxis per label.']);
-  if(!isNum(S.wt)&&DRIPS.some(d=>DRUGS[d.k].u!=='units/min'))C.push(['high','Enter a weight — weight-based rates can’t be calculated.']);
+  if(!isNum(S.wt)&&DRIPS.some(d=>!isVol(d.k)&&DRUGS[d.k].u!=='units/min'))C.push(['high','Enter a weight — weight-based rates can’t be calculated.']);
   $('dripChecks').innerHTML=C.map(([cl,tx])=>`<div class="hint ${cl}">${tx}</div>`).join('');
 }
 function buildDripUI(){
@@ -1919,7 +2115,7 @@ function initBanner(){
 }
 buildRows();buildPresets();buildSources();buildHeart();
 syncAll();$('live').classList.add('show');buildDripUI();update();startMonitor();initBanner();
-window.DM={monSample,MON,HCUR,get heartState(){return heartState},get heartMood(){return heartMood},heartMoodFrom,isFlatline,get DRIPS(){return DRIPS},addDrip,removeDrip,loadSuggested,nee,setSel:v=>{selType=v;update()},S,calc,interpret,flagFor,doseToRate,rateToDose,concPerMl,CONC,DRUGS,loadPreset,hints,setState:(o)=>{Object.assign(S,o);syncAll();update()},get mapMode(){return mapMode}};
+window.DM={monSample,MON,HCUR,get heartState(){return heartState},get heartMood(){return heartMood},heartMoodFrom,isFlatline,get DRIPS(){return DRIPS},addDrip,removeDrip,loadSuggested,nee,setSel:v=>{selType=v;update()},S,calc,interpret,flagFor,isVol,volRate,prbcPlan,doseToRate,rateToDose,concPerMl,CONC,DRUGS,loadPreset,hints,setState:(o)=>{Object.assign(S,o);syncAll();update()},get mapMode(){return mapMode}};
 })();
 </script>
 </body>
