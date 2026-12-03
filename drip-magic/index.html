@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#214C52">
 <title>Drip Magic v2 — Pressor &amp; Inotrope Decision Support</title>
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
 <!-- Drip Magic prototype. Single self-contained file: no network requests, no storage, no patient data leaves this page. -->
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -27,19 +30,22 @@ a{color:var(--remedy-mid)}
 
 /* ── Nav ── */
 nav{position:sticky;top:0;z-index:100;background:var(--remedy);height:var(--nav-h);display:flex;align-items:center;border-bottom:3px solid var(--harmony)}
-.nav-inner{max-width:1100px;margin:0 auto;padding:0 1.25rem;width:100%;display:flex;align-items:center;gap:8px}
+.nav-inner{max-width:none;margin:0;padding:0 12px;width:100%;display:flex;align-items:center;gap:8px}
 .k-home{display:flex;align-items:center;gap:8px;text-decoration:none;flex:none;padding-right:10px;margin-right:2px;border-right:1px solid rgba(255,255,255,.18);min-width:0}
-.k-home svg{display:block;flex:none}
-.k-home-text{font-size:12px;font-weight:700;color:rgba(255,255,255,.8);letter-spacing:.01em;white-space:nowrap;line-height:1.15}
-.k-home:hover .k-home-text{color:#fff}
+.k-home-mark,.k-home-mark-simple{display:block;height:38px;width:auto;flex:none}
+.k-home-mark-simple{display:none}
+.k-home-text{font-size:14px;font-weight:800;color:#fff;letter-spacing:.01em;white-space:nowrap;line-height:1.15}
+.k-home:hover .k-home-text{color:#fff;text-shadow:0 0 10px rgba(95,205,188,.55)}
 .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;min-width:0}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--harmony);display:flex;align-items:center;justify-content:center;flex:none}
-.nav-brand-text h1{font-size:14px;font-weight:700;color:#fff;letter-spacing:.01em;white-space:nowrap}
-.nav-brand-text p{font-size:10.5px;color:rgba(255,255,255,.55);white-space:nowrap}
-.nav-links{display:flex;gap:2px}
-.nav-link{padding:8px 14px;border-radius:var(--r);background:none;border:none;color:rgba(255,255,255,.7);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap}
-.nav-link:hover{background:rgba(255,255,255,.1);color:#fff}
-.nav-link.active{background:rgba(95,205,188,.2);color:var(--harmony)}
+.nav-brand-text h1{font-size:15px;font-weight:700;color:#fff;letter-spacing:.01em;white-space:nowrap}
+.nav-brand-text p{font-size:10.5px;color:rgba(255,255,255,.7);white-space:nowrap}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-link{padding:7px 14px;border-radius:999px;background:none;border:none;color:#fff;font-size:13px;font-weight:650;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s,color .15s,box-shadow .15s;white-space:nowrap;text-decoration:none}
+.nav-link:hover{background:rgba(95,205,188,.14);color:#fff;box-shadow:inset 0 -2px 0 0 var(--harmony),0 0 10px rgba(95,205,188,.28)}
+.nav-link.active{background:var(--harmony);color:var(--remedy-dark);font-weight:700;box-shadow:none}
+.nav-link.active:hover{background:var(--harmony);color:var(--remedy-dark);box-shadow:0 0 10px rgba(95,205,188,.35)}
+.nav-link:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 /* ── Disclaimer ── */
 .disclaimer{background:var(--high-bg);border-bottom:1px solid var(--high-border);color:var(--high-text);font-size:12px;line-height:1.45;padding:7px 1.25rem 7px 1.25rem;position:relative}
@@ -208,10 +214,12 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
 
 @media(max-width:600px){
   .desk-only{display:none}
-  .nav-inner{padding:0 .5rem;gap:2px}
+  .nav-inner{padding:0 8px;gap:2px}
   .nav-brand-text p{display:none}
   .k-home-text{display:none}
   .k-home{padding-right:6px;margin-right:0;gap:0}
+  .k-home-mark{display:none}
+  .k-home-mark-simple{display:block;height:32px}
   .nav-link{padding:7px 8px;font-size:12px}
   .page{padding:.8rem .7rem 2.5rem}
   .card{padding:.9rem .9rem}
@@ -393,7 +401,8 @@ details.fold .fold-body>:last-child{margin-bottom:0}
 <nav>
   <div class="nav-inner">
     <a class="k-home" href="../" title="Kat's Clinical Tools" aria-label="Kat's Clinical Tools">
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="6" fill="rgba(95,205,188,0.25)"/><text x="14" y="19.5" text-anchor="middle" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-weight="800" font-size="15" fill="white">K</text></svg>
+      <img class="k-home-mark" src="../brand-mark-dark.png" width="162" height="126" alt="">
+      <img class="k-home-mark-simple" src="../brand-mark-simple-dark.png" width="135" height="126" alt="">
       <span class="k-home-text">Kat's Clinical Tools</span>
     </a>
     <a class="nav-brand" href="#" onclick="showPage('assess');return false">
@@ -871,7 +880,7 @@ const SRC={
  scai19:['Baran DA, et al. SCAI clinical expert consensus statement on the classification of cardiogenic shock. Catheter Cardiovasc Interv 2019;94:29–37.','https://doi.org/10.1002/ccd.28329'],
  scai26:['Baran DA, Naidu SS, et al. 2026 SCAI SHOCK Classification Expert Consensus Update: Refined Staging and Incorporation of Clinical Phenotypes and Patient Populations. J Soc Cardiovasc Angiogr Interv 2026. <em>Updates and supersedes the 2022 SCAI SHOCK stage update (Naidu SS, et al. J Am Coll Cardiol 2022;79:933–946).</em>','https://doi.org/10.1016/j.jscai.2026.105736'],
  rv:['Konstam MA, et al. Evaluation and Management of Right-Sided Heart Failure: AHA Scientific Statement. Circulation 2018;137:e578–e622.','https://doi.org/10.1161/CIR.0000000000000560'],
- hfsa26:['Kanwar MK, et al. Right Heart Failure: An HFSA Scientific Statement. J Card Fail 2026. <em>Newer society statement on right heart failure; Drip Magic’s RV-failure vasoactive guidance continues to follow the 2018 AHA statement.</em>','https://doi.org/10.1016/j.cardfail.2026.04.026'],
+ hfsa26:['Kanwar MK, Carnicelli AP, Belkin MN, et al. Heart Failure Society of America Scientific Statement on Right Heart Failure. J Card Fail. 2026 (article in press). <em>Primary source for Drip Magic’s RV-failure vasoactive guidance; the 2018 AHA statement is retained as supporting.</em>','https://doi.org/10.1016/j.cardfail.2026.04.026'],
  pe26:['Creager MA, et al. 2026 AHA/ACC/ACCP/ACEP/CHEST/SCAI/SHM/SIR/SVM/SVN Guideline for the Evaluation and Management of Acute Pulmonary Embolism in Adults. Circulation 2026;153:e977–e1051 (also J Am Coll Cardiol 2026;87(13):1626–1710, doi:10.1016/j.jacc.2025.11.005).','https://doi.org/10.1161/CIR.0000000000001415'],
  pe:['Konstantinides SV, et al. 2019 ESC Guidelines for acute pulmonary embolism. Eur Heart J 2020;41:543–603. <em>Still the current ESC PE guideline; no full ESC replacement as of December 2026.</em>','https://doi.org/10.1093/eurheartj/ehz405'],
  peric25:['Schulz-Menger J, et al. 2025 ESC Guidelines for the management of myocarditis and pericarditis. Eur Heart J 2025;46(40):3952–4041. <em>Updates and replaces the 2015 ESC pericardial diseases guidelines.</em>','https://doi.org/10.1093/eurheartj/ehaf192'],
@@ -896,7 +905,33 @@ const SRC={
  dopa:['Dopamine HCl in dextrose prescribing information — FDA label (2–5 start, titrate; max 50 mcg/kg/min).','https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/018826s051lbl.pdf'],
  bja:['Vasoactive therapy in shock. BJA Education 2021 (usual dose table).','https://www.bjaed.org/article/S2058-5349(21)00031-7/fulltext'],
 };
-function srcLinks(keys){return keys.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener noreferrer">${SRC[k][0].split('.')[0].replace(/^\d{4} /,'')} ↗</a>`).join('')}
+
+function refSortKey(text){
+  const t=String(text).replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&ndash;/g,'–').replace(/&mdash;/g,'—').replace(/\s+/g,' ').trim();
+  const authRe=/^(?:(?:van|von|de|da|das|dal|del|della|di|du|el|la|le|al|den|der|ter|ten|af|Van|Von|De|Da|Del|Di|Du|El|La|Le|Al|Den|Der|Ter|Ten|Af)\s+)?[A-Z][A-Za-z\u00C0-\u024F\u0027\u2019\-]*[a-z][A-Za-z\u00C0-\u024F\u0027\u2019\-]*(?:\s+[A-Z][A-Za-z\u00C0-\u024F\u0027\u2019\-]*[a-z][A-Za-z\u00C0-\u024F\u0027\u2019\-]*)?\s+[A-Z]{1,4}\b/;
+  function authorAt(s){
+    const m=s.match(authRe);
+    if(!m)return null;
+    return m[0].replace(/\s+[A-Z]{1,4}$/,'').trim().toLowerCase();
+  }
+  const dash=t.match(/^.+?[—–-]\s+(.+)/);
+  const tAuth=(dash&&authorAt(dash[1]))?dash[1]:t;
+  const a=authorAt(tAuth);
+  if(a)return a+' '+tAuth.toLowerCase();
+  const t2=t.replace(/^(?:19|20)\d{2}\s+/,'').trim();
+  const orgs=['American College of Surgeons','American Heart Association','AO Spine','ASHP','BJA Education','US FDA','FDA','ACC/AHA','AHA/ACC','GIAPREZA','Social Deprivation Index','ACC','AHA','SCAI','ESC','ESICM'];
+  for(const src of [t,t2]){
+    const low=src.toLowerCase();
+    for(const org of orgs){if(low.startsWith(org.toLowerCase()))return org.toLowerCase()+' '+low;}
+  }
+  const colon=t2.match(/^[^:]{0,80}:\s*(ACC(?:\/AHA)?|AHA(?:\/ACC)?|SCAI|ESC|ESICM|FDA|ASHP)\b/i);
+  if(colon)return colon[1].toLowerCase()+' '+t2.toLowerCase();
+  if(/\bBJA Education\b/i.test(t))return 'bja education '+t.toLowerCase();
+  return t2.toLowerCase();
+}
+function refCmp(a,b){return refSortKey(a).localeCompare(refSortKey(b),'en',{sensitivity:'base'});}
+
+function srcLinks(keys){return [...keys].sort((a,b)=>refCmp(SRC[a][0],SRC[b][0])).map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener noreferrer">${SRC[k][0].split('.')[0].replace(/^\d{4} /,'')} ↗</a>`).join('')}
 
 /* ═══════════ DRUGS ═══════════ */
 // u: dose unit; amtU: amount unit in bag; lo/hi usual range; crit: strong warning above
@@ -997,18 +1032,19 @@ const GUIDE={
   src:['aha17','acc25','scai19','scai26','fincke','soap2','doremi','optima']},
  rv:{
   title:'Cardiogenic shock — RV failure',
-  cause:['<b>Treat the cause:</b> reperfusion for RV infarct; PE therapy (anticoagulation; systemic lysis or catheter-based therapy per the PE response team — AHA/ACC 2026); treat pulmonary hypertension drivers; restore AV synchrony/sinus rhythm.','Optimize RV loading: <b>avoid hypoxia, hypercapnia, acidosis and excessive PEEP</b>; give small fluid boluses only if CVP is low — avoid when CVP is already high (RV overdistension, septal shift); diurese if overloaded.'],
+  cause:['<b>Treat the cause:</b> reperfusion for RV infarct; PE therapy (anticoagulation; systemic lysis or catheter-based therapy per the PE response team — AHA/ACC 2026); treat pulmonary hypertension drivers; restore AV synchrony/sinus rhythm.','Preload (HFSA 2026): fluids only rarely (e.g. RV infarct with relative hypovolemia) after a careful volume assessment — avoid fluids when RAP is already high. In isolated RHF with high RAP (and low/normal PAWP), diuresis is safe and beneficial. <b>Avoid hypoxia, hypercapnia, acidosis and excessive PEEP</b>.','Afterload (HFSA 2026): inhaled nitric oxide 10–40 ppm (no added PVR reduction above 10 ppm; wean to avoid rebound PAH); IV or inhaled epoprostenol is an alternative (inhaled EPO when iNO is unavailable or cost-prohibitive).'],
   agents:[
-   {r:1,n:'Norepinephrine',d:'norepi',t:'Restores RV coronary perfusion pressure (MAP > RV pressure) without much PVR change.'},
-   {r:1,n:'Vasopressin',d:'vaso',t:'Raises SVR with little PVR effect at low dose — useful when NE causes tachycardia.'},
-   {r:1,n:'Dobutamine',d:'dobut',t:'RV inotropy; may drop MAP — pair with a vasopressor.'},
-   {r:2,n:'Milrinone',d:'mil',t:'RV inotropy + ↓PVR but systemic vasodilation — only once MAP is secure; inhaled milrinone is an alternative in some centers.'},
-   {r:2,n:'Inhaled pulmonary vasodilator',d:null,t:'Inhaled nitric oxide or epoprostenol lowers PVR without systemic hypotension.'},
-   {r:2,n:'Epinephrine',d:'epi',t:'Refractory RV failure / peri-arrest.'},
-   {r:2,n:'Mechanical support',d:null,t:'RV assist device or VA-ECMO via the shock team.'},
+   {r:1,n:'Norepinephrine',d:'norepi',t:'Preferred (with vasopressin). Low-dose NE lowers the PAP/SBP ratio without changing CI (balanced α/β effects) and supports right coronary perfusion.'},
+   {r:1,n:'Vasopressin',d:'vaso',t:'Preferred (with NE). Pulmonary vasodilator effect, natriuretic effect, and less tachyarrhythmia than catecholamines.'},
+   {r:1,n:'Dobutamine',d:'dobut',t:'Often first inotrope in acutely unstable patients and those with SBP <100 (rapid onset, ~2 min half-life; less vasodilation than milrinone). Typical dose 2.5–7.5 mcg/kg/min; may drop MAP — pair with a vasopressor.'},
+   {r:2,n:'Milrinone',d:'mil',t:'More pulmonary (and systemic) vasodilation than dobutamine — useful in PH-RVF or after recent β-blocker. Typical dose 0.25–0.5 mcg/kg/min, renally adjusted; slower onset and longer half-life (~2–3 h). Secure MAP first.'},
+   {r:2,n:'Inhaled pulmonary vasodilator',d:null,t:'iNO 10–40 ppm (no added PVR benefit above 10 ppm; wean to avoid rebound) or IV/inhaled epoprostenol to lower PVR.'},
+   {r:2,n:'Epinephrine',d:'epi',t:'Not preferred (lactic acidosis, tachycardia) but may be needed in refractory severely low CO.'},
+   {r:2,n:'Mechanical support',d:null,t:'For RHF refractory to medical management — RV assist device or VA-ECMO via the shock team.'},
+   {r:3,n:'Dopamine',d:'dopa',t:'Alternative to dobutamine; more modest inotropy and more tachyarrhythmias.'},
    {r:3,n:'Phenylephrine',d:'phenyl',t:'Raises PVR — avoid.'}],
-  pearls:['HFSA 2026 suggests a MAP of ~70–75 mmHg to protect RV coronary perfusion — a physiologic suggestion; alternative targets have not been directly compared in RV failure.','Echo: RV dilation, septal flattening/D-sign, TAPSE ↓, IVC plethoric. Hemodynamics: CVP > PAOP, high CVP/PAOP ratio, low PAPi.','Systemic hypotension drops RV perfusion → ischemia → worse RV failure (vicious cycle): protect MAP first.','Low CI with high CVP cannot be separated from tamponade/PE by numbers — image it.'],
-  src:['rv','hfsa26','pe26','aha17','acc25']},
+  pearls:['HFSA 2026: a MAP of 70–75 mmHg has been suggested to preserve right coronary perfusion and mitigate RV ischemia; alternative MAP targets have not been directly compared in RHF.','Echo: RV dilation, septal flattening/D-sign, TAPSE ↓, IVC plethoric. Hemodynamics: CVP > PAOP, high CVP/PAOP (RAP/PAWP) ratio, low PAPi.','Systemic hypotension drops RV perfusion → ischemia → worse RV failure (vicious cycle): protect MAP first.','Low CI with high CVP cannot be separated from tamponade/PE by numbers — image it.'],
+  src:['hfsa26','rv','pe26','aha17','acc25']},
  hypovol:{
   title:'Hypovolemic / hemorrhagic shock',
   cause:['<b>Treat the cause first — volume and hemostasis, not pressors.</b> Control bleeding (pressure, tourniquet, OR/IR, endoscopy); transfuse balanced blood products (whole blood or 1:1:1 where available); TXA within 3 h of trauma; keep calcium normal and the patient warm.','Non-hemorrhagic losses (GI, DKA, burns, sepsis-related third spacing): replace with isotonic balanced crystalloid, guided by dynamic measures.','Trauma without brain injury: permissive hypotension (SBP 80–90 / MAP 50–60) until bleeding is controlled; with severe TBI target MAP ≥80 (European guideline 2023).'],
@@ -1209,7 +1245,7 @@ window.showPage=function(p){
   if(p==='assess')setTimeout(monResize,30);
 };
 function buildSources(){
-  $('srcList').innerHTML='<ol style="margin-left:1.2rem;font-size:12.5px;color:var(--text2)">'+Object.keys(SRC).map(k=>`<li style="margin:5px 0">${SRC[k][0]}<br><a href="${SRC[k][1]}" target="_blank" rel="noopener noreferrer">${SRC[k][1]}</a></li>`).join('')+'</ol>';
+  $('srcList').innerHTML='<ol style="margin-left:1.2rem;font-size:12.5px;color:var(--text2)">'+Object.keys(SRC).sort((a,b)=>refCmp(SRC[a][0],SRC[b][0])).map(k=>`<li style="margin:5px 0">${SRC[k][0]}<br><a href="${SRC[k][1]}" target="_blank" rel="noopener noreferrer">${SRC[k][1]}</a></li>`).join('')+'</ol>';
 }
 
 /* ═══════════ v2: SHOCK DROPDOWN ═══════════ */
@@ -1367,7 +1403,7 @@ const HS={
  septic:{t:'Septic / distributive 🦠',chips:[['CI ↑','up'],['SVR ↓','dn'],['CVP ↓/nl','dn'],['DBP ↓','dn']],p:'Hyperdynamic: the heart squeezes hard and fast, but the vessels are dilated and leaky (capillary leak drains the tank). Warm, flushed periphery — pressure is low because resistance is low.',v:{ra:.95,rv:.95,la:.95,lv:.95,lvAmp:.34,rvAmp:.32,bow:0,eff:0,clot:0,lung:0,ves:19,warm:1,leak:1,tank:.42,hives:0},face:'hot'},
  mixed:{t:'Mixed: vasodilated + weak pump 🤒',chips:[['CI ↓','dn'],['SVR ↓','dn'],['lactate ↑','up']],p:'Septic cardiomyopathy pattern: leaky dilated vessels AND a tired, dilated LV. Usually needs a vasopressor plus inotropy (dobutamine or epinephrine).',v:{ra:1,rv:1.05,la:1.05,lv:1.2,lvAmp:.1,rvAmp:.14,bow:0,eff:0,clot:0,lung:.25,ves:17,warm:.85,leak:.8,tank:.45,hives:0},face:'tired'},
  cardio:{t:'Cardiogenic — LV failure 💔',chips:[['CI ↓','dn'],['SVR ↑','up'],['CVP/PAOP ↑','up'],['CPO ↓','dn']],p:'The LV is dilated and weak, squeezing sluggishly. Blood backs up into the lungs (pulmonary edema), and the vessels clamp down to hold pressure — cold, pale periphery.',v:{ra:1.05,rv:1.05,la:1.18,lv:1.26,lvAmp:.06,rvAmp:.13,bow:-3,eff:0,clot:0,lung:.85,ves:5,warm:0,leak:0,tank:.92,hives:0},face:'tired'},
- rv:{t:'Cardiogenic — RV failure 🫀',chips:[['CI ↓','dn'],['CVP ↑↑','up'],['CVP > PAOP','up']],p:'The RV is dilated and struggling; its pressure pushes the septum into the LV (“D-sign”), so the LV underfills. Fluid makes it worse — protect MAP and RV perfusion.',v:{ra:1.3,rv:1.5,la:.85,lv:.72,lvAmp:.15,rvAmp:.05,bow:13,eff:0,clot:0,lung:0,ves:6,warm:.2,leak:0,tank:.9,hives:0},face:'worried'},
+ rv:{t:'Cardiogenic — RV failure 🫀',chips:[['CI ↓','dn'],['CVP ↑↑','up'],['CVP > PAOP','up']],p:'The RV is dilated and struggling; its pressure pushes the septum into the LV (“D-sign”), so the LV underfills. Fluids help only rarely (and can worsen overdistension) — protect MAP (70–75 mmHg has been suggested) and diurese if RAP is high.',v:{ra:1.3,rv:1.5,la:.85,lv:.72,lvAmp:.15,rvAmp:.05,bow:13,eff:0,clot:0,lung:0,ves:6,warm:.2,leak:0,tank:.9,hives:0},face:'worried'},
  hypovol:{t:'Hypovolemic / hemorrhagic 🩸',chips:[['CI ↓','dn'],['SVR ↑','up'],['CVP ↓','dn'],['PPV ↑','up']],p:'The tank is nearly empty: small, underfilled chambers beating fast to keep up, with clamped, pale vessels. Fill the tank (blood/volume) — pressors only bridge.',v:{ra:.6,rv:.62,la:.62,lv:.64,lvAmp:.26,rvAmp:.26,bow:0,eff:0,clot:0,lung:0,ves:4,warm:0,leak:0,tank:.1,hives:0},face:'dizzy'},
  obstr:{t:'Obstructive — massive PE 🫁',chips:[['CI ↓','dn'],['CVP ↑','up'],['SVR ↑','up'],['SpO₂ ↓','dn']],p:'A clot plugs the pulmonary artery. The RV balloons against the blockage, bowing the septum, and the LV starves for preload. Relieve the clot; NE supports RV perfusion meanwhile.',v:{ra:1.25,rv:1.45,la:.8,lv:.74,lvAmp:.16,rvAmp:.06,bow:10,eff:0,clot:1,lung:0,ves:6,warm:.15,leak:0,tank:.85,hives:0},face:'worried'},
  tamp:{t:'Obstructive — tamponade 💧',chips:[['CI ↓','dn'],['CVP ↑ (equalized)','up'],['narrow PP','dn'],['pulsus','']],p:'Fluid in the pericardial sac squeezes the heart from outside so it can’t fill — the thin-walled RA/RV collapse first. Drain it; a fluid bolus only buys time.',v:{ra:.5,rv:.52,la:.75,lv:.72,lvAmp:.1,rvAmp:.08,bow:0,eff:1,clot:0,lung:0,ves:6,warm:.15,leak:0,tank:.8,hives:0},face:'squished'},

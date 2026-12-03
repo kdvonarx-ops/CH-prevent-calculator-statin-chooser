@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kat's Clinical Tools</title>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -24,14 +27,18 @@ body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:var(--gr
 
 /* ── Nav ── */
 nav{position:sticky;top:0;z-index:100;background:var(--remedy);height:var(--nav-h);display:flex;align-items:center;border-bottom:3px solid var(--harmony)}
-.nav-inner{max-width:1040px;margin:0 auto;padding:0 1.5rem;width:100%;display:flex;align-items:center;gap:0}
-.nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
-.nav-brand-text h1{font-size:14px;font-weight:700;color:#fff;letter-spacing:.01em}
-.nav-brand-text p{font-size:10.5px;color:rgba(255,255,255,.45)}
-.nav-links{display:flex;gap:2px}
-.nav-link{padding:8px 14px;border-radius:var(--r);background:none;border:none;color:rgba(255,255,255,.65);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .12s;text-decoration:none}
-.nav-link:hover{background:rgba(255,255,255,.1);color:#fff}
-.nav-link.active{background:rgba(95,205,188,.2);color:var(--harmony)}
+.nav-inner{max-width:none;margin:0;padding:0 12px;width:100%;display:flex;align-items:center;gap:8px}
+.nav-brand{display:flex;align-items:center;gap:8px;text-decoration:none;margin-right:10px;flex:none;min-width:0}
+.nav-brand-mark,.nav-brand-mark-simple{display:block;height:42px;width:auto;flex:none}
+.nav-brand-mark-simple{display:none}
+.nav-brand-text h1{font-size:16px;font-weight:800;color:#fff;letter-spacing:.01em;white-space:nowrap}
+.nav-brand-text p{font-size:10.5px;color:rgba(255,255,255,.7);white-space:nowrap}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-link{padding:7px 14px;border-radius:999px;background:none;border:none;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s,color .15s,box-shadow .15s;text-decoration:none;white-space:nowrap}
+.nav-link:hover{background:rgba(95,205,188,.14);color:#fff;box-shadow:inset 0 -2px 0 0 var(--harmony),0 0 10px rgba(95,205,188,.28)}
+.nav-link.active{background:var(--harmony);color:var(--remedy-dark);font-weight:700;box-shadow:none}
+.nav-link.active:hover{background:var(--harmony);color:var(--remedy-dark);box-shadow:0 0 10px rgba(95,205,188,.35)}
+.nav-link:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 /* ── Pages ── */
 .page{display:none;max-width:1040px;margin:0 auto;padding:1.5rem 1.5rem 3rem}
@@ -100,6 +107,11 @@ nav{position:sticky;top:0;z-index:100;background:var(--remedy);height:var(--nav-
 .page-hero{margin-bottom:1.5rem}
 .page-hero h2{font-size:22px;font-weight:700;color:var(--remedy);margin-bottom:.4rem}
 .page-hero p{font-size:14px;color:var(--text2);line-height:1.7;max-width:640px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--harmony);display:flex;align-items:center;justify-content:center;flex:none}
+.logo svg{display:block;width:18px;height:18px}
+.page-hero-tool{display:flex;align-items:flex-start;gap:12px}
+.page-hero-tool .logo{width:36px;height:36px;border-radius:10px;margin-top:2px}
+.page-hero-tool .logo svg{width:22px;height:22px}
 .about-section{margin-bottom:1.5rem}
 .about-section h3{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--remedy);margin-bottom:.65rem;padding-bottom:.4rem;border-bottom:2px solid var(--harmony-light)}
 .about-section p,.about-section li{font-size:13.5px;color:var(--text2);line-height:1.75;margin-bottom:.5rem}
@@ -149,7 +161,7 @@ nav{position:sticky;top:0;z-index:100;background:var(--remedy);height:var(--nav-
 @media(max-width:580px){
   .outcome-grid{grid-template-columns:1fr}
   .metrics-grid{grid-template-columns:1fr 1fr}
-  .page,.nav-inner{padding-left:1rem;padding-right:1rem}
+  .page{padding-left:1rem;padding-right:1rem}
   .nav-link span{display:none}
   .statin-results-panel{position:static}
   .results-panel{position:static}
@@ -215,11 +227,12 @@ nav{position:sticky;top:0;z-index:100;background:var(--remedy);height:var(--nav-
 /* ══════════════════════════════════════════════
    KAT'S CLINICAL TOOLS — Vitals Hub
 ══════════════════════════════════════════════ */
-.nav-links{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nav-links{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;flex:1}
 .nav-links::-webkit-scrollbar{display:none}
 .nav-link{white-space:nowrap}
+@media(max-width:1100px){.nav-brand-mark{display:none}.nav-brand-mark-simple{display:block}}
 @media(max-width:900px){.nav-brand-text p{display:none}}
-@media(max-width:760px){.nav-brand-text{display:none}.nav-brand{margin-right:8px}}
+@media(max-width:760px){.nav-brand-text{display:none}.nav-brand{margin-right:8px}.nav-brand-mark-simple{height:34px}.nav-inner{padding:0 8px}}
 .page-hero h2{font-size:22px;font-weight:700;color:var(--remedy);margin-bottom:.35rem}
 .page-hero p{font-size:13.5px;color:var(--text2);line-height:1.65;max-width:680px}
 .hub-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:1.25rem;align-items:start}
@@ -323,7 +336,10 @@ body{font-family:Figtree,'Helvetica Neue',Helvetica,Arial,sans-serif}
 .side .lpa-row select{background:#F5FBFA;color:#10302F;border:1.5px solid transparent;border-radius:var(--r)}
 .board{flex:1 1 auto;min-width:0;overflow-y:auto;padding:26px 30px 0;display:flex;flex-direction:column;gap:18px;background:#F2F5F4}
 .board-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px}
-.bh-title{display:flex;flex-direction:column;gap:2px;margin-right:auto}
+.bh-title{display:flex;flex-direction:row;align-items:flex-start;gap:12px;margin-right:auto}
+.bh-title .logo{width:36px;height:36px;border-radius:10px;margin-top:2px}
+.bh-title .logo svg{width:22px;height:22px}
+.bh-copy{display:flex;flex-direction:column;gap:2px}
 .bh-title h1{font-size:28px;font-weight:800;color:#14373A;line-height:1.15}
 .bh-sub{font-size:12px;font-weight:700;letter-spacing:.04em;color:#1F6E62}
 .bh-ready{font-size:13.5px;color:#55716E;margin-top:2px}
@@ -672,8 +688,9 @@ body.vc-open{overflow:hidden}
 
 <nav>
   <div class="nav-inner">
-    <a class="nav-brand" href="#" onclick="showPage('hub');return false">
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="6" fill="rgba(95,205,188,0.25)"/><text x="14" y="19.5" text-anchor="middle" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-weight="800" font-size="15" fill="white">K</text></svg>
+    <a class="nav-brand" href="#" onclick="showPage('hub');return false" aria-label="Kat's Clinical Tools">
+      <img class="nav-brand-mark" src="brand-mark-dark.png" width="162" height="126" alt="">
+      <img class="nav-brand-mark-simple" src="brand-mark-simple-dark.png" width="135" height="126" alt="">
       <div class="nav-brand-text">
         <h1>Kat's Clinical Tools</h1>
         <p>Cardiology clinical decision support</p>
@@ -799,7 +816,7 @@ body.vc-open{overflow:hidden}
 
     <main class="board" id="board">
       <div class="board-head">
-        <div class="bh-title"><h1>Today's VIBES</h1><span class="bh-sub">Validated Indices for Benchmarking Evidence &amp; Scoring</span><span class="bh-ready" id="readyCount"></span></div>
+        <div class="bh-title"><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214C52" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="2.8" width="14.2" height="14.2" rx="2.5"/><rect x="7.0" y="7.0" width="14.2" height="14.2" rx="2.5" fill="#5FCDBC"/><path d="M10.5 14.45 l2.35 2.45 l5.15 -5.7"/></svg></span><div class="bh-copy"><h1>Today's VIBES</h1><span class="bh-sub">Validated Indices for Benchmarking Evidence &amp; Scoring</span><span class="bh-ready" id="readyCount"></span></div></div>
         <div class="presets" id="presets" role="group" aria-label="Visit presets"></div>
       </div>
       <div class="tiles" id="tiles"></div>
@@ -808,50 +825,50 @@ body.vc-open{overflow:hidden}
         <div class="refs-body">
           <h3>VIBES scores</h3>
           <ol>
+            <li>Dakik HA, et al. A new index for pre-operative cardiovascular evaluation (AUB-HAS2). <i>J Am Coll Cardiol</i>. 2019;73:3067–3078; validation in surgical subgroups, <i>J Am Heart Assoc</i>. 2020.</li>
+            <li>Duceppe E, et al. Canadian Cardiovascular Society guidelines on perioperative cardiac risk assessment (BNP ≥92 pg/mL threshold). <i>Can J Cardiol</i>. 2017;33:17–32.</li>
+            <li>Gupta PK, et al. Development and validation of a risk calculator for prediction of cardiac risk after surgery (MICA). <i>Circulation</i>. 2011;124:381–387.</li>
+            <li>Hlatky MA, et al. A brief self-administered questionnaire to determine functional capacity (DASI). <i>Am J Cardiol</i>. 1989;64:651–654.</li>
+            <li>Inker LA, et al. New creatinine- and cystatin C–based equations to estimate GFR without race (CKD-EPI 2021). <i>N Engl J Med</i>. 2021;385:1737–1749.</li>
             <li>Khan SS, et al. Development and validation of the American Heart Association's PREVENT equations. <i>Circulation</i>. 2024;149:430–449.</li>
             <li>Lee TH, et al. Derivation and prospective validation of a simple index for prediction of cardiac risk of major noncardiac surgery (RCRI). <i>Circulation</i>. 1999;100:1043–1049.</li>
-            <li>Gupta PK, et al. Development and validation of a risk calculator for prediction of cardiac risk after surgery (MICA). <i>Circulation</i>. 2011;124:381–387.</li>
-            <li>Dakik HA, et al. A new index for pre-operative cardiovascular evaluation (AUB-HAS2). <i>J Am Coll Cardiol</i>. 2019;73:3067–3078; validation in surgical subgroups, <i>J Am Heart Assoc</i>. 2020.</li>
-            <li>Hlatky MA, et al. A brief self-administered questionnaire to determine functional capacity (DASI). <i>Am J Cardiol</i>. 1989;64:651–654.</li>
-            <li>Wijeysundera DN, et al. Assessment of functional capacity before major non-cardiac surgery (METS study; DASI &gt;34 threshold). <i>Lancet</i>. 2018;391:2631–2640.</li>
             <li>Lip GYH, et al. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation (CHA₂DS₂-VASc). <i>Chest</i>. 2010;137:263–272.</li>
             <li>Pisters R, et al. A novel user-friendly score (HAS-BLED) to assess 1-year risk of major bleeding in patients with atrial fibrillation. <i>Chest</i>. 2010;138:1093–1100.</li>
             <li>Reddy YNV, et al. A simple, evidence-based approach to help guide diagnosis of heart failure with preserved ejection fraction (H₂FPEF). <i>Circulation</i>. 2018;138:861–870.</li>
             <li>Reddy YNV, et al. An evidence-based screening tool for heart failure with preserved ejection fraction: the HFpEF-ABA score. <i>Nat Med</i>. 2024;30:2258–2264.</li>
-            <li>Inker LA, et al. New creatinine- and cystatin C–based equations to estimate GFR without race (CKD-EPI 2021). <i>N Engl J Med</i>. 2021;385:1737–1749.</li>
-            <li>Duceppe E, et al. Canadian Cardiovascular Society guidelines on perioperative cardiac risk assessment (BNP ≥92 pg/mL threshold). <i>Can J Cardiol</i>. 2017;33:17–32.</li>
+            <li>Wijeysundera DN, et al. Assessment of functional capacity before major non-cardiac surgery (METS study; DASI &gt;34 threshold). <i>Lancet</i>. 2018;391:2631–2640.</li>
           </ol>
           <h3>Guidelines</h3>
           <ol start="13">
-            <li>2026 ACC/AHA/Multisociety Guideline on the Management of Dyslipidemia. <i>J Am Coll Cardiol</i>. 2026. doi:10.1016/j.jacc.2025.11.016.</li>
-            <li>Thompson A, et al. 2024 AHA/ACC/Multisociety guideline for perioperative cardiovascular management for noncardiac surgery. <i>Circulation</i>. 2024;150:e351–e442.</li>
-            <li>Joglar JA, et al. 2023 ACC/AHA/ACCP/HRS guideline for the diagnosis and management of atrial fibrillation. <i>Circulation</i>. 2024;149:e1–e156.</li>
-            <li>Heidenreich PA, et al. 2022 AHA/ACC/HFSA guideline for the management of heart failure. <i>Circulation</i>. 2022;145:e895–e1032.</li>
-            <li>Kittleson MM, Panjrath GS, et al. Management of heart failure with preserved ejection fraction: 2026 ACC Expert Consensus Decision Pathway. <i>J Am Coll Cardiol</i>. 2026. doi:10.1016/j.jacc.2026.06.018.</li>
-            <li>Otto CM, et al. 2020 ACC/AHA guideline for the management of patients with valvular heart disease. <i>Circulation</i>. 2021;143:e72–e227.</li>
-            <li>Douketis JD, et al. Perioperative management of antithrombotic therapy: ACCP clinical practice guideline. <i>Chest</i>. 2022;162:e207–e243.</li>
-            <li>Kopp SL, et al. Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: ASRA Pain Medicine guidelines (5th ed). <i>Reg Anesth Pain Med</i>. 2025. doi:10.1136/rapm-2024-105766.</li>
             <li>Abraham NS, et al. ACG–CAG guideline: management of anticoagulants and antiplatelets during acute GI bleeding and the periendoscopic period. <i>Am J Gastroenterol</i>. 2022;117:542–558.</li>
-            <li>Veitch AM, et al. Endoscopy in patients on antiplatelet or anticoagulant therapy: BSG and ESGE guideline update. <i>Gut</i>. 2021;70:1611–1628.</li>
-            <li>Van Gelder IC, et al. 2024 ESC guidelines for the management of atrial fibrillation (CHA₂DS₂-VA). <i>Eur Heart J</i>. 2024;45:3314–3414.</li>
+            <li>2026 ACC/AHA/Multisociety Guideline on the Management of Dyslipidemia. <i>J Am Coll Cardiol</i>. 2026. doi:10.1016/j.jacc.2025.11.016.</li>
+            <li>Douketis JD, et al. Perioperative management of antithrombotic therapy: ACCP clinical practice guideline. <i>Chest</i>. 2022;162:e207–e243.</li>
+            <li>Heidenreich PA, et al. 2022 AHA/ACC/HFSA guideline for the management of heart failure. <i>Circulation</i>. 2022;145:e895–e1032.</li>
+            <li>Joglar JA, et al. 2023 ACC/AHA/ACCP/HRS guideline for the diagnosis and management of atrial fibrillation. <i>Circulation</i>. 2024;149:e1–e156.</li>
             <li>Kindel TL, et al. Multisociety clinical practice guidance for the safe use of GLP-1 receptor agonists in the perioperative period. <i>Surg Obes Relat Dis</i>. 2024.</li>
+            <li>Kittleson MM, Panjrath GS, et al. Management of heart failure with preserved ejection fraction: 2026 ACC Expert Consensus Decision Pathway. <i>J Am Coll Cardiol</i>. 2026. doi:10.1016/j.jacc.2026.06.018.</li>
+            <li>Kopp SL, et al. Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: ASRA Pain Medicine guidelines (5th ed). <i>Reg Anesth Pain Med</i>. 2025. doi:10.1136/rapm-2024-105766.</li>
+            <li>Otto CM, et al. 2020 ACC/AHA guideline for the management of patients with valvular heart disease. <i>Circulation</i>. 2021;143:e72–e227.</li>
+            <li>Thompson A, et al. 2024 AHA/ACC/Multisociety guideline for perioperative cardiovascular management for noncardiac surgery. <i>Circulation</i>. 2024;150:e351–e442.</li>
             <li>US FDA. SGLT2 inhibitor labeling (2020): hold canagliflozin, dapagliflozin, and empagliflozin ≥3 days and ertugliflozin ≥4 days before scheduled surgery.</li>
+            <li>Van Gelder IC, et al. 2024 ESC guidelines for the management of atrial fibrillation (CHA₂DS₂-VA). <i>Eur Heart J</i>. 2024;45:3314–3414.</li>
+            <li>Veitch AM, et al. Endoscopy in patients on antiplatelet or anticoagulant therapy: BSG and ESGE guideline update. <i>Gut</i>. 2021;70:1611–1628.</li>
           </ol>
           <h3>Trials</h3>
           <ol start="26">
-            <li>Douketis JD, et al. Perioperative management of patients with atrial fibrillation receiving a direct oral anticoagulant (PAUSE). <i>JAMA Intern Med</i>. 2019;179:1469–1478.</li>
             <li>Douketis JD, et al. Perioperative bridging anticoagulation in patients with atrial fibrillation (BRIDGE). <i>N Engl J Med</i>. 2015;373:823–833.</li>
+            <li>Douketis JD, et al. Perioperative management of patients with atrial fibrillation receiving a direct oral anticoagulant (PAUSE). <i>JAMA Intern Med</i>. 2019;179:1469–1478.</li>
             <li>Friberg L, et al. Evaluation of risk stratification schemes for ischaemic stroke and bleeding in 182,678 patients with atrial fibrillation (Swedish AF cohort). <i>Eur Heart J</i>. 2012;33:1500–1510.</li>
             <li>Kovacs MJ, et al. Postoperative low molecular weight heparin bridging for patients at high risk of arterial thromboembolism (PERIOP2). <i>BMJ</i>. 2021;373:n1205.</li>
           </ol>
           <h3>Equations and tools</h3>
           <ol start="29">
-            <li>Cockcroft DW, Gault MH. Prediction of creatinine clearance from serum creatinine. <i>Nephron</i>. 1976;16:31–41.</li>
             <li>American College of Surgeons. ACS NSQIP Surgical Risk Calculator (opened in its original form; not reproduced or automated here).</li>
             <li>American Heart Association. PREVENT online calculator (used to verify this tool's PREVENT results).</li>
+            <li>Cockcroft DW, Gault MH. Prediction of creatinine clearance from serum creatinine. <i>Nephron</i>. 1976;16:31–41.</li>
+            <li>Lp(a) threshold ≥125 nmol/L (≥50 mg/dL) per 2026 ACC/AHA dyslipidemia guideline.</li>
             <li>Social Deprivation Index: Austin-area (Travis County) ZIP lookup; ZIP codes outside the table are not scored.</li>
             <li>Statin intensity table per ACC/AHA dyslipidemia guidance (2018, carried into 2026).</li>
-            <li>Lp(a) threshold ≥125 nmol/L (≥50 mg/dL) per 2026 ACC/AHA dyslipidemia guideline.</li>
           </ol>
         </div>
       </details>
@@ -1246,19 +1263,19 @@ body.vc-open{overflow:hidden}
         2026 ACC/AHA/AACVPR/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Dyslipidemia. <em>JACC</em> / <em>Circulation,</em> March 13, 2026. doi: <a href="https://doi.org/10.1016/j.jacc.2025.11.016" target="_blank">10.1016/j.jacc.2025.11.016</a>
         <br><br>
         <strong>Key trials referenced:</strong><br>
-        IMPROVE-IT (ezetimibe) · FOURIER (evolocumab) · ODYSSEY OUTCOMES (alirocumab) · CLEAR OUTCOMES (bempedoic acid) · REDUCE-IT (icosapent ethyl)
+CLEAR OUTCOMES (bempedoic acid) · FOURIER (evolocumab) ·         IMPROVE-IT (ezetimibe) · ODYSSEY OUTCOMES (alirocumab) · REDUCE-IT (icosapent ethyl)
         <br><br>
         <strong>Perioperative scores:</strong><br>
-        Lee TH, et al. Revised Cardiac Risk Index. <em>Circulation.</em> 1999;100:1043–1049 · Gupta PK, et al. MICA risk calculator. <em>Circulation.</em> 2011;124:381–387 · Dakik HA, et al. AUB-HAS2. <em>J Am Coll Cardiol.</em> 2019;73:3067–3078; <em>J Am Heart Assoc.</em> 2020 · Hlatky MA, et al. Duke Activity Status Index. <em>Am J Cardiol.</em> 1989;64:651–654 · Wijeysundera DN, et al. METS study. <em>Lancet.</em> 2018;391:2631–2640 · Thompson A, et al. 2024 AHA/ACC perioperative guideline. <em>Circulation.</em> 2024;150:e351–e442
+Dakik HA, et al. AUB-HAS2. <em>J Am Coll Cardiol.</em> 2019;73:3067–3078; <em>J Am Heart Assoc.</em> 2020 · Gupta PK, et al. MICA risk calculator. <em>Circulation.</em> 2011;124:381–387 · Hlatky MA, et al. Duke Activity Status Index. <em>Am J Cardiol.</em> 1989;64:651–654 ·         Lee TH, et al. Revised Cardiac Risk Index. <em>Circulation.</em> 1999;100:1043–1049 · Thompson A, et al. 2024 AHA/ACC perioperative guideline. <em>Circulation.</em> 2024;150:e351–e442 · Wijeysundera DN, et al. METS study. <em>Lancet.</em> 2018;391:2631–2640
         <br><br>
         <strong>Atrial fibrillation scores:</strong><br>
-        Lip GYH, et al. CHA₂DS₂-VASc. <em>Chest.</em> 2010;137:263–272 · Pisters R, et al. HAS-BLED. <em>Chest.</em> 2010;138:1093–1100 · Friberg L, et al. Swedish AF cohort (182,678 patients). <em>Eur Heart J.</em> 2012;33:1500–1510 · Joglar JA, et al. 2023 ACC/AHA/ACCP/HRS AF guideline. <em>Circulation.</em> 2024;149:e1–e156 · Van Gelder IC, et al. 2024 ESC AF guidelines. <em>Eur Heart J.</em> 2024;45:3314–3414
+Friberg L, et al. Swedish AF cohort (182,678 patients). <em>Eur Heart J.</em> 2012;33:1500–1510 · Joglar JA, et al. 2023 ACC/AHA/ACCP/HRS AF guideline. <em>Circulation.</em> 2024;149:e1–e156 ·         Lip GYH, et al. CHA₂DS₂-VASc. <em>Chest.</em> 2010;137:263–272 · Pisters R, et al. HAS-BLED. <em>Chest.</em> 2010;138:1093–1100 · Van Gelder IC, et al. 2024 ESC AF guidelines. <em>Eur Heart J.</em> 2024;45:3314–3414
         <br><br>
         <strong>Heart failure:</strong><br>
-        Reddy YNV, et al. H₂FPEF score. <em>Circulation.</em> 2018;138:861–870 · Reddy YNV, et al. HFpEF-ABA score. <em>Nat Med.</em> 2024;30:2258–2264 · Kittleson MM, et al. 2026 ACC Expert Consensus Decision Pathway on HFpEF. <em>J Am Coll Cardiol.</em> 2026 · Heidenreich PA, et al. 2022 AHA/ACC/HFSA heart failure guideline. <em>Circulation.</em> 2022;145:e895–e1032
+Heidenreich PA, et al. 2022 AHA/ACC/HFSA heart failure guideline. <em>Circulation.</em> 2022;145:e895–e1032 · Kittleson MM, et al. 2026 ACC Expert Consensus Decision Pathway on HFpEF. <em>J Am Coll Cardiol.</em> 2026 · Reddy YNV, et al. HFpEF-ABA score. <em>Nat Med.</em> 2024;30:2258–2264 ·         Reddy YNV, et al. H₂FPEF score. <em>Circulation.</em> 2018;138:861–870
         <br><br>
         <strong>Kidney function:</strong><br>
-        Inker LA, et al. CKD-EPI 2021 equation. <em>N Engl J Med.</em> 2021;385:1737–1749 · Cockcroft DW, Gault MH. <em>Nephron.</em> 1976;16:31–41
+Cockcroft DW, Gault MH. <em>Nephron.</em> 1976;16:31–41 ·         Inker LA, et al. CKD-EPI 2021 equation. <em>N Engl J Med.</em> 2021;385:1737–1749
         <br><br>
         The full numbered list is in the References dropdown on the VIBES board.
         <br><br>
@@ -1291,9 +1308,9 @@ body.vc-open{overflow:hidden}
         Baran DA, Naidu SS, et al. 2026 SCAI SHOCK Classification Expert Consensus Update: Refined Staging and Incorporation of Clinical Phenotypes and Patient Populations. <em>J Soc Cardiovasc Angiogr Interv.</em> 2026. doi: <a href="https://doi.org/10.1016/j.jscai.2026.105736" target="_blank">10.1016/j.jscai.2026.105736</a>. <em>This updates and supersedes the 2022 SCAI SHOCK stage classification update (Naidu SS, et al. <em>J Am Coll Cardiol.</em> 2022;79:933–946).</em>
         <br><br>
         <strong>Right-sided heart failure:</strong><br>
-        Konstam MA, et al. Evaluation and Management of Right-Sided Heart Failure: AHA Scientific Statement. <em>Circulation.</em> 2018;137:e578–e622. doi: <a href="https://doi.org/10.1161/CIR.0000000000000560" target="_blank">10.1161/CIR.0000000000000560</a>
+        Kanwar MK, Carnicelli AP, Belkin MN, et al. Heart Failure Society of America Scientific Statement on Right Heart Failure. <em>J Card Fail.</em> 2026 (article in press). doi: <a href="https://doi.org/10.1016/j.cardfail.2026.04.026" target="_blank">10.1016/j.cardfail.2026.04.026</a>. <em>Primary source for Drip Magic's RV-failure vasoactive guidance; the 2018 AHA statement is retained as supporting.</em>
         <br>
-        Kanwar MK, et al. Right Heart Failure: An HFSA Scientific Statement. <em>J Card Fail.</em> 2026. doi: <a href="https://doi.org/10.1016/j.cardfail.2026.04.026" target="_blank">10.1016/j.cardfail.2026.04.026</a>. <em>Newer society statement on right heart failure; Drip Magic's RV-failure vasoactive guidance continues to follow the 2018 AHA statement.</em>
+        Konstam MA, et al. Evaluation and Management of Right-Sided Heart Failure: AHA Scientific Statement. <em>Circulation.</em> 2018;137:e578–e622. doi: <a href="https://doi.org/10.1161/CIR.0000000000000560" target="_blank">10.1161/CIR.0000000000000560</a>
         <br><br>
         <strong>Pulmonary embolism:</strong><br>
         Creager MA, et al. 2026 AHA/ACC/ACCP/ACEP/CHEST/SCAI/SHM/SIR/SVM/SVN Guideline for the Evaluation and Management of Acute Pulmonary Embolism in Adults. <em>Circulation.</em> 2026;153:e977–e1051. doi: <a href="https://doi.org/10.1161/CIR.0000000000001415" target="_blank">10.1161/CIR.0000000000001415</a>. Also published in <em>J Am Coll Cardiol.</em> 2026;87(13):1626–1710. doi: <a href="https://doi.org/10.1016/j.jacc.2025.11.005" target="_blank">10.1016/j.jacc.2025.11.005</a>
@@ -1304,9 +1321,9 @@ body.vc-open{overflow:hidden}
         Schulz-Menger J, et al. 2025 ESC Guidelines for the management of myocarditis and pericarditis. <em>Eur Heart J.</em> 2025;46(40):3952–4041. doi: <a href="https://doi.org/10.1093/eurheartj/ehaf192" target="_blank">10.1093/eurheartj/ehaf192</a>. <em>This updates and replaces the 2015 ESC pericardial diseases guidelines.</em>
         <br><br>
         <strong>Anaphylaxis:</strong><br>
-        Golden DBK, et al. Anaphylaxis: A 2023 practice parameter update. <em>Ann Allergy Asthma Immunol.</em> 2024;132(2):124–176. doi: <a href="https://doi.org/10.1016/j.anai.2023.09.015" target="_blank">10.1016/j.anai.2023.09.015</a>. <em>Current Joint Task Force practice parameter; updates the 2020 parameter (Shaker MS, et al. <em>J Allergy Clin Immunol.</em> 2020;145:1082–1123).</em>
-        <br>
         Cardona V, et al. World Allergy Organization Anaphylaxis Guidance 2020. <em>World Allergy Organ J.</em> 2020;13:100472. doi: <a href="https://doi.org/10.1016/j.waojou.2020.100472" target="_blank">10.1016/j.waojou.2020.100472</a>. <em>Still the current WAO guidance.</em>
+        <br>
+        Golden DBK, et al. Anaphylaxis: A 2023 practice parameter update. <em>Ann Allergy Asthma Immunol.</em> 2024;132(2):124–176. doi: <a href="https://doi.org/10.1016/j.anai.2023.09.015" target="_blank">10.1016/j.anai.2023.09.015</a>. <em>Current Joint Task Force practice parameter; updates the 2020 parameter (Shaker MS, et al. <em>J Allergy Clin Immunol.</em> 2020;145:1082–1123).</em>
         <br><br>
         <strong>Trauma and hemorrhage:</strong><br>
         Rossaint R, et al. The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition. <em>Crit Care.</em> 2023;27:80. doi: <a href="https://doi.org/10.1186/s13054-023-04327-7" target="_blank">10.1186/s13054-023-04327-7</a>. <em>Still the current edition; no seventh edition has been published.</em>
@@ -1317,33 +1334,37 @@ body.vc-open{overflow:hidden}
         Ryken TC, et al. (AANS/CNS) The Acute Cardiopulmonary Management of Patients With Cervical Spinal Cord Injuries. <em>Neurosurgery.</em> 2013;72(Suppl 2):84–92. doi: <a href="https://doi.org/10.1227/NEU.0b013e318276ee16" target="_blank">10.1227/NEU.0b013e318276ee16</a>. <em>The 2024 AO Spine/Praxis guideline is the more current hemodynamic-target document.</em>
         <br><br>
         <strong>Hemodynamic monitoring and formulas:</strong><br>
-        Monnet X, et al. ESICM guidelines on circulatory shock and hemodynamic monitoring 2025. <em>Intensive Care Med.</em> 2025;51(11):1971–2012. doi: <a href="https://doi.org/10.1007/s00134-025-08137-z" target="_blank">10.1007/s00134-025-08137-z</a>. <em>This updates and replaces the 2014 ESICM consensus (Cecconi M, et al. <em>Intensive Care Med.</em> 2014;40:1795–1815).</em>
-        <br>
         Fincke R, et al. Cardiac power is the strongest hemodynamic correlate of mortality in cardiogenic shock (SHOCK trial registry). <em>J Am Coll Cardiol.</em> 2004;44:340–348. doi: <a href="https://doi.org/10.1016/j.jacc.2004.03.060" target="_blank">10.1016/j.jacc.2004.03.060</a>
         <br>
-        Mosteller RD. Simplified calculation of body-surface area. <em>N Engl J Med.</em> 1987;317:1098. doi: <a href="https://doi.org/10.1056/NEJM198710223171717" target="_blank">10.1056/NEJM198710223171717</a>
-        <br>
         Kotani Y, et al. An updated “norepinephrine equivalent” score in intensive care as a marker of shock severity. <em>Crit Care.</em> 2023;27:29. doi: <a href="https://doi.org/10.1186/s13054-023-04322-y" target="_blank">10.1186/s13054-023-04322-y</a>
+        <br>
+        Monnet X, et al. ESICM guidelines on circulatory shock and hemodynamic monitoring 2025. <em>Intensive Care Med.</em> 2025;51(11):1971–2012. doi: <a href="https://doi.org/10.1007/s00134-025-08137-z" target="_blank">10.1007/s00134-025-08137-z</a>. <em>This updates and replaces the 2014 ESICM consensus (Cecconi M, et al. <em>Intensive Care Med.</em> 2014;40:1795–1815).</em>
+        <br>
+        Mosteller RD. Simplified calculation of body-surface area. <em>N Engl J Med.</em> 1987;317:1098. doi: <a href="https://doi.org/10.1056/NEJM198710223171717" target="_blank">10.1056/NEJM198710223171717</a>
         <br><br>
         <strong>Landmark trials:</strong><br>
-        SOAP II — De Backer D, et al. Comparison of Dopamine and Norepinephrine in the Treatment of Shock. <em>N Engl J Med.</em> 2010;362:779–789. doi: <a href="https://doi.org/10.1056/NEJMoa0907118" target="_blank">10.1056/NEJMoa0907118</a><br>
-        CAPITAL DOREMI — Mathew R, et al. Milrinone as Compared with Dobutamine in the Treatment of Cardiogenic Shock. <em>N Engl J Med.</em> 2021;385:516–525. doi: <a href="https://doi.org/10.1056/NEJMoa2026845" target="_blank">10.1056/NEJMoa2026845</a><br>
-        OPTIMA-CC — Levy B, et al. Epinephrine Versus Norepinephrine for Cardiogenic Shock After Acute MI. <em>J Am Coll Cardiol.</em> 2018;72:173–182. doi: <a href="https://doi.org/10.1016/j.jacc.2018.04.051" target="_blank">10.1016/j.jacc.2018.04.051</a><br>
-        VASST — Russell JA, et al. Vasopressin versus Norepinephrine Infusion in Patients with Septic Shock. <em>N Engl J Med.</em> 2008;358:877–887. doi: <a href="https://doi.org/10.1056/NEJMoa067373" target="_blank">10.1056/NEJMoa067373</a><br>
+        SOAP II — De Backer D, et al. Comparison of Dopamine and Norepinephrine in the Treatment of Shock. <em>N Engl J Med.</em> 2010;362:779–789. doi: <a href="https://doi.org/10.1056/NEJMoa0907118" target="_blank">10.1056/NEJMoa0907118</a>
+        <br>
         ATHOS-3 — Khanna A, et al. Angiotensin II for the Treatment of Vasodilatory Shock. <em>N Engl J Med.</em> 2017;377:419–430. doi: <a href="https://doi.org/10.1056/NEJMoa1704154" target="_blank">10.1056/NEJMoa1704154</a>
+        <br>
+        OPTIMA-CC — Levy B, et al. Epinephrine Versus Norepinephrine for Cardiogenic Shock After Acute MI. <em>J Am Coll Cardiol.</em> 2018;72:173–182. doi: <a href="https://doi.org/10.1016/j.jacc.2018.04.051" target="_blank">10.1016/j.jacc.2018.04.051</a>
+        <br>
+        CAPITAL DOREMI — Mathew R, et al. Milrinone as Compared with Dobutamine in the Treatment of Cardiogenic Shock. <em>N Engl J Med.</em> 2021;385:516–525. doi: <a href="https://doi.org/10.1056/NEJMoa2026845" target="_blank">10.1056/NEJMoa2026845</a>
+        <br>
+        VASST — Russell JA, et al. Vasopressin versus Norepinephrine Infusion in Patients with Septic Shock. <em>N Engl J Med.</em> 2008;358:877–887. doi: <a href="https://doi.org/10.1056/NEJMoa067373" target="_blank">10.1056/NEJMoa067373</a>
         <br><br>
         <strong>Infusion concentrations and labeling:</strong><br>
         ASHP Standardize 4 Safety — Adult Continuous Infusion Standards (updated September 2026). <a href="https://www.ashp.org/-/media/assets/pharmacy-practice/s4s/docs/Adult-Infusion-Standards.pdf" target="_blank">Adult infusion standards (PDF)</a>
         <br>
-        GIAPREZA (angiotensin II) prescribing information — <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c265d69a-3efe-4107-9a9e-e6fd3d531c48" target="_blank">DailyMed</a>
-        <br>
-        Phenylephrine HCl injection prescribing information — <a href="https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f2dce7f1-6538-4747-9792-665eee45c0a9" target="_blank">DailyMed</a>
-        <br>
-        Milrinone lactate prescribing information — <a href="https://labeling.pfizer.com/ShowLabeling.aspx?format=PDF&amp;id=7388" target="_blank">Pfizer label (PDF)</a>
+        Vasoactive therapy in shock. <em>BJA Education</em> 2021. <a href="https://www.bjaed.org/article/S2058-5349(21)00031-7/fulltext" target="_blank">bjaed.org</a>
         <br>
         Dopamine HCl in dextrose prescribing information — <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/018826s051lbl.pdf" target="_blank">FDA label (PDF)</a>
         <br>
-        Vasoactive therapy in shock. <em>BJA Education</em> 2021. <a href="https://www.bjaed.org/article/S2058-5349(21)00031-7/fulltext" target="_blank">bjaed.org</a>
+        GIAPREZA (angiotensin II) prescribing information — <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c265d69a-3efe-4107-9a9e-e6fd3d531c48" target="_blank">DailyMed</a>
+        <br>
+        Milrinone lactate prescribing information — <a href="https://labeling.pfizer.com/ShowLabeling.aspx?format=PDF&amp;id=7388" target="_blank">Pfizer label (PDF)</a>
+        <br>
+        Phenylephrine HCl injection prescribing information — <a href="https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f2dce7f1-6538-4747-9792-665eee45c0a9" target="_blank">DailyMed</a>
       </div>
     </div>
 
@@ -1372,8 +1393,7 @@ body.vc-open{overflow:hidden}
       </div>
       <div class="status-chip chip-pending">
         <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5" fill="#b0bec7"/></svg>
-        SMART on FHIR — planned
-      </div>
+        SMART on FHIR — planned</div>
     </div>
 
     <!-- Phase 1 -->
@@ -1690,9 +1710,12 @@ References: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslip
 <!-- ══════════════════════ PERIOP PAGE ══════════════════════ -->
 <div class="page" id="page-periop">
   <div class="back-row"><button class="back-btn" type="button" onclick="showPage('hub')">← Back to VIBES board</button></div>
-  <div class="page-hero" style="margin-bottom:1rem">
+  <div class="page-hero page-hero-tool" style="margin-bottom:1rem">
+    <span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214C52" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7.0" y="5.4" width="10" height="16.0" rx="1.35"/><rect x="9.6" y="2.6" width="4.8" height="3.8" rx="1.0"/><path d="M9.0 10.95 h6.0" stroke-width="1.35"/><path d="M9.3 17.55 a3.2 3.2 0 0 1 6.4 0" stroke-width="1.4"/><path d="M12.5 17.55 L15.05 14.95" stroke-width="1.4"/><circle cx="12.5" cy="17.55" r="0.5" fill="#214C52" stroke="none"/></svg></span>
+    <div>
     <h2>Perioperative Cardiovascular Risk</h2>
     <p>RCRI, Gupta MICA, AUB-HAS2, and DASI for noncardiac surgery, with the 2024 AHA/ACC pathway, medication plan, and ECG note. Patient data comes from the Vitals Hub.</p>
+    </div>
   </div>
 <div class="layout">
 <main>
@@ -1848,11 +1871,11 @@ References: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslip
       <div class="wf-body">
     <h3 class="sub-h">Risk estimation</h3>
     <ol>
-      <li>Lee TH, et al. Derivation and prospective validation of a simple index for prediction of cardiac risk of major noncardiac surgery (RCRI). <i>Circulation</i>. 1999;100:1043–1049. (Class I–IV event rates 0.4%, 0.9%, 6.6%, 11%; RCRI ≥2 corresponds to ≥1% risk.)</li>
+      <li>Dakik HA, et al. A new index for pre-operative cardiovascular evaluation (AUB-HAS2). <i>J Am Coll Cardiol</i>. 2019;73:3067–3078; validation in surgical subgroups, <i>J Am Heart Assoc</i>. 2020.</li>
       <li>Duceppe E, et al. Canadian Cardiovascular Society guidelines on perioperative cardiac risk assessment and management for patients who undergo noncardiac surgery. <i>Can J Cardiol</i>. 2017;33:17–32. (BNP ≥92 pg/mL threshold.)</li>
       <li>Gupta PK, et al. Development and validation of a risk calculator for prediction of cardiac risk after surgery (MICA). <i>Circulation</i>. 2011;124:381–387.</li>
-      <li>Dakik HA, et al. A new index for pre-operative cardiovascular evaluation (AUB-HAS2). <i>J Am Coll Cardiol</i>. 2019;73:3067–3078; validation in surgical subgroups, <i>J Am Heart Assoc</i>. 2020.</li>
       <li>Hlatky MA, et al. A brief self-administered questionnaire to determine functional capacity (DASI). <i>Am J Cardiol</i>. 1989;64:651–654.</li>
+      <li>Lee TH, et al. Derivation and prospective validation of a simple index for prediction of cardiac risk of major noncardiac surgery (RCRI). <i>Circulation</i>. 1999;100:1043–1049. (Class I–IV event rates 0.4%, 0.9%, 6.6%, 11%; RCRI ≥2 corresponds to ≥1% risk.)</li>
       <li>Wijeysundera DN, et al. Assessment of functional capacity before major non-cardiac surgery (METS study; DASI &gt;34 threshold). <i>Lancet</i>. 2018;391:2631–2640.</li>
     </ol>
     <h3 class="sub-h">Perioperative evaluation, stents, and antiplatelets</h3>
@@ -1861,12 +1884,12 @@ References: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslip
     </ol>
     <h3 class="sub-h">Anticoagulation</h3>
     <ol start="8">
-      <li>Douketis JD, et al. Perioperative management of patients with atrial fibrillation receiving a direct oral anticoagulant (PAUSE). <i>JAMA Intern Med</i>. 2019;179:1469–1478.</li>
-      <li>Douketis JD, et al. Perioperative management of antithrombotic therapy: an American College of Chest Physicians clinical practice guideline. <i>Chest</i>. 2022;162:e207–e243.</li>
-      <li>Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker T. Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: ASRA Pain Medicine evidence-based guidelines (5th ed). <i>Reg Anesth Pain Med</i>. 2025. doi:10.1136/rapm-2024-105766.</li>
-      <li>Otto CM, et al. 2020 ACC/AHA guideline for the management of patients with valvular heart disease. <i>Circulation</i>. 2021;143:e72–e227. (Mechanical valve bridging.)</li>
       <li>Douketis JD, et al. Perioperative bridging anticoagulation in patients with atrial fibrillation (BRIDGE). <i>N Engl J Med</i>. 2015;373:823–833.</li>
+      <li>Douketis JD, et al. Perioperative management of antithrombotic therapy: an American College of Chest Physicians clinical practice guideline. <i>Chest</i>. 2022;162:e207–e243.</li>
+      <li>Douketis JD, et al. Perioperative management of patients with atrial fibrillation receiving a direct oral anticoagulant (PAUSE). <i>JAMA Intern Med</i>. 2019;179:1469–1478.</li>
+      <li>Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker T. Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: ASRA Pain Medicine evidence-based guidelines (5th ed). <i>Reg Anesth Pain Med</i>. 2025. doi:10.1136/rapm-2024-105766.</li>
       <li>Kovacs MJ, et al. Postoperative low molecular weight heparin bridging treatment for patients at high risk of arterial thromboembolism (PERIOP2). <i>BMJ</i>. 2021;373:n1205.</li>
+      <li>Otto CM, et al. 2020 ACC/AHA guideline for the management of patients with valvular heart disease. <i>Circulation</i>. 2021;143:e72–e227. (Mechanical valve bridging.)</li>
     </ol>
     <h3 class="sub-h">Endoscopy</h3>
     <ol start="14">
@@ -1875,8 +1898,8 @@ References: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslip
     </ol>
     <h3 class="sub-h">Other medications</h3>
     <ol start="16">
-      <li>US FDA. Drug labeling for SGLT2 inhibitors (2020 update): hold canagliflozin, dapagliflozin, and empagliflozin ≥3 days and ertugliflozin ≥4 days before scheduled surgery.</li>
       <li>Kindel TL, Wang AY, Wadhwa A, et al. Multisociety clinical practice guidance for the safe use of glucagon-like peptide-1 receptor agonists in the perioperative period (AGA, ASMBS, ASA, ISPCOP, SAGES). <i>Surg Obes Relat Dis</i>. 2024; <i>Clin Gastroenterol Hepatol</i>. 2025;23:2083–2085.</li>
+      <li>US FDA. Drug labeling for SGLT2 inhibitors (2020 update): hold canagliflozin, dapagliflozin, and empagliflozin ≥3 days and ertugliflozin ≥4 days before scheduled surgery.</li>
     </ol>
       </div>
     </details>
@@ -1934,10 +1957,10 @@ References: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslip
       <div class="card">
         <div class="section-label">References</div>
         <ol class="af-refs">
-          <li>Lip GYH, et al. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach. <i>Chest</i>. 2010;137:263–272.</li>
-          <li>Joglar JA, et al. 2023 ACC/AHA/ACCP/HRS guideline for the diagnosis and management of atrial fibrillation. <i>Circulation</i>. 2024;149:e1–e156.</li>
-          <li>Van Gelder IC, et al. 2024 ESC guidelines for the management of atrial fibrillation. <i>Eur Heart J</i>. 2024;45:3314–3414.</li>
           <li>Friberg L, et al. Evaluation of risk stratification schemes for ischaemic stroke and bleeding in 182,678 patients with atrial fibrillation: the Swedish Atrial Fibrillation cohort study. <i>Eur Heart J</i>. 2012;33:1500–1510.</li>
+          <li>Joglar JA, et al. 2023 ACC/AHA/ACCP/HRS guideline for the diagnosis and management of atrial fibrillation. <i>Circulation</i>. 2024;149:e1–e156.</li>
+          <li>Lip GYH, et al. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach. <i>Chest</i>. 2010;137:263–272.</li>
+          <li>Van Gelder IC, et al. 2024 ESC guidelines for the management of atrial fibrillation. <i>Eur Heart J</i>. 2024;45:3314–3414.</li>
         </ol>
       </div>
     </div>
@@ -1986,9 +2009,9 @@ References: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslip
       <div class="card">
         <div class="section-label">References</div>
         <ol class="af-refs">
-          <li>Pisters R, et al. A novel user-friendly score (HAS-BLED) to assess 1-year risk of major bleeding in patients with atrial fibrillation: the Euro Heart Survey. <i>Chest</i>. 2010;138:1093–1100.</li>
-          <li>Joglar JA, et al. 2023 ACC/AHA/ACCP/HRS guideline for the diagnosis and management of atrial fibrillation. <i>Circulation</i>. 2024;149:e1–e156.</li>
           <li>Friberg L, et al. Swedish Atrial Fibrillation cohort study (stroke and bleeding risk schemes in 182,678 patients). <i>Eur Heart J</i>. 2012;33:1500–1510.</li>
+          <li>Joglar JA, et al. 2023 ACC/AHA/ACCP/HRS guideline for the diagnosis and management of atrial fibrillation. <i>Circulation</i>. 2024;149:e1–e156.</li>
+          <li>Pisters R, et al. A novel user-friendly score (HAS-BLED) to assess 1-year risk of major bleeding in patients with atrial fibrillation: the Euro Heart Survey. <i>Chest</i>. 2010;138:1093–1100.</li>
         </ol>
       </div>
     </div>
@@ -2043,8 +2066,8 @@ References: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslip
       <div class="card">
         <div class="section-label">References</div>
         <ol class="af-refs">
-          <li>Reddy YNV, Carter RE, Obokata M, Redfield MM, Borlaug BA. A simple, evidence-based approach to help guide diagnosis of heart failure with preserved ejection fraction. <i>Circulation</i>. 2018;138:861–870.</li>
           <li>Heidenreich PA, et al. 2022 AHA/ACC/HFSA guideline for the management of heart failure. <i>Circulation</i>. 2022;145:e895–e1032.</li>
+          <li>Reddy YNV, Carter RE, Obokata M, Redfield MM, Borlaug BA. A simple, evidence-based approach to help guide diagnosis of heart failure with preserved ejection fraction. <i>Circulation</i>. 2018;138:861–870.</li>
         </ol>
       </div>
     </div>
@@ -2096,8 +2119,8 @@ References: Khan SS et al. Circulation 2024;149:430–449 · 2026 ACC/AHA Dyslip
       <div class="card">
         <div class="section-label">References</div>
         <ol class="af-refs">
-          <li>Reddy YNV, Carter RE, Sundaram V, et al. An evidence-based screening tool for heart failure with preserved ejection fraction: the HFpEF-ABA score. <i>Nat Med</i>. 2024;30:2258–2264.</li>
           <li>Kittleson MM, Panjrath GS, et al. Management of heart failure with preserved ejection fraction: 2026 ACC Expert Consensus Decision Pathway. <i>J Am Coll Cardiol</i>. 2026. doi:10.1016/j.jacc.2026.06.018.</li>
+          <li>Reddy YNV, Carter RE, Sundaram V, et al. An evidence-based screening tool for heart failure with preserved ejection fraction: the HFpEF-ABA score. <i>Nat Med</i>. 2024;30:2258–2264.</li>
         </ol>
       </div>
     </div>
@@ -3173,9 +3196,12 @@ update();
   <div class="statin-layout" style="padding:1.5rem 1.5rem 3rem">
     <div class="back-row"><button class="back-btn" type="button" onclick="showPage('hub')">← Back to VIBES board</button></div>
 
-    <div class="page-hero" style="margin-bottom:1.25rem">
+    <div class="page-hero page-hero-tool" style="margin-bottom:1.25rem">
+      <span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214C52" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 6.3 h8.2 a5.7 5.7 0 0 1 0 11.4 h-8.2 a5.7 5.7 0 0 1 0 -11.4z"/><path d="M12 6.3 v11.4" stroke-width="1.55"/><path d="M16.30 9.704 c0 0 -1.863 -1.587 -2.829 -0.69 c-0.828 0.759 -0.621 1.863 0.345 2.691 l2.484 2.208 l2.484 -2.208 c0.966 -0.828 1.173 -1.932 0.345 -2.691 c-0.966 -0.897 -2.829 0.69 -2.829 0.69z" stroke-width="1.55"/></svg></span>
+      <div>
       <h2 style="font-size:22px;font-weight:700;color:var(--remedy);margin-bottom:.35rem">Statin Therapy Chooser</h2>
       <p style="font-size:13.5px;color:var(--text2);line-height:1.65;max-width:680px">Evidence-based statin intensity, LDL-C target, and non-statin escalation pathway per the 2026 ACC/AHA/Multisociety Dyslipidemia Guideline.</p>
+      </div>
     </div>
 
     <div class="statin-grid">
