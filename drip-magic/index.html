@@ -420,6 +420,17 @@ table.t td{padding:6px 8px;border-bottom:1px solid var(--gray100);vertical-align
 }
 .b-shock .agent{padding:6px 8px}
 .b-shock .agent .ad{font-size:11.5px}
+.agent-bullets{margin:.25rem 0 0;padding-left:1.15rem}
+.agent-bullets li{margin:1px 0;line-height:1.35}
+.hint-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--gray300)}
+.hint-dot.high{background:var(--high-border)}
+.hint-dot.int{background:var(--int-border)}
+.hint-dot.bline{background:var(--bline-border)}
+.hint-dot.info{background:var(--info-border)}
+.hint-dot.ok{background:var(--low-border)}
+#hints details.fold,#patterns details.fold{margin-top:.4rem;background:#fff}
+#hints details.fold>summary,#patterns details.fold>summary{font-size:12px;min-height:36px;padding:.4rem .65rem}
+#hints .fold-body,#patterns .fold-body{font-size:12px;color:var(--text2);line-height:1.4}
 details.fold{border:1px solid var(--gray200);border-radius:var(--r);background:var(--gray50);margin-top:.5rem}
 details.fold>summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--remedy);padding:.55rem .7rem;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px;user-select:none}
 details.fold>summary::-webkit-details-marker{display:none}
@@ -888,12 +899,12 @@ function flagFor(id,v,c){
 
 /* ═══════════ PATTERN ENGINE ═══════════ */
 const SHOCK={
- dist:{name:'Distributive (septic-type)',type:'septic',why:'Vasodilation: low SVR/DBP with preserved or high CO. Septic is most common; anaphylaxis (acute trigger, urticaria, bronchospasm) and neurogenic (spinal injury, bradycardia) look similar — context decides.'},
- neuro:{name:'Neurogenic-type (bradycardic distributive)',type:'neuro',why:'Low SVR/DBP with relative bradycardia (HR <60) — consider spinal cord injury above ~T6 or high-dose β-blocker/vagal state. Rule out hemorrhage first.'},
- mixed:{name:'Mixed: low output + vasodilation',type:'septic',why:'Low CI with low SVR — e.g. septic cardiomyopathy, late/under-resuscitated sepsis, anaphylaxis with myocardial depression, or cardiogenic shock after vasodilators. Often needs both a vasopressor and an inotrope.'},
- cardio:{name:'Cardiogenic (LV pump failure)',type:'cardio',why:'Low output with compensatory vasoconstriction and filling pressures that are not low. If CVP is high with clear lungs / dilated RV, think RV failure — see the RV failure guide.'},
- hypo:{name:'Hypovolemic / hemorrhagic',type:'hypovol',why:'Low output from low preload: low CVP, high PPV/SVV, high SVR, tachycardia. Volume or blood is the treatment; pressors are a bridge.'},
- obstr:{name:'Obstructive (PE / tamponade / tension PTX)',type:'obstr',why:'Low output with high CVP: massive PE, tamponade, tension pneumothorax. Hemodynamics overlap with cardiogenic shock — bedside echo/ultrasound separates them.'},
+ dist:{name:'Distributive (septic-type)',type:'septic',why:'Low SVR, preserved or high CO. Septic is most common; anaphylaxis and neurogenic look similar.'},
+ neuro:{name:'Neurogenic-type (bradycardic distributive)',type:'neuro',why:'Low SVR with HR <60. Think SCI above T6. Rule out bleeding first.'},
+ mixed:{name:'Mixed: low output + vasodilation',type:'septic',why:'Low CI and low SVR. Often needs a vasopressor plus an inotrope.'},
+ cardio:{name:'Cardiogenic (LV pump failure)',type:'cardio',why:'Low output with high SVR and filling pressures. If CVP is high and lungs are clear, think RV failure.'},
+ hypo:{name:'Hypovolemic / hemorrhagic',type:'hypovol',why:'Low preload: low CVP, high PPV, high SVR. Give volume or blood; pressors only bridge.'},
+ obstr:{name:'Obstructive (PE / tamponade / tension PTX)',type:'obstr',why:'Low output, high CVP. PE, tamponade, or tension PTX — echo tells them apart.'},
 };
 function interpret(c){
   const out={gate:null,list:[]};
@@ -970,39 +981,39 @@ function autoType(I){return I&&I.top?SHOCK[I.top].type:null}
 
 /* ═══════════ LIVE HINTS ═══════════ */
 function hints(c,I){
-  const H=[];const h=(cls,t)=>H.push({cls,t});
+  const H=[];const h=(cls,key,label,t)=>H.push({cls,key,label,t});
   if(c.map==null)return H;
   const hasCO=c.co!=null;
-  if(c.map<65)h('high',`<b>MAP ${fmt(c.map,0)} mmHg is below the 65 goal.</b> Surviving Sepsis 2026 recommends an initial MAP target of 65 for septic shock (60–65 is suggested for adults ≥65 years); the same floor is used for most shock states (permissive hypotension in uncontrolled trauma hemorrhage and higher spinal-cord-injury targets are the exceptions).`);
-  else if(c.map>=65&&I.hypoP)h('bline',`MAP is at goal but perfusion markers are abnormal (lactate ${c.lact!=null?fmt(c.lact,1):'—'}, UOP ${c.uoKg!=null?fmt(c.uoKg,2)+' mL/kg/hr':'—'}). Pressure alone is not perfusion — look at flow (CI/CPO), volume status and microcirculation.`);
+  if(c.map<65)h('high','map','MAP below 65',`Target MAP ≥65 (60–65 if age ≥65). Start NE now if needed.`);
+  else if(c.map>=65&&I.hypoP)h('bline','map-perf','MAP at goal, perfusion still off',`Lactate ${c.lact!=null?fmt(c.lact,1):'—'}, UOP ${c.uoKg!=null?fmt(c.uoKg,2)+' mL/kg/hr':'—'}. Check flow (CI/CPO), volume, and cap refill — pressure is not perfusion.`);
   if(hasCO){
-    if(c.ci<2.2&&c.map>=65&&(I.hypoP))h('int',`<b>Low flow with preserved pressure</b> (CI ${fmt(c.ci,1)}, MAP ${fmt(c.map,0)}): raising MAP with more vasoconstrictor may not help. Consider an inotrope (dobutamine/milrinone) or mechanical support evaluation, especially if SVR is high.`);
-    if(c.ci<2.2&&c.map<65&&c.svr!=null&&c.svr>=800)h('int',`<b>Low output and hypotension:</b> restore perfusion pressure first (norepinephrine), then add inotrope for persistent low CI/hypoperfusion. Avoid escalating afterload far beyond what is needed.`);
-    if(c.ci<2.2&&c.svr!=null&&c.svr<800)h('int',`<b>Low CI with low SVR</b> — needs vasoconstriction <i>and</i> inotropy. In septic shock with cardiac dysfunction and persistent hypoperfusion, SSC 2026 suggests adding dobutamine to norepinephrine or using epinephrine alone (inotropes in addition to — not instead of — vasopressors).`);
-    if(c.svr!=null&&c.svr<800&&c.ci>=2.5)h('info',`<b>Vasodilated, hyperdynamic profile</b> (SVR ${fmt(c.svr,0)}, CI ${fmt(c.ci,1)}): vasopressor-responsive. If norepinephrine reaches ~0.25–0.5 mcg/kg/min, add vasopressin rather than escalating further (SSC 2021).`);
-    if(c.svr!=null&&c.svr>1800)h('int',`<b>Very high SVR (${fmt(c.svr,0)}).</b> High afterload can depress stroke volume — if on vasopressors, use the lowest dose that holds MAP; in cardiogenic shock consider inodilator/MCS discussion rather than more pressor.`);
-    if(c.cpo!=null&&c.cpo<=0.53)h('high',`<b>Cardiac power output ${fmt(c.cpo,2)} W (≤0.53).</b> In SHOCK-trial data this was the strongest hemodynamic predictor of in-hospital mortality — escalate evaluation (shock team, MCS).`);
-    else if(c.cpo!=null&&c.cpo<0.6)h('bline',`CPO ${fmt(c.cpo,2)} W is below the ~0.6 W preserved range.`);
+    if(c.ci<2.2&&c.map>=65&&(I.hypoP))h('int','low-flow','Low flow, MAP ok',`CI ${fmt(c.ci,1)} with MAP at goal. More vasopressor may not help. Consider an inotrope or MCS.`);
+    if(c.ci<2.2&&c.map<65&&c.svr!=null&&c.svr>=800)h('int','low-out','Low output and hypotension','Restore MAP with norepinephrine first, then add an inotrope if CI stays low.');
+    if(c.ci<2.2&&c.svr!=null&&c.svr<800)h('int','mixed-ci','Low CI and low SVR','Needs a vasopressor and an inotrope. In septic cardiomyopathy, add dobutamine to NE or use epinephrine alone.');
+    if(c.svr!=null&&c.svr<800&&c.ci>=2.5)h('info','vasodil','Vasodilated, high CI',`SVR ${fmt(c.svr,0)}, CI ${fmt(c.ci,1)}. If NE reaches ~0.25–0.5 mcg/kg/min, add vasopressin rather than more NE.`);
+    if(c.svr!=null&&c.svr>1800)h('int','high-svr','Very high SVR',`SVR ${fmt(c.svr,0)}. High afterload can drop stroke volume. Use the lowest pressor dose that holds MAP. In cardiogenic shock, consider an inodilator or MCS.`);
+    if(c.cpo!=null&&c.cpo<=0.53)h('high','cpo-low','Low cardiac power',`CPO ${fmt(c.cpo,2)} W (≤0.53) predicted mortality in the SHOCK trial. Escalate — shock team or MCS.`);
+    else if(c.cpo!=null&&c.cpo<0.6)h('bline','cpo-mid','CPO below 0.6 W',`CPO ${fmt(c.cpo,2)} W is below the preserved range (~0.6 W).`);
   }
   if(c.ppv!=null){
-    if(c.ppv>=13)h('info',`<b>PPV/SVV ${c.ppv}%</b> suggests fluid responsiveness <i>if</i> sinus rhythm, controlled ventilation (VT ≳8 mL/kg), no spontaneous breaths, closed chest and no severe RV dysfunction. If valid, fluid/blood before escalating pressors.`);
-    else if(hasCO&&c.ci<2.2&&c.ppv<9)h('info',`Low PPV/SVV (${c.ppv}%) with low CI — unlikely to improve with fluid; favors pump failure, obstruction or an invalid PPV (spontaneous breathing, arrhythmia, low VT).`);
+    if(c.ppv>=13)h('info','ppv-hi','Possible fluid responsiveness',`PPV/SVV ${c.ppv}% suggests responsiveness if valid (sinus, controlled vent, VT ≳8 mL/kg, closed chest, no severe RV failure). If valid, give fluid before more pressor.`);
+    else if(hasCO&&c.ci<2.2&&c.ppv<9)h('info','ppv-lo','Unlikely fluid-responsive',`PPV/SVV ${c.ppv}% with low CI. Favors pump failure or obstruction, or an invalid PPV.`);
   }
-  if(c.cvp!=null&&c.cvp>12&&hasCO&&c.ci<2.5)h('int',`CVP ${c.cvp} with low CI: congested. Avoid further fluid boluses; consider RV failure/obstruction (echo), diuresis or RV-directed therapy.`);
-  if(c.cvp!=null&&c.cvp<4&&c.map<65)h('info',`Low CVP (${c.cvp}) with hypotension supports a volume deficit or vasodilation — a cautious fluid challenge with reassessment is usually reasonable unless pulmonary edema.`);
-  if(c.hr>=130)h('int',`<b>HR ${c.hr}:</b> tachyarrhythmia risk is higher with epinephrine, dopamine and dobutamine; norepinephrine ± vasopressin are less chronotropic. Look for a treatable driver (hypovolemia, fever, pain, AF with RVR).`);
-  if(c.hr<50)h('int',`<b>Bradycardia (HR ${c.hr}):</b> atropine/pacing as indicated; norepinephrine, epinephrine or dopamine add chronotropy. Pure α agents (phenylephrine) or vasopressin can reflexly slow the heart further.`);
-  if(c.spo2!=null&&c.spo2<92)h('int',`SpO₂ ${c.spo2}%: correct hypoxemia/hypercapnia — hypoxic pulmonary vasoconstriction raises RV afterload, and oxygen delivery is part of perfusion.`);
-  if(c.lact!=null&&c.lact>=4)h('high',`Lactate ${fmt(c.lact,1)} mmol/L is markedly elevated. Repeat q2–4 h; SSC 2026 suggests serial lactate to guide resuscitation (individualize fluids after the initial bolus rather than chasing normalization), alongside capillary refill time.`);
-  if(c.uoKg!=null&&c.uoKg<0.5)h('bline',`Urine output ${fmt(c.uoKg,2)} mL/kg/hr (<0.5): possible renal hypoperfusion — also check bladder catheter, nephrotoxins, and pre-/post-renal causes.`);
-  if(c.temp!=null&&c.temp>38.3)h('info',`Fever ${fmt(c.temp,1)} °C supports an infectious/inflammatory driver — cultures, source control, antimicrobials within the first hour of septic shock.`);
-  if(c.temp!=null&&c.temp<35.5)h('info',`Temperature ${fmt(c.temp,1)} °C: hypothermia worsens coagulopathy (hemorrhage) and may reflect sepsis or loss of sympathetic tone (neurogenic).`);
-  if(c.si!=null&&c.si>0.9)h('bline',`Shock index ${fmt(c.si,2)} (HR/SBP >0.9) — associated with higher risk of occult hemorrhage/shock.`);
-  if(!H.length)h('ok','No concerning flags from the numbers entered. Drag the sliders — prompts update live.');
+  if(c.cvp!=null&&c.cvp>12&&hasCO&&c.ci<2.5)h('int','cvp-hi','Congested (high CVP)',`CVP ${c.cvp} with low CI. Avoid more fluid. Think RV failure or obstruction; consider echo and diuresis.`);
+  if(c.cvp!=null&&c.cvp<4&&c.map<65)h('info','cvp-lo','Low CVP',`CVP ${c.cvp}. Supports a volume deficit or vasodilation. A fluid challenge is reasonable unless there is pulmonary edema.`);
+  if(c.hr>=130)h('int','tachy','Tachycardia',`HR ${c.hr}. Epi, dopamine, and dobutamine raise arrhythmia risk. Prefer NE ± vasopressin. Treat the cause.`);
+  if(c.hr<50)h('int','brady','Bradycardia',`HR ${c.hr}. Atropine or pacing as indicated. NE, epi, or dopamine add chronotropy. Phenylephrine and vasopressin can slow the heart further.`);
+  if(c.spo2!=null&&c.spo2<92)h('int','spo2','Hypoxemia',`SpO₂ ${c.spo2}%. Correct it — hypoxia raises RV afterload and cuts oxygen delivery.`);
+  if(c.lact!=null&&c.lact>=4)h('high','lact','High lactate',`Lactate ${fmt(c.lact,1)} mmol/L. Repeat q2–4 h. Use serial lactate and cap refill to guide resuscitation — do not chase a number with endless fluid.`);
+  if(c.uoKg!=null&&c.uoKg<0.5)h('bline','uo','Low urine output',`${fmt(c.uoKg,2)} mL/kg/hr. Possible renal hypoperfusion. Also check the catheter, nephrotoxins, and post-renal causes.`);
+  if(c.temp!=null&&c.temp>38.3)h('info','fever','Fever',`${fmt(c.temp,1)} °C. Cultures, source control, and antimicrobials within the first hour of septic shock.`);
+  if(c.temp!=null&&c.temp<35.5)h('info','hypotherm','Hypothermia',`${fmt(c.temp,1)} °C. Worsens coagulopathy. May reflect sepsis or loss of sympathetic tone.`);
+  if(c.si!=null&&c.si>0.9)h('bline','si','Shock index >0.9',`Shock index ${fmt(c.si,2)}. Associated with occult hemorrhage or shock.`);
+  if(!H.length)h('ok','none','No flags','No concerning flags from these numbers.');
   return H;
 }
 
-/* ═══════════ REFERENCES ═══════════ */
+/* ═══════════ REFERENCES/* ═══════════ REFERENCES ═══════════ */
 const SRC={
  ssc:['Prescott HC, Antonelli M, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026. Intensive Care Med 2026;52(5):863–936. <em>Updates and replaces the 2021 SSC guidelines.</em>','https://doi.org/10.1007/s00134-026-08361-1'],
  ssc21:['Evans L, Rhodes A, Alhazzani W, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021. Intensive Care Med 2021;47(11):1181–1247. <em>Superseded by the 2026 SSC guidelines (Prescott et al.); retained for the original 30 mL/kg and fluid-choice recommendations.</em>','https://doi.org/10.1007/s00134-021-06506-y'],
@@ -1200,7 +1211,7 @@ const GUIDE={
   title:'Septic / distributive shock',
   cause:['Antimicrobials within 1 hour for septic shock; source control as soon as feasible (SSC 2026).','Fluids: SSC 2026 still suggests at least 30 mL/kg IV crystalloid in the first 3 h for sepsis-induced hypoperfusion/shock (conditional, low certainty) — but <b>individualize</b> the volume and reassess often to avoid under- or over-resuscitation. If BMI is &gt;30, the volume may be calculated from <b>adjusted or ideal body weight</b>. Guide with <b>dynamic measures</b> (PPV/SVV, passive leg raise, cap refill); balanced crystalloids over saline; <b>crystalloids alone</b> over adding albumin (albumin may be reasonable after very large crystalloid volumes or in cirrhosis; avoid in TBI).','Don’t wait for fluids to finish if hypotension is severe — start norepinephrine early (peripheral start acceptable); target MAP 65 (60–65 suggested for adults ≥65 years).'],
   agents:[
-   {r:1,n:'IV fluids (volume resuscitation)',d:['lr','ns'],calc:'ssc30',t:'Give at least 30 mL/kg IV crystalloid within the first 3 hours for sepsis-induced hypoperfusion or septic shock (SSC 2021; SSC 2026 still suggests this — conditional, low certainty — and emphasizes individualizing the volume and reassessing often). Prefer balanced crystalloids (Lactated Ringer’s or Plasma-Lyte) over 0.9% NaCl. Albumin may be considered after large volumes of crystalloid (avoid in TBI; SSC 2026 generally prefers crystalloids alone). After the initial bolus, guide further fluid with dynamic measures of responsiveness (passive leg raise, stroke-volume or pulse-pressure variation) plus capillary refill time and lactate. Target MAP ≥65. Start norepinephrine early — peripherally if needed — rather than waiting for fluids to finish. Use caution with volume in heart failure / low EF, ESRD, or signs of overload (crackles, rising O₂ needs, B-lines).'},
+   {r:1,n:'IV fluids (volume resuscitation)',d:['lr','ns'],calc:'ssc30',t:'<ul class="agent-bullets"><li>30 mL/kg crystalloid in the first 3 h</li><li>Prefer LR or Plasma-Lyte over NS</li><li>Consider albumin after large volumes</li><li>No starches or gelatin</li><li>Reassess with PLR, SVV/PPV, cap refill, and lactate</li><li>MAP ≥65; start NE early (peripheral OK)</li><li>Caution in HF/low EF, ESRD, or overload</li></ul>'},
    {r:1,n:'Norepinephrine',d:'norepi',t:'First-line (strong recommendation). Initial MAP target 65 mmHg (strong; a range within ~5 mmHg is reasonable); 60–65 mmHg suggested for adults ≥65 y (conditional). With septic cardiac dysfunction, NE <i>or</i> epinephrine may be first-line — prefer NE if tachyarrhythmia / marked sinus tachycardia (SSC 2026).'},
    {r:2,n:'Vasopressin',d:'vaso',t:'Add (≈0.03 units/min, fixed) when NE doses are escalating (often ~0.25–0.5 mcg/kg/min), rather than escalating NE alone (conditional, moderate certainty; VASST).'},
    {r:2,n:'Epinephrine',d:'epi',t:'Add if MAP inadequate despite NE + vasopressin (conditional). Also an alternative first-line vasopressor when there is septic cardiac dysfunction — preferred over NE if bradyarrhythmia / marked sinus bradycardia.'},
@@ -1357,16 +1368,16 @@ window.dmLoadSuggested=(ev)=>{
 function fluidCalcHTML(){
   const wt=S.wt;
   if(!isNum(wt)||!(wt>0)){
-    return `<div class="fluid-calc" role="note"><div class="fluid-calc-kicker">30 mL/kg calculator</div><div class="fluid-calc-empty">Enter a weight (kg) to see the initial crystalloid volume and how many 1 L bags that is.</div></div>`;
+    return `<div class="fluid-calc" role="note"><div class="fluid-calc-kicker">30 mL/kg calculator</div><div class="fluid-calc-empty">Enter a weight (kg) to see the volume and 1 L bag count.</div></div>`;
   }
   const ml=30*wt,L=ml/1000;
   let extra='';
   if(isNum(S.ht)&&S.ht>0){
     const bmi=wt/((S.ht/100)*(S.ht/100));
-    if(bmi>30) extra=` BMI is ${fmt(bmi,1)} — if BMI is &gt;30, SSC 2026 notes the volume may be calculated from adjusted or ideal body weight.`;
+    if(bmi>30) extra=` BMI ${fmt(bmi,1)} — consider ideal or adjusted weight.`;
   }
   const wtLab=fmt(wt,Math.abs(wt%1)<1e-9?0:1);
-  return `<div class="fluid-calc" role="note"><div class="fluid-calc-kicker">30 mL/kg initial crystalloid</div><div class="fluid-calc-row"><div><span class="fluid-calc-val">${fmt(ml,0)} mL</span><span class="fluid-calc-sub">at ${wtLab} kg</span></div><div><span class="fluid-calc-val">${fmt(L,1)} L</span><span class="fluid-calc-sub">${fmt(L,1)} × 1 L bags</span></div></div><div class="fluid-calc-note">Give within the first 3 hours for sepsis-induced hypoperfusion or septic shock, then reassess — this is a starting volume, not a mandate to infuse it all at once.${extra}</div></div>`;
+  return `<div class="fluid-calc" role="note"><div class="fluid-calc-kicker">30 mL/kg initial crystalloid</div><div class="fluid-calc-row"><div><span class="fluid-calc-val">${fmt(ml,0)} mL</span><span class="fluid-calc-sub">at ${wtLab} kg</span></div><div><span class="fluid-calc-val">${fmt(L,1)} L</span><span class="fluid-calc-sub">${fmt(L,1)} × 1 L bags</span></div></div><div class="fluid-calc-note">Starting volume for the first 3 hours — reassess as you go.${extra}</div></div>`;
 }
 function agentHTML(a,mode){
   const [cls,lab]=ROLE[a.r];
@@ -1443,22 +1454,33 @@ function renderTiles(c){
 function renderPatterns(c,I){
   const g=I.gate;
   $('shockGate').innerHTML=g?`<div class="hint ${g.cls}">${g.t}</div>`:'';
+  const el=$('patterns');
+  const kept=foldState(el);
   if(!I.list.length){
-    $('patterns').innerHTML=`<div class="pattern"><h4>No clear single pattern</h4><div class="why">The entered values don’t line up with one classic profile (or key inputs are missing). Add CO/CI, CVP and PPV for a better read, or choose a shock type manually.</div></div>`;return;
+    el.innerHTML=`<div class="pattern"><h4>No clear single pattern</h4><details class="fold" data-fold="why-none"><summary>Guidance</summary><div class="fold-body">Values don’t fit one classic profile, or key inputs are missing. Add CO/CI, CVP, and PPV, or pick a shock type.</div></details></div>`;
+    applyFold(el,kept);
+    return;
   }
-  $('patterns').innerHTML=I.list.slice(0,3).map((r,i)=>{
+  el.innerHTML=I.list.slice(0,3).map((r,i)=>{
     const s=SHOCK[r.p];
     const tied=I.list.length>1&&Math.abs(I.list[0].score-I.list[1].score)<0.05&&(i<2);
     return `<div class="pattern ${i===0?'top':''}" data-pattern="${r.p}"><h4>${tied?'Co-leading: ':(i===0?'Best fit: ':'')}${s.name} <span class="chip ${r.strong?'ok':'bline'}">${r.strong?'Strong fit':'Possible'}</span></h4>
       <div class="meter"><i style="width:${Math.round(r.ratio*100)}%"></i></div>
       <ul>${r.items.map(x=>`<li class="${x.met?'':'no'}">${x.t}${x.met?'':' — not met'}</li>`).join('')}</ul>
-      ${i===0?`<div class="why">${s.why}</div>`:''}</div>`}).join('')
-    +(I.ambig?'<div class="note info">Cardiogenic (LV/RV) and obstructive shock overlap hemodynamically — bedside echo/ultrasound is the discriminator.</div>':'')
-    +'<div class="sub" style="margin:.4rem 0 0">Support only — the pattern is built from a few numbers and cannot replace the exam, echo, ECG, labs and clinical context.</div>';
+      <details class="fold" data-fold="why-${r.p}"><summary>${s.name}</summary><div class="fold-body">${s.why}</div></details></div>`}).join('')
+    +(I.ambig?'<details class="fold" data-fold="why-ambig"><summary>Cardiogenic vs obstructive</summary><div class="fold-body">These patterns overlap. Bedside echo is the discriminator.</div></details>':'')
+    +'<div class="sub" style="margin:.4rem 0 0">Support only — not a diagnosis. Use the exam, echo, ECG, labs, and context.</div>';
+  applyFold(el,kept);
 }
 function renderHints(c,I){
+  const el=$('hints');
+  const kept=foldState(el);
   const H=hints(c,I);
-  $('hints').innerHTML=H.map(h=>`<div class="hint ${h.cls}">${h.t}</div>`).join('');
+  el.innerHTML=H.map(h=>{
+    if(h.key==='none')return `<div class="hint ${h.cls}">${h.t}</div>`;
+    return `<details class="fold hint-fold" data-fold="${h.key}"><summary><span class="hint-dot ${h.cls}" aria-hidden="true"></span>${h.label}</summary><div class="fold-body">${h.t}</div></details>`;
+  }).join('');
+  applyFold(el,kept);
 }
 function renderRowFlags(c){
   const vals={hr:S.hr,sbp:S.sbp,dbp:S.dbp,mapD:S.mapD,cvp:S.cvp,spo2:S.spo2,temp:S.temp,lact:S.lact,uo:S.uo,co:S.co,sv:S.sv,ppv:S.ppv};
@@ -1528,7 +1550,7 @@ const DCOL={norepi:'#7b4bd6',epi:'#e2364f',phenyl:'#2f8fd8',vaso:'#16a085',dopa:
 const PSHORT={norepi:'NOREPI',epi:'EPI',phenyl:'PHENYL',vaso:'VASO',dopa:'DOPA',dobut:'DOBUT',mil:'MILRIN',angII:'ANG II',lr:'LR',ns:'NS',prbc:'PRBC'};
 const DSHORT={norepi:'NOREPI',epi:'EPI',phenyl:'PHENYL',vaso:'VASOPRESSIN',dopa:'DOPAMINE',dobut:'DOBUTAMINE',mil:'MILRINONE',angII:'ANGIOTENSIN II',lr:'LR',ns:'0.9% NaCl',prbc:'PRBC'};
 const SUGG={septic:['lr','norepi'],cardio:['norepi','dobut'],rv:['norepi','dobut'],hypovol:['lr','prbc'],obstr:['norepi'],tamp:[],anaph:['epi'],neuro:['norepi']};
-const SUGG_NOTE={septic:'Septic shock: an example balanced-crystalloid bolus (LR 500 mL over 15 min) and norepinephrine at 0.05 mcg/kg/min are preloaded. SSC suggests at least 30 mL/kg IV crystalloid in the first 3 h — individualize and reassess; do not wait for fluids to finish before starting norepinephrine (peripheral start is acceptable). Target MAP ≥65.',hypovol:'Hypovolemic/hemorrhagic: volume first — an example crystalloid bolus (LR 500 mL over 15 min) and a PRBC unit are preloaded (start slowly at 120 mL/hr for 15 min, then increase to finish in ~2 h, within 4 h of spike). Use blood for hemorrhage and crystalloid for non-hemorrhagic losses; reassess often. Add norepinephrine only as a short bridge for life-threatening hypotension.',tamp:'Tamponade: drain it (pericardiocentesis/surgery). No drip preloaded — norepinephrine only as a short bridge; preload-dependent, so a fluid bolus can temporize.'};
+const SUGG_NOTE={septic:'Example LR 500 mL bolus plus NE 0.05 mcg/kg/min. 30 mL/kg crystalloid in the first 3 h; start NE early (peripheral OK). MAP ≥65.',hypovol:'Hypovolemic/hemorrhagic: volume first — an example crystalloid bolus (LR 500 mL over 15 min) and a PRBC unit are preloaded (start slowly at 120 mL/hr for 15 min, then increase to finish in ~2 h, within 4 h of spike). Use blood for hemorrhage and crystalloid for non-hemorrhagic losses; reassess often. Add norepinephrine only as a short bridge for life-threatening hypotension.',tamp:'Tamponade: drain it (pericardiocentesis/surgery). No drip preloaded — norepinephrine only as a short bridge; preload-dependent, so a fluid bolus can temporize.'};
 let DRIPS=[],dripUid=0,dripMsg='';
 function addDrip(k,dose){
   if(DRIPS.some(d=>d.k===k)){dripMsg=`${DRUGS[k].n} is already running — adjust its pump instead.`;renderDrips();return}
