@@ -432,6 +432,21 @@ details.fold .fold-body>:last-child{margin-bottom:0}
 .agent button.go.add{border-color:var(--remedy);background:#fff}
 .agent-adds{display:flex;flex-direction:column;gap:4px;flex:none}
 .agent-adds .go{font-size:11px;padding:5px 8px;white-space:nowrap}
+.fluid-calc{margin-top:8px;padding:8px 10px;border:1px solid var(--harmony-dark);border-radius:var(--r);background:var(--harmony-light);color:var(--remedy)}
+.fluid-calc-kicker{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--remedy);margin-bottom:6px}
+.fluid-calc-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.fluid-calc-row>div{min-width:0;flex:1 1 120px}
+.fluid-calc-val{display:block;font-size:18px;font-weight:800;line-height:1.15;color:var(--remedy-dark)}
+.fluid-calc-sub{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-top:2px}
+.fluid-calc-note{font-size:11px;line-height:1.4;color:var(--text2);margin-top:6px}
+.fluid-calc-empty{font-size:12px;font-weight:600;color:var(--text2)}
+@media(max-width:420px){
+  .agent{flex-wrap:wrap}
+  .agent>div{flex:1 1 calc(100% - 70px);min-width:0}
+  .agent-adds,.agent>button.go{margin-left:0;flex:1 1 100%}
+  .agent-adds .go,.agent>button.go{width:100%}
+  .fluid-calc-val{font-size:16px}
+}
 .drip-vol .vol-modes{display:flex;gap:6px;margin:6px 0 4px}
 .drip-vol .vol-presets{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
 .drip-vol.is-bolus .vol-inf{display:none}
@@ -990,6 +1005,7 @@ function hints(c,I){
 /* ═══════════ REFERENCES ═══════════ */
 const SRC={
  ssc:['Prescott HC, Antonelli M, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026. Intensive Care Med 2026;52(5):863–936. <em>Updates and replaces the 2021 SSC guidelines.</em>','https://doi.org/10.1007/s00134-026-08361-1'],
+ ssc21:['Evans L, Rhodes A, Alhazzani W, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021. Intensive Care Med 2021;47(11):1181–1247. <em>Superseded by the 2026 SSC guidelines (Prescott et al.); retained for the original 30 mL/kg and fluid-choice recommendations.</em>','https://doi.org/10.1007/s00134-021-06506-y'],
  acc25:['2025 Concise Clinical Guidance: ACC Expert Consensus Statement on the Evaluation and Management of Cardiogenic Shock. J Am Coll Cardiol 2025;85:1618–1641.','https://doi.org/10.1016/j.jacc.2025.02.018'],
  aha17:['van Diepen S, et al. Contemporary Management of Cardiogenic Shock: AHA Scientific Statement. Circulation 2017;136:e232–e268.','https://doi.org/10.1161/CIR.0000000000000525'],
  scai19:['Baran DA, et al. SCAI clinical expert consensus statement on the classification of cardiogenic shock. Catheter Cardiovasc Interv 2019;94:29–37.','https://doi.org/10.1002/ccd.28329'],
@@ -1184,6 +1200,7 @@ const GUIDE={
   title:'Septic / distributive shock',
   cause:['Antimicrobials within 1 hour for septic shock; source control as soon as feasible (SSC 2026).','Fluids: SSC 2026 still suggests at least 30 mL/kg IV crystalloid in the first 3 h for sepsis-induced hypoperfusion/shock (conditional, low certainty) — but <b>individualize</b> the volume and reassess often to avoid under- or over-resuscitation. If BMI is &gt;30, the volume may be calculated from <b>adjusted or ideal body weight</b>. Guide with <b>dynamic measures</b> (PPV/SVV, passive leg raise, cap refill); balanced crystalloids over saline; <b>crystalloids alone</b> over adding albumin (albumin may be reasonable after very large crystalloid volumes or in cirrhosis; avoid in TBI).','Don’t wait for fluids to finish if hypotension is severe — start norepinephrine early (peripheral start acceptable); target MAP 65 (60–65 suggested for adults ≥65 years).'],
   agents:[
+   {r:1,n:'IV fluids (volume resuscitation)',d:['lr','ns'],calc:'ssc30',t:'Give at least 30 mL/kg IV crystalloid within the first 3 hours for sepsis-induced hypoperfusion or septic shock (SSC 2021; SSC 2026 still suggests this — conditional, low certainty — and emphasizes individualizing the volume and reassessing often). Prefer balanced crystalloids (Lactated Ringer’s or Plasma-Lyte) over 0.9% NaCl. Albumin may be considered after large volumes of crystalloid (avoid in TBI; SSC 2026 generally prefers crystalloids alone). After the initial bolus, guide further fluid with dynamic measures of responsiveness (passive leg raise, stroke-volume or pulse-pressure variation) plus capillary refill time and lactate. Target MAP ≥65. Start norepinephrine early — peripherally if needed — rather than waiting for fluids to finish. Use caution with volume in heart failure / low EF, ESRD, or signs of overload (crackles, rising O₂ needs, B-lines).'},
    {r:1,n:'Norepinephrine',d:'norepi',t:'First-line (strong recommendation). Initial MAP target 65 mmHg (strong; a range within ~5 mmHg is reasonable); 60–65 mmHg suggested for adults ≥65 y (conditional). With septic cardiac dysfunction, NE <i>or</i> epinephrine may be first-line — prefer NE if tachyarrhythmia / marked sinus tachycardia (SSC 2026).'},
    {r:2,n:'Vasopressin',d:'vaso',t:'Add (≈0.03 units/min, fixed) when NE doses are escalating (often ~0.25–0.5 mcg/kg/min), rather than escalating NE alone (conditional, moderate certainty; VASST).'},
    {r:2,n:'Epinephrine',d:'epi',t:'Add if MAP inadequate despite NE + vasopressin (conditional). Also an alternative first-line vasopressor when there is septic cardiac dysfunction — preferred over NE if bradyarrhythmia / marked sinus bradycardia.'},
@@ -1191,9 +1208,10 @@ const GUIDE={
    {r:2,n:'Angiotensin II',d:'angII',t:'Not first-line (SSC 2026 suggests NE first). Rescue for refractory vasodilatory shock on high-dose pressors (ATHOS-3). Central line; VTE prophylaxis.'},
    {r:2,n:'Hydrocortisone',d:null,t:'IV corticosteroids suggested in septic shock (SSC 2026; conditional, low certainty): hydrocortisone 200 mg/day (e.g. 50 mg q6h); no added benefit above ~260 mg/day. The panel did not fix a start threshold — practice varies (many start once NE ≳0.2–0.3 mcg/kg/min).'},
    {r:3,n:'Phenylephrine',d:'phenyl',t:'Not recommended except NE-related tachyarrhythmia, high CO with persistent low BP, or salvage.'},
-   {r:'x',n:'Dopamine',d:'dopa',t:'Suggest NE over dopamine (more arrhythmias; SOAP II).'}],
-  pearls:['Arterial line: SSC 2026 suggests either invasive or noninvasive BP monitoring, but advises an arterial line when vasopressor doses are intermediate-to-high, escalating or multiple, with frequent blood sampling, or with inconsistent cuff readings. ESICM 2025: arterial catheter in shock that is unresponsive to initial therapy and/or needs a vasopressor infusion; measure CVP if a central line is in place.','Typical hemodynamics: low SVR, normal-high CI, low DBP, warm extremities — but septic cardiomyopathy can produce low CI (see “mixed” pattern).','Reassess lactate and capillary refill to confirm perfusion, not just MAP.','Vasopressors are weaned in reverse order — vasopressin is usually stopped after the catecholamine in many protocols (follow local protocol).','After the acute resuscitation phase (vasopressors no longer escalating, no ongoing volume need), SSC 2026 suggests <b>active fluid removal</b> (diuretics; ultrafiltration if needed) — de-resuscitation.','ESICM 2025: in persistent shock after initial fluids, assess fluid responsiveness before giving more; prefer dynamic over static preload markers; monitor CO/stroke volume if there is no response to initial therapy; echo is first-line to define the shock type.'],
-  src:['ssc','vasst','athos','soap2','esicm25']},
+   {r:'x',n:'Dopamine',d:'dopa',t:'Suggest NE over dopamine (more arrhythmias; SOAP II).'},
+   {r:'x',n:'Starches / gelatin',d:null,t:'Do not use hydroxyethyl starches or gelatin for resuscitation in sepsis or septic shock (SSC 2021).'}],
+  pearls:['Arterial line: SSC 2026 suggests either invasive or noninvasive BP monitoring, but advises an arterial line when vasopressor doses are intermediate-to-high, escalating or multiple, with frequent blood sampling, or with inconsistent cuff readings. ESICM 2025: arterial catheter in shock that is unresponsive to initial therapy and/or needs a vasopressor infusion; measure CVP if a central line is in place.','Typical hemodynamics: low SVR, normal-high CI, low DBP, warm extremities — but septic cardiomyopathy can produce low CI (see “mixed” pattern).','Reassess lactate and capillary refill to confirm perfusion, not just MAP.','Use caution with further volume in heart failure / low EF, ESRD, or signs of overload (crackles, rising O₂ needs, B-lines) — slow or stop fluids and reassess.','Vasopressors are weaned in reverse order — vasopressin is usually stopped after the catecholamine in many protocols (follow local protocol).','After the acute resuscitation phase (vasopressors no longer escalating, no ongoing volume need), SSC 2026 suggests <b>active fluid removal</b> (diuretics; ultrafiltration if needed) — de-resuscitation.','ESICM 2025: in persistent shock after initial fluids, assess fluid responsiveness before giving more; prefer dynamic over static preload markers; monitor CO/stroke volume if there is no response to initial therapy; echo is first-line to define the shock type.'],
+  src:['ssc','ssc21','vasst','athos','soap2','esicm25']},
  cardio:{
   title:'Cardiogenic shock (LV pump failure)',
   cause:['<b>Treat the cause:</b> emergent revascularization for acute MI–related shock; treat arrhythmia; evaluate mechanical complications (VSD, papillary rupture, tamponade) with echo.','Activate the shock team early; evaluate temporary mechanical circulatory support (IABP, Impella, VA-ECMO) if refractory — see AHA 2017 / ACC 2025. Stage (SCAI 2026) and restage as the patient evolves.','Give fluid only if clearly hypovolemic (low CVP/PAOP); most patients are euvolemic-to-congested.'],
@@ -1336,13 +1354,29 @@ window.dmLoadSuggested=(ev)=>{
   const el=document.querySelector('.b-drips');
   if(el&&window.innerWidth<860)el.scrollIntoView({behavior:'smooth',block:'start'});
 };
+function fluidCalcHTML(){
+  const wt=S.wt;
+  if(!isNum(wt)||!(wt>0)){
+    return `<div class="fluid-calc" role="note"><div class="fluid-calc-kicker">30 mL/kg calculator</div><div class="fluid-calc-empty">Enter a weight (kg) to see the initial crystalloid volume and how many 1 L bags that is.</div></div>`;
+  }
+  const ml=30*wt,L=ml/1000;
+  let extra='';
+  if(isNum(S.ht)&&S.ht>0){
+    const bmi=wt/((S.ht/100)*(S.ht/100));
+    if(bmi>30) extra=` BMI is ${fmt(bmi,1)} — if BMI is &gt;30, SSC 2026 notes the volume may be calculated from adjusted or ideal body weight.`;
+  }
+  const wtLab=fmt(wt,Math.abs(wt%1)<1e-9?0:1);
+  return `<div class="fluid-calc" role="note"><div class="fluid-calc-kicker">30 mL/kg initial crystalloid</div><div class="fluid-calc-row"><div><span class="fluid-calc-val">${fmt(ml,0)} mL</span><span class="fluid-calc-sub">at ${wtLab} kg</span></div><div><span class="fluid-calc-val">${fmt(L,1)} L</span><span class="fluid-calc-sub">${fmt(L,1)} × 1 L bags</span></div></div><div class="fluid-calc-note">Give within the first 3 hours for sepsis-induced hypoperfusion or septic shock, then reassess — this is a starting volume, not a mandate to infuse it all at once.${extra}</div></div>`;
+}
 function agentHTML(a,mode){
   const [cls,lab]=ROLE[a.r];
   const keys=Array.isArray(a.d)?a.d:(a.d?[a.d]:[]);
   const range=keys.length===1&&DRUGS[keys[0]]?(isVol(keys[0])?' · <span style="font-weight:500;color:var(--text3);font-size:11.5px">mL/hr or bolus</span>':' · <span style="font-weight:500;color:var(--text3);font-size:11.5px">'+DRUGS[keys[0]].lo+'–'+DRUGS[keys[0]].hi+' '+DRUGS[keys[0]].u+'</span>'):(keys.length>1?' · <span style="font-weight:500;color:var(--text3);font-size:11.5px">mL/hr or bolus</span>':'');
-  const addBtn=k=>{const lab2=k==='prbc'?'+ Blood':(k==='lr'||k==='ns'?'+ Crystalloid':'+ Drip');return `<button class="go add" onclick="dmAddDrip('${k}')" aria-label="Add ${DRUGS[k].n}">${keys.length===1?'+ Drip':lab2}</button>`};
+  const addLab=k=>k==='prbc'?'+ Blood':k==='lr'?'+ LR':k==='ns'?'+ NS':'+ Drip';
+  const addBtn=k=>`<button class="go add" onclick="dmAddDrip('${k}')" aria-label="Add ${DRUGS[k].n}">${keys.length===1?'+ Drip':addLab(k)}</button>`;
   const btns=keys.length===1?addBtn(keys[0]):keys.length?`<span class="agent-adds">${keys.map(addBtn).join('')}</span>`:'';
-  return `<div class="agent"><span class="badge ${cls}" title="${lab}">${lab.split(' ')[0]}</span><div style="min-width:0"><div class="an">${a.n}${range}</div><div class="ad">${a.t}</div></div>${btns}</div>`;
+  const calc=a.calc==='ssc30'?fluidCalcHTML():'';
+  return `<div class="agent${a.calc?' agent-fluids':''}"><span class="badge ${cls}" title="${lab}">${lab.split(' ')[0]}</span><div style="min-width:0"><div class="an">${a.n}${range}</div><div class="ad">${a.t}</div>${calc}</div>${btns}</div>`;
 }
 function causeText(x){
   const epiIM=isNum(S.wt)?Math.min(S.wt*0.01,0.5):null;
@@ -1493,8 +1527,8 @@ const START={norepi:0.05,epi:0.05,phenyl:0.5,vaso:0.03,dopa:5,dobut:2.5,mil:0.25
 const DCOL={norepi:'#7b4bd6',epi:'#e2364f',phenyl:'#2f8fd8',vaso:'#16a085',dopa:'#e67e22',dobut:'#d4a017',mil:'#c0398f',angII:'#3d5a80',lr:'#7ec8e3',ns:'#8fb8d4',prbc:'#7a1520'};
 const PSHORT={norepi:'NOREPI',epi:'EPI',phenyl:'PHENYL',vaso:'VASO',dopa:'DOPA',dobut:'DOBUT',mil:'MILRIN',angII:'ANG II',lr:'LR',ns:'NS',prbc:'PRBC'};
 const DSHORT={norepi:'NOREPI',epi:'EPI',phenyl:'PHENYL',vaso:'VASOPRESSIN',dopa:'DOPAMINE',dobut:'DOBUTAMINE',mil:'MILRINONE',angII:'ANGIOTENSIN II',lr:'LR',ns:'0.9% NaCl',prbc:'PRBC'};
-const SUGG={septic:['norepi'],cardio:['norepi','dobut'],rv:['norepi','dobut'],hypovol:['lr','prbc'],obstr:['norepi'],tamp:[],anaph:['epi'],neuro:['norepi']};
-const SUGG_NOTE={hypovol:'Hypovolemic/hemorrhagic: volume first — an example crystalloid bolus (LR 500 mL over 15 min) and a PRBC unit are preloaded (start slowly at 120 mL/hr for 15 min, then increase to finish in ~2 h, within 4 h of spike). Use blood for hemorrhage and crystalloid for non-hemorrhagic losses; reassess often. Add norepinephrine only as a short bridge for life-threatening hypotension.',tamp:'Tamponade: drain it (pericardiocentesis/surgery). No drip preloaded — norepinephrine only as a short bridge; preload-dependent, so a fluid bolus can temporize.'};
+const SUGG={septic:['lr','norepi'],cardio:['norepi','dobut'],rv:['norepi','dobut'],hypovol:['lr','prbc'],obstr:['norepi'],tamp:[],anaph:['epi'],neuro:['norepi']};
+const SUGG_NOTE={septic:'Septic shock: an example balanced-crystalloid bolus (LR 500 mL over 15 min) and norepinephrine at 0.05 mcg/kg/min are preloaded. SSC suggests at least 30 mL/kg IV crystalloid in the first 3 h — individualize and reassess; do not wait for fluids to finish before starting norepinephrine (peripheral start is acceptable). Target MAP ≥65.',hypovol:'Hypovolemic/hemorrhagic: volume first — an example crystalloid bolus (LR 500 mL over 15 min) and a PRBC unit are preloaded (start slowly at 120 mL/hr for 15 min, then increase to finish in ~2 h, within 4 h of spike). Use blood for hemorrhage and crystalloid for non-hemorrhagic losses; reassess often. Add norepinephrine only as a short bridge for life-threatening hypotension.',tamp:'Tamponade: drain it (pericardiocentesis/surgery). No drip preloaded — norepinephrine only as a short bridge; preload-dependent, so a fluid bolus can temporize.'};
 let DRIPS=[],dripUid=0,dripMsg='';
 function addDrip(k,dose){
   if(DRIPS.some(d=>d.k===k)){dripMsg=`${DRUGS[k].n} is already running — adjust its pump instead.`;renderDrips();return}
@@ -2115,7 +2149,7 @@ function initBanner(){
 }
 buildRows();buildPresets();buildSources();buildHeart();
 syncAll();$('live').classList.add('show');buildDripUI();update();startMonitor();initBanner();
-window.DM={monSample,MON,HCUR,get heartState(){return heartState},get heartMood(){return heartMood},heartMoodFrom,isFlatline,get DRIPS(){return DRIPS},addDrip,removeDrip,loadSuggested,nee,setSel:v=>{selType=v;update()},S,calc,interpret,flagFor,isVol,volRate,prbcPlan,doseToRate,rateToDose,concPerMl,CONC,DRUGS,loadPreset,hints,setState:(o)=>{Object.assign(S,o);syncAll();update()},get mapMode(){return mapMode}};
+window.DM={monSample,MON,HCUR,get heartState(){return heartState},get heartMood(){return heartMood},heartMoodFrom,isFlatline,get DRIPS(){return DRIPS},addDrip,removeDrip,loadSuggested,nee,setSel:v=>{selType=v;update()},S,calc,interpret,flagFor,isVol,volRate,prbcPlan,doseToRate,rateToDose,concPerMl,CONC,DRUGS,loadPreset,hints,fluidCalcHTML,setState:(o)=>{Object.assign(S,o);syncAll();update()},get mapMode(){return mapMode}};
 })();
 </script>
 </body>
