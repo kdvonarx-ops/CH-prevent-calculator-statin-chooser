@@ -528,6 +528,12 @@ details.fold .fold-body>:last-child{margin-bottom:0}
   .b-heart .section-label{margin-bottom:.3rem}
   .hchips{margin:2px 0}
 }
+.sim-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:650;color:var(--remedy);letter-spacing:0;text-transform:none;cursor:pointer;flex:none;white-space:nowrap;user-select:none}
+.sim-toggle input{accent-color:var(--harmony-dark);width:15px;height:15px;margin:0;flex:none}
+@media(max-width:420px){
+  .b-heart .section-label{flex-wrap:wrap}
+  .sim-toggle{margin-left:0}
+}
 @media (prefers-reduced-motion:reduce){.drop,.leak,.mon-alarm.high,.mbox.a-high,.pump.f-high{animation:none}}
 
 </style>
@@ -600,7 +606,8 @@ details.fold .fold-body>:last-child{margin-bottom:0}
 
   <!-- HEART -->
   <div class="b-heart card">
-    <div class="section-label">Heart cam 💓 <span class="lbl-sub" id="heartSrc"></span></div>
+    <div class="section-label">Heart cam 💓 <span class="lbl-sub" id="heartSrc"></span>
+      <label class="sim-toggle" title="Vitals drift a little when fluids, pressors, or inotropes are hanging"><input type="checkbox" id="simToggle" checked> Simulate response</label></div>
     <div class="heart-wrap" id="heartWrap"></div>
     <div class="heart-cap" id="heartCap"></div>
   </div>
@@ -775,9 +782,9 @@ function buildRows(){
     $('g-'+f.g).appendChild(el);
     const pct=v=>((v-f.min)/(f.max-f.min)*100).toFixed(1);
     if(f.norm) $('r-'+f.id).style.setProperty('--track',`linear-gradient(90deg,var(--gray200) ${pct(f.norm[0])}%,#9fe0d5 ${pct(f.norm[0])}%,#9fe0d5 ${pct(f.norm[1])}%,var(--gray200) ${pct(f.norm[1])}%)`);
-    $('r-'+f.id).addEventListener('input',e=>{S[f.id]=parseFloat(e.target.value);lastPreset=null;sync(f.id,'r');update()});
-    $('n-'+f.id).addEventListener('input',e=>{const v=parseFloat(e.target.value);S[f.id]=isFinite(v)?v:null;lastPreset=null;sync(f.id,'n');update()});
-    $('x-'+f.id).addEventListener('click',()=>{S[f.id]=null;lastPreset=null;sync(f.id);update()});
+    $('r-'+f.id).addEventListener('input',e=>{S[f.id]=parseFloat(e.target.value);lastPreset=null;simOnEdit(f.id);sync(f.id,'r');update()});
+    $('n-'+f.id).addEventListener('input',e=>{const v=parseFloat(e.target.value);S[f.id]=isFinite(v)?v:null;lastPreset=null;simOnEdit(f.id);sync(f.id,'n');update()});
+    $('x-'+f.id).addEventListener('click',()=>{S[f.id]=null;lastPreset=null;simOnEdit(f.id);sync(f.id);update()});
   });
 }
 function sync(id,from){
@@ -796,14 +803,14 @@ function applyModes(){
 window.setMapMode=function(m){
   if(m===mapMode)return;
   if(m==='map'&&isNum(S.sbp)&&isNum(S.dbp)) S.mapD=Math.round((S.sbp+2*S.dbp)/3);
-  mapMode=m;syncAll();update();
+  mapMode=m;syncAll();simCaptureShown();update();
 };
 window.setCoMode=function(m){
   if(m===coMode)return;
   const c=calc();
   if(m==='sv'&&c.sv!=null){S.sv=Math.round(c.sv);S.co=null}
   else if(m==='co'&&c.co!=null){S.co=Math.round(c.co*10)/10;S.sv=null}
-  coMode=m;syncAll();update();
+  coMode=m;syncAll();simCaptureShown();update();
 };
 
 /* ═══════════ PRESETS ═══════════ */
@@ -835,8 +842,9 @@ function loadPreset(k){
     DRIPS=[];dripMsg='';
   }
   else{const p=PRESETS.find(x=>x.k===k);Object.assign(S,{co:null,sv:null,ppv:null,cvp:null},p.v);selType=p.type||'auto'}
-  mapMode='bp';coMode='co';lastPreset=k;syncAll();update();
+  mapMode='bp';coMode='co';lastPreset=k;syncAll();simCaptureBase();update();
   if(k==='reset')renderDrips();
+  simRetarget();
 }
 
 /* ═══════════ CALCULATIONS ═══════════ */
@@ -1557,15 +1565,15 @@ function addDrip(k,dose){
   if(DRIPS.length>=6){dripMsg='Max 6 drips in this prototype.';renderDrips();return}
   dripMsg='';
   const row=isVol(k)?Object.assign({uid:++dripUid,k},volDefaults(k),dose!=null?{dose}:null):{uid:++dripUid,k,dose:dose!=null?dose:START[k]};
-  DRIPS.push(row);renderDrips();
+  DRIPS.push(row);renderDrips();simRetarget();
 }
 window.dmAddDrip=k=>{addDrip(k);const el=document.querySelector('.b-drips');if(el&&window.innerWidth<860)el.scrollIntoView({behavior:'smooth',block:'start'})};
-function removeDrip(uid){DRIPS=DRIPS.filter(d=>d.uid!==uid);dripMsg='';renderDrips()}
+function removeDrip(uid){DRIPS=DRIPS.filter(d=>d.uid!==uid);dripMsg='';renderDrips();simRetarget()}
 function loadSuggested(){
   const t=effType(lastI);
   if(!t){dripMsg='No shock type selected or detected — pick one from the dropdown first.';renderDrips();return}
   DRIPS=[];dripMsg=SUGG_NOTE[t]||`Loaded example <b>starting</b> doses for ${TYPES.find(x=>x.k===t).short} — titrate to MAP/perfusion goals.`;
-  SUGG[t].forEach(k=>DRIPS.push(isVol(k)?Object.assign({uid:++dripUid,k},volDefaults(k)):{uid:++dripUid,k,dose:START[k]}));renderDrips();
+  SUGG[t].forEach(k=>DRIPS.push(isVol(k)?Object.assign({uid:++dripUid,k},volDefaults(k)):{uid:++dripUid,k,dose:START[k]}));renderDrips();simRetarget();
 }
 function bagSVG(d){
   const k=d.k,D=DRUGS[k],c=CONC[k],col=DCOL[k],vol=isVol(k);
@@ -1791,12 +1799,13 @@ function dripTotals(){
   if(has('angII'))C.push(['info','Angiotensin II: central line recommended and VTE prophylaxis per label.']);
   if(!isNum(S.wt)&&DRIPS.some(d=>!isVol(d.k)&&DRUGS[d.k].u!=='units/min'))C.push(['high','Enter a weight — weight-based rates can’t be calculated.']);
   $('dripChecks').innerHTML=C.map(([cl,tx])=>`<div class="hint ${cl}">${tx}</div>`).join('');
+  simRetarget();
 }
 function buildDripUI(){
   $('addSel').innerHTML=DORDER.map(k=>`<option value="${k}">${DRUGS[k].n}</option>`).join('');
   $('addBtn').onclick=()=>addDrip($('addSel').value);
   $('loadBtn').onclick=onLoadSuggestionClick;
-  $('clearBtn').onclick=()=>{DRIPS=[];dripMsg='';renderDrips()};
+  $('clearBtn').onclick=()=>{DRIPS=[];dripMsg='';renderDrips();simRetarget()};
   renderDrips();
 }
 function refreshDrips(){DRIPS.forEach(d=>updDrip(d));dripTotals()}
@@ -2018,8 +2027,8 @@ const sysV=(tau,D)=>{const sd=Math.min(0.3*Math.sqrt(D),0.55*D),s=0.17;return(ta
 const sysA=(tau)=>(tau>0.03&&tau<0.15)?Math.sin(Math.PI*(tau-0.03)/0.12):0;
 function heartFrame(tau,D){
   if(heartMood!=='flatline'){
-    const tg=HS[heartState].v;
-    HK.forEach(k=>{HCUR[k]+=(tg[k]-HCUR[k])*0.07});
+    const tg=HS[heartState].v,nrm=HS.normal.v,rec=simVisualRecovery(lastC);
+    HK.forEach(k=>{const goal=(rec>0&&isNum(nrm[k]))?tg[k]+(nrm[k]-tg[k])*rec*0.45:tg[k];HCUR[k]+=(goal-HCUR[k])*0.07});
   }
   const pound=heartMood==='critical'?1.2:heartMood==='stressed'?1.1:1;
   const h=HCUR,v=(heartMood!=='flatline'&&isFinite(D))?Math.min(1,sysV(tau,D)*pound):0,a=(heartMood!=='flatline'&&isFinite(D))?sysA(tau):0;
@@ -2101,6 +2110,7 @@ function monFrame(now){
   if(!MON.ctx||MON.w<10){monResize();if(!MON.ctx)return}
   let dt=(now-(MON.last||now))/1000;MON.last=now;if(dt<=0)return;if(dt>0.1)dt=0.1;
   MON.frames++;
+  simTick(dt);
   const c=lastC||calc();const hr=c.hr;const D=(heartMood!=='flatline'&&isNum(hr)&&hr>0)?60/hr:Infinity;
   const speed=MON.w/6; // 6-s sweep
   const step=2*MON.dpr;let dist=speed*dt;const ctx=MON.ctx;ctx.lineWidth=2*MON.dpr;ctx.lineJoin='round';
@@ -2163,6 +2173,183 @@ function startMonitor(){
   const ck=()=>{const d=new Date();$('monClock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})};ck();setInterval(ck,1000);
 }
 
+
+/* ═══════════ SIMULATE RESPONSE ═══════════ */
+const SIM_KEYS=['hr','sbp','dbp','mapD','cvp','lact','co','sv','ppv','uo'];
+const SIM={on:true,base:{},anim:false,lastUpd:0};
+function simCopyFrom(src){const o={};SIM_KEYS.forEach(k=>{o[k]=src[k]});return o}
+function simCaptureBase(){SIM.base=simCopyFrom(S)}
+function simEffectKey(k,e){return k==='mapD'?e.map:e[k]}
+function simCaptureShown(){
+  const e=simEffect();
+  SIM_KEYS.forEach(k=>{
+    if(!isNum(S[k])){SIM.base[k]=null;return}
+    const ev=simEffectKey(k,e);
+    SIM.base[k]=isNum(ev)?S[k]-ev:S[k];
+  });
+  simRetarget();
+}
+function simOnEdit(id){
+  if(SIM_KEYS.indexOf(id)<0){if(id==='mapD'||id==='sbp'||id==='dbp'||id==='co'||id==='sv')simCaptureShown();return}
+  const e=simEffect(),ev=simEffectKey(id,e);
+  SIM.base[id]=isNum(S[id])&&isNum(ev)?S[id]-ev:S[id];
+  simRetarget();
+}
+function simDoseScale(k,d){
+  const typ=START[k];
+  if(!isNum(d.dose)||d.dose<=0||!typ)return 0;
+  return Math.min(2,Math.sqrt(d.dose/typ));
+}
+function simFluidScale(d){
+  let ml=0;
+  if(d.mode==='bolus'&&isNum(d.bolusMl)&&d.bolusMl>0)ml=d.bolusMl;
+  else if(isNum(d.dose)&&d.dose>0)ml=Math.min(1000,d.dose*0.25);
+  return Math.min(1.6,ml/500);
+}
+function simEffect(){
+  const e={hr:0,sbp:0,dbp:0,map:0,cvp:0,lact:0,co:0,sv:0,ppv:0,uo:0};
+  if(!SIM.on)return e;
+  DRIPS.forEach(d=>{
+    if(isVol(d.k)){
+      const s=simFluidScale(d);if(!s)return;
+      e.map+=3.5*s;e.sbp+=5*s;e.dbp+=3*s;e.hr-=4*s;e.cvp+=1.4*s;e.lact-=0.9*s;e.ppv-=3*s;e.co+=0.15*s;e.sv+=3*s;e.uo+=10*s;
+    }else{
+      const s=simDoseScale(d.k,d);if(!s)return;
+      if(d.k==='norepi'){e.map+=8*s;e.sbp+=10*s;e.dbp+=7*s;e.hr-=1*s;e.lact-=0.25*s;e.uo+=6*s}
+      else if(d.k==='vaso'){e.map+=6*s;e.sbp+=7*s;e.dbp+=6*s;e.hr-=2*s;e.lact-=0.2*s;e.uo+=5*s}
+      else if(d.k==='phenyl'){e.map+=7*s;e.sbp+=8*s;e.dbp+=8*s;e.hr-=6*s;e.lact-=0.15*s;e.uo+=4*s}
+      else if(d.k==='epi'){e.map+=8*s;e.sbp+=11*s;e.dbp+=6*s;e.hr+=6*s;e.lact-=0.2*s;e.uo+=5*s}
+      else if(d.k==='dopa'){e.map+=6*s;e.sbp+=8*s;e.dbp+=5*s;e.hr+=7*s;e.lact-=0.15*s;e.uo+=4*s}
+      else if(d.k==='angII'){e.map+=6*s;e.sbp+=7*s;e.dbp+=6*s;e.lact-=0.15*s;e.uo+=4*s}
+      else if(d.k==='dobut'){e.co+=0.55*s;e.sv+=8*s;e.map-=1.5*s;e.sbp-=2*s;e.dbp-=2*s;e.hr+=5*s;e.lact-=0.2*s;e.uo+=3*s}
+      else if(d.k==='mil'){e.co+=0.5*s;e.sv+=8*s;e.map-=3*s;e.sbp-=4*s;e.dbp-=3*s;e.hr+=2*s;e.lact-=0.15*s;e.uo+=3*s}
+    }
+  });
+  e.map=Math.max(-8,Math.min(16,e.map));
+  e.sbp=Math.max(-10,Math.min(20,e.sbp));
+  e.dbp=Math.max(-8,Math.min(16,e.dbp));
+  e.hr=Math.max(-12,Math.min(12,e.hr));
+  e.lact=Math.max(-1.3,Math.min(0,e.lact));
+  e.cvp=Math.max(0,Math.min(3,e.cvp));
+  e.co=Math.max(0,Math.min(1.4,e.co));
+  e.sv=Math.max(0,Math.min(16,e.sv));
+  e.ppv=Math.max(-8,Math.min(0,e.ppv));
+  e.uo=Math.max(0,Math.min(20,e.uo));
+  return e;
+}
+function simTarget(){
+  const e=simEffect(),b=SIM.base,t={};
+  function hrT(){
+    if(!isNum(b.hr))return;
+    let v=b.hr+e.hr;
+    if(e.hr>0)v=Math.min(v,b.hr+12,Math.max(b.hr,125),132);
+    if(e.hr<0)v=Math.max(v,Math.min(b.hr,55));
+    t.hr=v;
+  }
+  function bpT(){
+    if(mapMode==='map'){
+      if(!isNum(b.mapD))return;
+      let v=b.mapD+e.map;
+      if(e.map>0)v=Math.min(v,b.mapD+16,Math.max(b.mapD,75),78);
+      if(e.map<0)v=Math.max(v,Math.min(b.mapD,55));
+      t.mapD=v;return;
+    }
+    if(isNum(b.sbp)){
+      let v=b.sbp+e.sbp;
+      if(e.sbp>0)v=Math.min(v,b.sbp+20,Math.max(b.sbp,118),125);
+      if(e.sbp<0)v=Math.max(v,Math.min(b.sbp,75));
+      t.sbp=v;
+    }
+    if(isNum(b.dbp)){
+      let v=b.dbp+e.dbp;
+      if(e.dbp>0)v=Math.min(v,b.dbp+16,Math.max(b.dbp,78),85);
+      if(e.dbp<0)v=Math.max(v,Math.min(b.dbp,40));
+      t.dbp=v;
+    }
+  }
+  function lactT(){if(isNum(b.lact))t.lact=Math.max(1.8,b.lact+e.lact)}
+  function cvpT(){if(isNum(b.cvp)){let v=b.cvp+e.cvp;if(e.cvp>0)v=Math.min(v,b.cvp+3,12);t.cvp=v}}
+  function flowT(){
+    if(coMode==='sv'){
+      if(isNum(b.sv)){let v=b.sv+e.sv;if(e.sv>0)v=Math.min(v,b.sv>=60?b.sv+6:Math.min(b.sv+e.sv,95));t.sv=v}
+    }else if(isNum(b.co)){
+      let v=b.co+e.co;
+      if(e.co>0)v=b.co>=5.5?b.co+Math.min(e.co,0.3):Math.min(v,4.2);
+      t.co=v;
+    }
+  }
+  function ppvT(){if(isNum(b.ppv))t.ppv=Math.max(8,b.ppv+e.ppv)}
+  function uoT(){
+    if(!isNum(b.uo))return;
+    let v=b.uo+e.uo;
+    if(e.uo>0){
+      const cap=isNum(S.wt)&&S.wt>0?Math.min(b.uo+20,0.48*S.wt):b.uo+20;
+      v=Math.min(v,cap);
+    }
+    t.uo=v;
+  }
+  hrT();bpT();lactT();cvpT();flowT();ppvT();uoT();
+  return t;
+}
+function simNeedsMove(){
+  const t=simTarget();
+  return SIM_KEYS.some(k=>isNum(t[k])&&isNum(S[k])&&Math.abs(S[k]-t[k])>(k==='co'||k==='lact'||k==='sv'?0.03:0.15));
+}
+function simRetarget(){if(simNeedsMove())SIM.anim=true}
+function simApplyTargets(){
+  const t=simTarget();
+  SIM_KEYS.forEach(k=>{if(isNum(t[k]))S[k]=t[k]});
+  SIM.anim=false;
+  syncAll();
+  lastC=calc();lastI=interpret(lastC);
+  update();
+}
+function simTick(dt){
+  if(!SIM.anim&&!SIM.on)return;
+  const t=simTarget();
+  const tau=prefersReducedMotion()?0.25:2.4;
+  const a=1-Math.exp(-Math.max(0,dt)/tau);
+  let moved=false;
+  SIM_KEYS.forEach(k=>{
+    if(!isNum(t[k])||!isNum(S[k]))return;
+    const n=S[k]+(t[k]-S[k])*a;
+    if(Math.abs(n-S[k])>0.002){S[k]=n;moved=true}
+    if(Math.abs(S[k]-t[k])<(k==='co'||k==='lact'||k==='sv'?0.03:0.15))S[k]=t[k];
+  });
+  if(!moved){
+    if(SIM.anim){SIM.anim=false;syncAll();lastC=calc();lastI=interpret(lastC);update()}
+    return;
+  }
+  SIM.anim=true;
+  SIM_KEYS.forEach(k=>{if(isNum(S[k]))sync(k)});
+  lastC=calc();lastI=interpret(lastC);
+  renderMonitor(lastC);
+  applyHeartMood(lastC);
+  const now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+  if(now-SIM.lastUpd>450){SIM.lastUpd=now;update()}
+}
+function simVisualRecovery(c){
+  if(!c)return 0;
+  let s=0,n=0;
+  if(isNum(c.map)){s+=Math.max(0,Math.min(1,(c.map-55)/20));n++}
+  if(isNum(c.lact)){s+=Math.max(0,Math.min(1,(5-c.lact)/3.2));n++}
+  if(isNum(c.ci)&&c.ci<2.8){s+=Math.max(0,Math.min(1,(c.ci-1.8)/1.2));n++}
+  return n?s/n:0;
+}
+function simSetOn(on){
+  SIM.on=!!on;
+  const el=$('simToggle');if(el)el.checked=SIM.on;
+  simRetarget();
+}
+function simInit(){
+  simCaptureBase();
+  const el=$('simToggle');
+  if(el){
+    el.checked=SIM.on;
+    el.addEventListener('change',()=>simSetOn(el.checked));
+  }
+}
+
 /* ═══════════ INIT ═══════════ */
 function initBanner(){
   const b=$('discBanner'),x=$('discDismiss');if(!b||!x)return;
@@ -2170,8 +2357,8 @@ function initBanner(){
   x.addEventListener('click',()=>{b.hidden=true;try{sessionStorage.setItem('dmHideBanner','1')}catch(e){}});
 }
 buildRows();buildPresets();buildSources();buildHeart();
-syncAll();$('live').classList.add('show');buildDripUI();update();startMonitor();initBanner();
-window.DM={monSample,MON,HCUR,get heartState(){return heartState},get heartMood(){return heartMood},heartMoodFrom,isFlatline,get DRIPS(){return DRIPS},addDrip,removeDrip,loadSuggested,nee,setSel:v=>{selType=v;update()},S,calc,interpret,flagFor,isVol,volRate,prbcPlan,doseToRate,rateToDose,concPerMl,CONC,DRUGS,loadPreset,hints,fluidCalcHTML,setState:(o)=>{Object.assign(S,o);syncAll();update()},get mapMode(){return mapMode}};
+syncAll();$('live').classList.add('show');buildDripUI();update();startMonitor();initBanner();simInit();
+window.DM={monSample,MON,HCUR,get heartState(){return heartState},get heartMood(){return heartMood},heartMoodFrom,isFlatline,get DRIPS(){return DRIPS},addDrip,removeDrip,loadSuggested,nee,setSel:v=>{selType=v;update()},S,calc,interpret,flagFor,isVol,volRate,prbcPlan,doseToRate,rateToDose,concPerMl,CONC,DRUGS,loadPreset,hints,fluidCalcHTML,SIM,simFinish:simApplyTargets,simSetOn,simEffect,simTarget,setState:(o)=>{Object.assign(S,o);syncAll();simCaptureShown();update()},get mapMode(){return mapMode}};
 })();
 </script>
 </body>
